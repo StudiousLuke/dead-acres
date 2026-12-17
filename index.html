@@ -822,7 +822,11 @@ function updateNPCs(dt){const cp=campC(),night=isNight(),curfew=dayT>=.5&&dayT<.
 const AG=new Float32Array(G*G),AF=new Int32Array(G*G),AS=new Uint32Array(G*G),ACL=new Uint32Array(G*G);let AStamp=0;
 const walkN=(x,z)=>{if(!inG(x,z))return false;const c=idx(x,z);if(block[c])return false;const st=sAt[c];return !(st&&BD[st.t].solid)};
 function nearWalk(x,z){if(walkN(x,z))return[x,z];for(let r=1;r<5;r++)for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++)if(walkN(x+dx,z+dz))return[x+dx,z+dz];return null}
-function astar(ax,az,bx,bz){const s0=nearWalk(cellOf(ax),cellOf(az)),g0=nearWalk(cellOf(bx),cellOf(bz));if(!s0||!g0)return null;
+function pointSolid(x,z){const cx=cellOf(x),cz=cellOf(z);if(!inG(cx,cz))return true;const c=idx(cx,cz);if(block[c])return true;const st=sAt[c];if(!st||!BD[st.t].solid)return false;if(!st.boxes)return true;for(const[a,b,c2,d]of st.boxes)if(x>a-.3&&x<b+.3&&z>c2-.3&&z<d+.3)return true;return false}
+function segOpen(ax,az,bx,bz){const d=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.ceil(d/.2));for(let i=1;i<=n;i++)if(pointSolid(lerp(ax,bx,i/n),lerp(az,bz,i/n)))return false;return true}
+// the walkable square a survivor can actually step into from where they stand (never one on the far side of a wall)
+function startCell(x,z){const cx=cellOf(x),cz=cellOf(z);if(walkN(cx,cz))return[cx,cz];const c=[];for(let dz=-3;dz<=3;dz++)for(let dx=-3;dx<=3;dx++){const X=cx+dx,Z=cz+dz;if(walkN(X,Z))c.push([Math.hypot(cc(X)-x,cc(Z)-z),X,Z])}c.sort((a,b)=>a[0]-b[0]);for(const[,X,Z]of c)if(segOpen(x,z,cc(X),cc(Z)))return[X,Z];return c.length?[c[0][1],c[0][2]]:null}
+function astar(ax,az,bx,bz){const s0=startCell(ax,az),g0=startCell(bx,bz);if(!s0||!g0)return null;
  const start=idx(s0[0],s0[1]),goal=idx(g0[0],g0[1]);if(start===goal)return[[bx,bz]];AStamp++;const hd=[],hi=[];
  const oct=(x,z)=>{const dx=Math.abs(x-g0[0]),dz=Math.abs(z-g0[1]);return Math.max(dx,dz)+.414*Math.min(dx,dz)};
  const push=(d,i)=>{hd.push(d);hi.push(i);let k=hd.length-1;while(k>0){const p=(k-1)>>1;if(hd[p]<=hd[k])break;[hd[p],hd[k]]=[hd[k],hd[p]];[hi[p],hi[k]]=[hi[k],hi[p]];k=p}};
