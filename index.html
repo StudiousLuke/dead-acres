@@ -202,8 +202,8 @@ const ITEMS={
  pitchfork:{n:'Pitchfork',k:'melee',dmg:30,cd:.6,rng:2.9,arc:.8,col:0x9a7a4a},
  pistol:{n:'Pistol',k:'gun',dmg:30,cd:.28,mag:12,ammo:'p9',noise:30,np:10,rng:28,spread:.03,pel:1,rl:1.1},
  smg:{n:'SMG',k:'gun',dmg:17,cd:.09,mag:30,ammo:'p9',noise:32,np:4,rng:24,spread:.07,pel:1,auto:1,rl:1.5},
- shotgun:{n:'Pump Shotgun',k:'gun',dmg:13,cd:.85,mag:6,ammo:'shell',noise:40,np:16,rng:14,spread:.2,pel:7,rl:1.8},
- rifle:{n:'Hunting Rifle',k:'gun',dmg:95,cd:1.1,mag:5,ammo:'rifle',noise:46,np:18,rng:42,spread:.004,pel:1,pierce:2,rl:1.7},
+ shotgun:{n:'Pump Shotgun',k:'gun',dmg:13,cd:.85,mag:6,ammo:'p9',noise:40,np:16,rng:14,spread:.2,pel:7,rl:1.8},
+ rifle:{n:'Hunting Rifle',k:'gun',dmg:95,cd:1.1,mag:5,ammo:'p9',noise:46,np:18,rng:42,spread:.004,pel:1,pierce:2,rl:1.7},
  cap:{n:'Baseball Cap',k:'head',arm:.03,col:0x2f6fd0,hat:'cap'},
  beanie:{n:'Beanie',k:'head',arm:.03,stealth:.05,col:0x8a3a3a,hat:'beanie',desc:'Warm and dark: zombies spot you 5% later'},
  cowboy:{n:'Cowboy Hat',k:'head',arm:.04,col:0x8a5a2b,hat:'cowboy'},
@@ -222,17 +222,17 @@ const ITEMS={
  sneakers:{n:'Running Shoes',k:'feet',col:0xf4f4f4,speed:.08,desc:'+8% move speed'},
  boots:{n:'Work Boots',k:'feet',col:0x6a4426,stam:.4,desc:'+40% stamina'},
 };
-const STACK={wood:['Wood','#a8743f'],stone:['Stone','#9aa0a6'],scrap:['Scrap','#7d8a96'],cloth:['Cloth','#d9c7f2'],food:['Food','#e0563b'],p9:['9mm','#e8c44a'],shell:['Shells','#d0653a'],rifle:['Rifle rds','#b88a3c'],bandage:['Bandage','#f5f5f5'],medkit:['Medkit','#ff8a8a']};
+const STACK={wood:['Wood','#a8743f'],stone:['Stone','#9aa0a6'],scrap:['Scrap','#7d8a96'],cloth:['Cloth','#d9c7f2'],food:['Food','#e0563b'],p9:['Ammo','#e8c44a'],bandage:['Bandage','#f5f5f5'],medkit:['Medkit','#ff8a8a']};
 const SLOTS=[['melee','Melee'],['gun','Gun'],['head','Head'],['body','Body'],['outfit','Outfit'],['feet','Feet']];
 const LOOT={
  house:[['food',1,3,30],['cloth',1,3,25],['p9',4,10,10],['bandage',1,2,12],['scrap',1,3,10],['knife',0,0,6],['bat',0,0,5],['hoodie',0,0,4],['plaid',0,0,3],['track',0,0,3],['sneakers',0,0,4],['bikehelm',0,0,3],['cap',0,0,5],['beanie',0,0,4],['footballhelm',0,0,2],['pistol',0,0,3],['leather',0,0,3]],
- farmhouse:[['food',2,4,30],['cloth',1,3,15],['shell',4,8,12],['rifle',3,6,7],['shotgun',0,0,5],['rifle_g',0,0,3],['pitchfork',0,0,6],['overalls',0,0,6],['boots',0,0,6],['axe',0,0,3],['cowboy',0,0,5],['cap',0,0,3],['armyhelm',0,0,1],['wood',2,5,12]],
- barn:[['wood',3,8,25],['scrap',2,4,15],['food',2,5,15],['shell',3,6,6],['pitchfork',0,0,8],['axe',0,0,6],['hardhat',0,0,4],['boots',0,0,5],['overalls',0,0,5],['cowboy',0,0,4]],
+ farmhouse:[['food',2,4,30],['cloth',1,3,15],['p9',4,8,12],['p9',3,6,7],['shotgun',0,0,5],['rifle_g',0,0,3],['pitchfork',0,0,6],['overalls',0,0,6],['boots',0,0,6],['axe',0,0,3],['cowboy',0,0,5],['cap',0,0,3],['armyhelm',0,0,1],['wood',2,5,12]],
+ barn:[['wood',3,8,25],['scrap',2,4,15],['food',2,5,15],['p9',3,6,6],['pitchfork',0,0,8],['axe',0,0,6],['hardhat',0,0,4],['boots',0,0,5],['overalls',0,0,5],['cowboy',0,0,4]],
  shop:[['food',2,5,25],['cloth',2,4,20],['p9',6,12,8],['bandage',1,2,10],['hoodie',0,0,6],['track',0,0,6],['sneakers',0,0,6],['camo',0,0,4],['knife',0,0,6],['bat',0,0,6],['cap',0,0,5],['beanie',0,0,5],['footballhelm',0,0,3]],
  apartment:[['food',1,3,25],['cloth',1,3,20],['p9',4,10,12],['bandage',1,2,10],['medkit',1,1,4],['scrap',1,3,10],['pistol',0,0,5],['smg',0,0,2],['knife',0,0,6],['machete',0,0,4],['leather',0,0,5],['hoodie',0,0,5]],
- police:[['p9',10,24,25],['shell',6,12,18],['rifle',5,10,8],['medkit',1,1,6],['pistol',0,0,15],['smg',0,0,10],['shotgun',0,0,10],['vest',0,0,15],['riothelm',0,0,12],['armyhelm',0,0,5]],
+ police:[['p9',10,24,25],['p9',6,12,18],['p9',5,10,8],['medkit',1,1,6],['pistol',0,0,15],['smg',0,0,10],['shotgun',0,0,10],['vest',0,0,15],['riothelm',0,0,12],['armyhelm',0,0,5]],
  hardware:[['wood',4,10,20],['scrap',4,8,25],['stone',3,6,10],['axe',0,0,12],['machete',0,0,10],['hardhat',0,0,12],['boots',0,0,10],['overalls',0,0,6]],
- ground:[['wood',1,2,22],['stone',1,2,14],['scrap',1,2,18],['cloth',1,2,16],['food',1,2,20],['p9',2,4,7],['shell',1,2,3],['bandage',1,1,4]],
+ ground:[['wood',1,2,22],['stone',1,2,14],['scrap',1,2,18],['cloth',1,2,16],['food',1,2,20],['p9',2,4,7],['p9',1,2,3],['bandage',1,1,4]],
  clinic:[['bandage',2,4,35],['medkit',1,2,25],['cloth',2,4,15],['food',1,2,10]],
 };
 const BLABEL={house:'House',farmhouse:'Farmhouse',barn:'Barn',shop:'Shop',apartment:'Apartments',police:'Police Station',hardware:'Hardware Store',clinic:'Clinic'};
@@ -254,10 +254,8 @@ const BORDER=['wall','stonewall','gate','spikes','tower','platform','turret','wo
 const RECIPES=[
  {n:'Bandage',out:{bandage:1},cost:{cloth:2}},
  {n:'Medkit',out:{medkit:1},cost:{bandage:2,scrap:1},wb:1},
- {n:'9mm ammo ×12',out:{p9:12},cost:{scrap:3},wb:1},
- {n:'Shotgun shells ×6',out:{shell:6},cost:{scrap:4},wb:1},
- {n:'Rifle rounds ×5',out:{rifle:5},cost:{scrap:5},wb:1},
-];
+ {n:'Ammo ×12',out:{p9:12},cost:{scrap:3},wb:1},
+  ];
 const ZT={walker:{hp:60,spd:2.2,dspd:.7,dmg:10,r:.45,sc:1,skin:0x8fae74,wall:1},runner:{hp:40,spd:4.3,dspd:1,dmg:7,r:.4,sc:.92,skin:0xa7b98a,wall:.8},brute:{hp:260,spd:1.7,dspd:.5,dmg:24,r:.75,sc:1.5,skin:0x6d8560,wall:2.6}};
 const NAMES=['Maya','Hank','Rosa','Eli','June','Otis','Priya','Walt','Nadia','Gus','Ivy','Theo','Bea','Cal','Lena','Moe','Ruth','Abe','Dot','Finn'];
 const SKINS=[0xf2c9a0,0xe0a87a,0xb97a52,0x8a5634,0xf6d7b8],HAIRS=[0x3b2414,0x6b3e1f,0xd9a54a,0x1e1a18,0xa63e22,0x8a8a8a],SHIRTS=[0x4a8fd6,0xd6694a,0x6aa84f,0xe0b84a,0x8a5fb8,0x3fa39a,0xd65a8a],PANTS=[0x3a4a6a,0x5a4632,0x2e2e36,0x4a5a3a];
@@ -608,7 +606,7 @@ function spawnZombie(x,z,type,horde){
 function removeZombie(z){scene.remove(z.h.g);z.h.g.traverse(o=>{if(o.isMesh)o.material.dispose()});z.gone=true}
 function damageZombie(z,d,kx,kz,src){if(z.dead||z.gone)return;z.hp-=d;z.flash=.12;z.x+=kx*.25;z.z+=kz*.25;burst(z.x,1.2,z.z,0x8a1a12,4,3.5);
  if(src==='p'&&z.state!=='chase'){z.state='chase';z.tgt=player}
- if(z.hp<=0){z.dead=1.4;kills++;sfx('hit');if(R()<.09){const it=pick([['p9',rint(2,6)],['scrap',rint(1,2)],['cloth',rint(1,2)],['food',1],['shell',rint(1,3)]]);dropLoot(z.x,z.z,it)}}}
+ if(z.hp<=0){z.dead=1.4;kills++;sfx('hit');if(R()<.09){const it=pick([['p9',rint(2,6)],['scrap',rint(1,2)],['cloth',rint(1,2)],['food',1],['p9',rint(2,4)]]);dropLoot(z.x,z.z,it)}}}
 function zAggro(){const st=gearSum(state.eq,'stealth');return(isNight()?15:7.5)*(1-st)}
 function updateZombies(dt){
  const night=isNight(),cp=campC(),ag=zAggro();
@@ -922,15 +920,17 @@ $('buildbar').addEventListener('click',e=>{const p=e.target.closest('[data-bp]')
 function openPanel(p){closePanels();uiOpen=p;$(p).classList.remove('hide');if(p==='inv')renderInv();if(p==='surv')renderSurv();if(p==='craft')renderCraft();mouse.down=false}
 function closePanels(){for(const p of['inv','surv','craft','tip'])$(p).classList.add('hide');uiOpen=null;canvas.focus()}
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closePanels));
+const SOFT={cap:1,beanie:1,cowboy:1,leather:1};
+function salvage(id){const d=ITEMS[id];if(id==='vest')return{cloth:1,scrap:1};if(d.k==='outfit'||d.k==='feet'||SOFT[id])return{cloth:2};return{scrap:2}}
 function itemDesc(it){const d=ITEMS[it.id];if(d.k==='melee')return`Damage ${d.dmg} · reach ${d.rng}m${d.desc?' · '+d.desc:''}`;if(d.k==='gun')return`Damage ${d.dmg}${d.pel>1?'×'+d.pel:''} · mag ${it.mag??0}/${d.mag} · ${STACK[d.ammo][0]}${d.auto?' · full auto':''} · loud`;if(d.arm)return`Blocks ${Math.round(d.arm*100)}% of damage`;return d.desc||''}
 function renderInv(){const e=state.eq;
  $('eqlist').innerHTML=SLOTS.map(([s,l])=>`<div class="slot"><span class="k">${l}</span><span class="nm">${e[s]?`${ITEMS[e[s].id].n}<small>${itemDesc(e[s])}</small>`:'<small>empty</small>'}</span>${e[s]?`<button data-uneq="${s}">Remove</button>`:''}</div>`).join('');
  $('supp').innerHTML=Object.keys(STACK).map(k=>`<span><b>${res[k]||0}</b> ${STACK[k][0]}</span>`).join('');
- const bag=state.bag;$('baglist').innerHTML=bag.length?bag.map((it,i)=>`<div class="slot"><span class="nm">${ITEMS[it.id].n}<small>${itemDesc(it)}</small></span><button data-eq="${i}">Equip</button><button data-scrap="${i}">Scrap</button></div>`).join(''):'<p style="font-size:14px">Your bag is empty. Search houses (gold diamonds) to find gear.</p>'}
+ const bag=state.bag;$('baglist').innerHTML=bag.length?bag.map((it,i)=>`<div class="slot"><span class="nm">${ITEMS[it.id].n}<small>${itemDesc(it)}</small></span><button data-eq="${i}">Equip</button><button data-scrap="${i}" title="Break it down into ${Object.entries(salvage(it.id)).map(([k,v])=>v+' '+STACK[k][0].toLowerCase()).join(' and ')}">Salvage</button></div>`).join(''):'<p style="font-size:14px">Your bag is empty. Search houses (gold diamonds) to find gear.</p>'}
 $('inv').addEventListener('click',e=>{const t=e.target;const e2=state.eq;
  if(t.dataset.eq!==undefined){const it=state.bag.splice(+t.dataset.eq,1)[0],s=ITEMS[it.id].k;if(e2[s])state.bag.push(e2[s]);e2[s]=it;if(s==='gun')player.mode='gun';if(s==='melee')player.mode='melee';updateLook();renderInv();sfx('click')}
  if(t.dataset.uneq){const s=t.dataset.uneq;state.bag.push(e2[s]);e2[s]=null;if(s==='gun')player.mode='melee';updateLook();renderInv()}
- if(t.dataset.scrap!==undefined){state.bag.splice(+t.dataset.scrap,1);addRes('scrap',2);msg('+2 scrap');renderInv()}});
+ if(t.dataset.scrap!==undefined){const it=state.bag.splice(+t.dataset.scrap,1)[0],sv=salvage(it.id);for(const k in sv)addRes(k,sv[k]);msg(`Salvaged ${ITEMS[it.id].n}: `+Object.entries(sv).map(([k,v])=>`+${v} ${STACK[k][0].toLowerCase()}`).join(', '));sfx('pick');renderInv()}});
 const JOBS=['idle','guard','farmer','builder','gatherer','scavenger'];let gearFor=null;
 function gearPanel(n){const sl=SLOTS.map(([s,l])=>`<div class="slot"><span class="k">${l}</span><span class="nm">${n.eq[s]?`${ITEMS[n.eq[s].id].n}<small>${itemDesc(n.eq[s])}</small>`:'<small>empty</small>'}</span>${n.eq[s]?`<button data-take="${s}" data-n="${n.id}">Take back</button>`:''}</div>`).join('');
  const bag=state.bag.map((it,i)=>`<div class="slot"><span class="nm">${ITEMS[it.id].n}<small>${itemDesc(it)}</small></span><button data-give="${i}" data-n="${n.id}" ${n.away?'disabled':''}>Give to ${n.name}</button></div>`).join('');
@@ -957,7 +957,7 @@ function updateHUD(){const P=player;
  const[r,near]=riskCalc();riskCache=r;$('risk').textContent=dayT<.55?Math.round(r*100)+'%':(hordeTonight?'Incoming':'Rolled');$('risk').style.color=dayT>=.55&&hordeTonight?'#c9442f':'';$('nearz').textContent=near;
  $('nzb').style.width=clamp(noisePts,0,100)+'%';$('nzt').textContent=isNight()?Math.round(noisePts)+'/100':'quiet by day';
  const w=curWeapon();if(w){const d=ITEMS[w.id];$('wname').textContent=d.n;$('wammo').textContent=player.reload>0?'Reloading…':`${w.mag}/${d.mag} · ${res[d.ammo]||0} spare · Q melee`}else{$('wname').textContent=ITEMS[state.eq.melee?.id||'fists'].n;$('wammo').textContent=state.eq.gun?`Q: draw ${ITEMS[state.eq.gun.id].n}`:'No gun'}
- $('res').innerHTML=['wood','stone','scrap','cloth','food','p9','shell','rifle','bandage','medkit'].map(k=>`<span><i style="background:${STACK[k][1]}"></i>${STACK[k][0]} <b>${res[k]||0}</b></span>`).join('');
+ $('res').innerHTML=['wood','stone','scrap','cloth','food','p9','bandage','medkit'].map(k=>`<span><i style="background:${STACK[k][1]}"></i>${STACK[k][0]} <b>${res[k]||0}</b></span>`).join('');
  drawDial();drawMap($('mini'),false);if(!$('bigmap').classList.contains('hide'))drawMap($('bigmap'),true)}
 function drawMap(cv,full){const x=cv.getContext('2d'),W=cv.width;x.imageSmoothingEnabled=false;
  let s,ox,oz;if(full){s=W/G;ox=0;oz=0}else{s=3;const span=W/s;ox=clamp(cellOf(player.x)-span/2,0,G-span);oz=clamp(cellOf(player.z)-span/2,0,G-span)}
@@ -984,9 +984,9 @@ function clearDynamic(){for(const b of blueprints.slice())removeBlueprint(b);for
 function resetWorld(){for(const n of nodes){n.amt=n.amt0;if((n.t==='tree'||n.t==='rock'||n.t==='wreck'||n.t==='bush'))block[n.c]=1;nodeVisual(n)}for(const b of buildings){b.searched=false;markerVisual(b)}
  lootDefs.forEach((d,i)=>{const m=lootMesh(d.it[0]);m.position.set(d.x,0,d.z);scene.add(m);groundLoot.push({x:d.x,z:d.z,it:d.it,m,i})})}
 function newGame(data){clearDynamic();resetWorld();state={bag:[],eq:{melee:{id:'knife'},gun:{id:'pistol',mag:12},head:null,body:null,outfit:{id:'plaid'},feet:null}};
- res={wood:2,stone:0,scrap:3,cloth:2,food:4,p9:12,shell:0,rifle:0,bandage:1,medkit:0};tut=0;tutNight=false;tutChop=false;day=1;dayT=.08;kills=0;noisePts=0;hordeTonight=false;hordeAt=-1;searchedCount=0;elapsed=0;
+ res={wood:2,stone:0,scrap:3,cloth:2,food:4,p9:12,bandage:1,medkit:0};tut=0;tutNight=false;tutChop=false;day=1;dayT=.08;kills=0;noisePts=0;hordeTonight=false;hordeAt=-1;searchedCount=0;elapsed=0;
  addStruct('camp',START.x,START.z);player=newPlayer();
- if(data){tut=data.tut??3;tutNight=data.tutNight??true;day=data.day;dayT=data.t;kills=data.kills;searchedCount=data.searchedCount||0;res=data.res;state.bag=data.bag;state.eq=data.eq;Object.assign(player,{x:data.p.x,z:data.p.z,hp:data.p.hp,hunger:data.p.hunger,mode:data.p.mode});
+ if(data){tut=data.tut??3;tutNight=data.tutNight??true;day=data.day;dayT=data.t;kills=data.kills;searchedCount=data.searchedCount||0;res=data.res;res.p9=(res.p9||0)+(res.shell||0)+(res.rifle||0);delete res.shell;delete res.rifle;state.bag=data.bag;state.eq=data.eq;Object.assign(player,{x:data.p.x,z:data.p.z,hp:data.p.hp,hunger:data.p.hunger,mode:data.p.mode});
   for(const[t,cx,cz]of data.bp||[])addBlueprint(t,cx,cz);
   for(const[t,cx,cz,hp,gr,mt]of data.st){if(t==='camp'){camp.hp=hp;continue}const base=mt?sAt[idx(cx,cz)]:null;if(mt&&!base)continue;const s=addStruct(t,cx,cz,hp,base);s.grow=gr}
   for(const n of data.npcs){const m=newNPC(n.x,n.z,n.rec,n);if(n.rec)m.seen=true}
@@ -1049,7 +1049,7 @@ const TUT_STEPS=[()=>'Walk to a tree (follow the gold arrow) and hold Space to c
 function tip(title,html,skip){closePanels();$('tipt').textContent=title;$('tipb').innerHTML=html;$('tipskip').classList.toggle('hide',!skip);uiOpen='tip';$('tip').classList.remove('hide');mouse.down=false;for(const k in K)K[k]=false}
 $('tipok').addEventListener('click',closePanels);$('tipskip').addEventListener('click',()=>{tut=3;tutNight=true;closePanels()});
 const WELCOME=`<p>You've made camp on the edge of town: a tent and a campfire. Everything you build will grow from here.</p><p>Your first job is to build a <b>workbench</b>:</p><ul><li>Walk up to a tree and <b>hold Space</b> to chop it. A gold arrow points to the nearest one.</li><li>Collect <b>8 wood</b>. You already carry 3 scrap.</li><li>Press <b>B</b> to open build mode, pick the <b>Workbench</b>, and click to place it near camp.</li></ul><p>Move with <b>WASD</b>, aim with the mouse. The clock in the top left shows how long until nightfall.</p><p>For now you can only explore the outskirts inside the golden haze: a few houses and one farm. More of the map opens on <b>day 3</b>, and all of it on <b>day 6</b>.</p>`;
-const WB_TEXT=`<p>Nice work! The workbench is where your camp starts to get serious.</p><ul><li><b>Crafting (C):</b> stand next to the workbench to turn scrap into 9mm, shells and rifle rounds, and bandages into medkits. You can make bandages from cloth anywhere.</li><li><b>Auto turrets</b> are now unlocked and never run out of ammo. Place them on a wall or a platform so they shoot over your fences.</li><li><b>Walls:</b> in build mode, click and drag to draw fence lines. Leave a <b>gate</b> so you and your survivors can get in and out. Zombies can't use it.</li><li><b>Materials:</b> trees give wood, rocks give stone, and wrecked cars give scrap. Hold Space on them.</li><li><b>Loot:</b> gold diamonds mark houses you haven't searched yet. Farms have shotguns and work clothes. The city has the best gear, and the most zombies.</li><li><b>Survivors</b> with a gold ! join you for 3 food. Assign them jobs from the Survivors menu (N).</li><li><b>Stay alive:</b> F eats food, H uses a bandage or medkit. Your gear and clothes are in the Character menu (Tab).</li></ul><p>Watch the clock. Be behind your walls before nightfall.</p>`;
+const WB_TEXT=`<p>Nice work! The workbench is where your camp starts to get serious.</p><ul><li><b>Crafting (C):</b> stand next to the workbench to turn scrap into ammo, and bandages into medkits. You can make bandages from cloth anywhere.</li><li><b>Auto turrets</b> are now unlocked and never run out of ammo. Place them on a wall or a platform so they shoot over your fences.</li><li><b>Walls:</b> in build mode, click and drag to draw fence lines. Leave a <b>gate</b> so you and your survivors can get in and out. Zombies can't use it.</li><li><b>Materials:</b> trees give wood, rocks give stone, and wrecked cars give scrap. Hold Space on them.</li><li><b>Loot:</b> gold diamonds mark houses you haven't searched yet. Farms have shotguns and work clothes. The city has the best gear, and the most zombies.</li><li><b>Survivors</b> with a gold ! join you for 3 food. Assign them jobs from the Survivors menu (N).</li><li><b>Stay alive:</b> F eats food, H uses a bandage or medkit. Your gear and clothes are in the Character menu (Tab).</li></ul><p>Watch the clock. Be behind your walls before nightfall.</p>`;
 const NIGHT_TEXT=`<p>The dead behave differently after dark.</p><ul><li><b>By day</b> there are only a few zombies. They are slow and sleepy and only chase you if you get close.</li><li><b>At night</b> many more come out. They move faster, spot you from about twice as far away, and drift toward your campfire. Their eyes glow red.</li><li><b>Noise:</b> gunfire, crafting and building near camp fill the <b>Base noise</b> meter. If it fills, a horde comes straight for you. Melee weapons are quiet.</li><li><b>Assaults:</b> every dusk the game rolls the <b>Assault risk</b> shown at the top right. Clearing zombies around your base during the day lowers it.</li><li><b>Escaping:</b> put enough distance between you and the dead and they give up the chase. Hold Shift to sprint.</li></ul><p>Hold out until sunrise and they'll slow down again.</p>`;
 function updateTutorial(dt){
  if(tut===0&&tutChop)tut=1;if(tut===1&&(res.wood||0)>=8)tut=2;
@@ -1110,7 +1110,7 @@ function boot(hot){
  if(hot&&hot.save){lastSave=hot.save}
  $('bnew').disabled=false;$('loading').textContent='';showStart();requestAnimationFrame(frame);
  window.claude?.hot?.snapshot?.(()=>({save:running&&!isNight()?serialize():lastSave}));
- window.__dead={get state(){return{day,dayT,zombies:zombies.length,structs:structs.length,npcs:npcs.length,res,player}},newGame,addStruct,spawnHorde,spawnZombie,dropLoot,aim,buildings,newNPC,dbg:()=>({ffP,ff,ffo,FS,inP:inFF(player),ffNext,lineBlockedZ,sAt,blk:block,dijk,G}),get kills(){return kills},setT:t=>{dayT=t}};
+ window.__dead={get state(){return{day,dayT,zombies:zombies.length,structs:structs.length,npcs:npcs.length,res,player,eq:state?.eq,look:updateLook}},newGame,addStruct,spawnHorde,spawnZombie,dropLoot,aim,buildings,newNPC,dbg:()=>({ffP,ff,ffo,FS,inP:inFF(player),ffNext,lineBlockedZ,sAt,blk:block,dijk,G}),get kills(){return kills},setT:t=>{dayT=t}};
 }
 try{if(!window.THREE)throw new Error('3D engine failed to load');const h=window.claude?.hot;if(h&&h.ready)h.ready(d=>boot(d||{}));else boot(h?.data??{})}
 catch(err){$('loading').textContent='Could not start the game: '+err.message}
