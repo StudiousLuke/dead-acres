@@ -4,11 +4,11 @@
 <title>Dead Acres</title>
 <meta name="claude:search" content="Dead Acres is a cozy-looking 3D zombie survival and base-building game played in the browser from a high third-person camera. Players scavenge forests, farms, suburbs and a city for guns, ammo, armor, clothes and materials, build walls, watchtowers and auto turrets, survive nightly hordes drawn by noise, and recruit survivors to work as guards, farmers, builders and scavengers. Bright farm-sim style low-poly art with a day and night cycle.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--wood:#8a5428;--wood2:#5b3415;--cream:#fbecc6;--cream2:#f1d9a3;--ink:#3b2210;--gold:#f2b134;--red:#c9442f;--green:#4f9a35;--blue:#3d79c4}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;background:#173018;font:16px/1.35 'Pixelify Sans',system-ui,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#173018;font:500 16px/1.35 Nunito,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);user-select:none;-webkit-user-select:none}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
 .panel{background:var(--cream);border:4px solid var(--wood);box-shadow:0 0 0 3px var(--wood2),0 6px 0 3px rgba(0,0,0,.28);border-radius:7px}
 button{font:inherit;color:var(--ink);background:var(--cream2);border:3px solid var(--wood);border-radius:6px;padding:6px 12px;cursor:pointer;min-height:36px}
@@ -24,7 +24,7 @@ button:disabled{opacity:.45;cursor:default}
 #hud>*{pointer-events:none}
 #hud #quick{pointer-events:auto}
 #quick{display:flex;gap:6px;margin-top:6px;pointer-events:auto}
-#quick button{font-size:13px;padding:2px 8px;min-height:30px;text-shadow:none;color:var(--ink)}
+#quick button{white-space:nowrap;font-size:13px;padding:2px 10px;min-height:30px;text-shadow:none;color:var(--ink)}
 #quick button.need{background:#ffd27a;border-color:#c9442f;animation:pulse 1s infinite alternate}
 @keyframes pulse{to{transform:scale(1.06)}}
 #tl{position:absolute;left:12px;top:12px;padding:4px 6px;width:250px;background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:#fff8e6;text-shadow:0 1px 2px #000,0 0 5px rgba(0,0,0,.8)}
@@ -32,7 +32,7 @@ button:disabled{opacity:.45;cursor:default}
 #tl .bar{box-shadow:0 1px 3px rgba(0,0,0,.5)}
 #clock{display:flex;gap:10px;align-items:center}
 #dial{width:64px;height:64px;flex:none}
-#dayt{font-weight:700;font-size:19px;line-height:1.1}
+#dayt{font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:20px;line-height:1.1}
 #time{font-size:14px}
 #cdown{font-size:14px;font-weight:600}
 .bar{height:13px;background:#5b3415;border-radius:4px;margin-top:6px;overflow:hidden;position:relative}
@@ -57,7 +57,7 @@ button:disabled{opacity:.45;cursor:default}
 #log div{background:rgba(40,22,8,.78);color:#fbecc6;padding:4px 9px;border-radius:5px;font-size:14px;transition:opacity .6s}
 #prompt{position:absolute;left:50%;top:62%;transform:translateX(-50%);padding:6px 14px;font-weight:600;font-size:16px;text-align:center;min-width:200px}
 #prompt .bar{height:8px;margin-top:5px}
-#banner{position:absolute;left:50%;top:20%;transform:translateX(-50%);font-size:clamp(22px,4vw,40px);font-weight:700;color:#ffe3c0;text-shadow:0 3px 0 #6b1d10,0 0 18px #c9442f;text-align:center;transition:opacity .8s;opacity:0;white-space:nowrap}
+#banner{font-family:Fredoka,Nunito,sans-serif;position:absolute;left:50%;top:20%;transform:translateX(-50%);font-size:clamp(22px,4vw,40px);font-weight:700;color:#ffe3c0;text-shadow:0 3px 0 #6b1d10,0 0 18px #c9442f;text-align:center;transition:opacity .8s;opacity:0;white-space:nowrap}
 #xhair{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border:2px solid rgba(255,245,220,.85);border-radius:50%;box-shadow:0 0 0 1px #0006}
 #vign{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(170,20,10,.55));opacity:0;transition:opacity .25s}
 </style>
@@ -98,7 +98,7 @@ button:disabled{opacity:.45;cursor:default}
 #buildbar button.sel{background:var(--gold);border-color:var(--wood2)}
 #buildhint{width:100%;text-align:center;font-size:13px}
 .modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(860px,94vw);max-height:88vh;overflow:auto;padding:16px 20px}
-.modal h2{margin:0 0 10px;font-size:28px;line-height:1.05}
+.modal h2{margin:0 0 10px;font-size:28px;line-height:1.05;font-family:Fredoka,Nunito,sans-serif;font-weight:600}
 .modal h3{margin:12px 0 6px;font-size:18px}
 .close{position:absolute;right:10px;top:10px}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:18px}
@@ -148,7 +148,7 @@ button:disabled{opacity:.45;cursor:default}
 <style>
 #start,#over,#pause{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(20,40,20,.15),rgba(15,25,10,.6))}
 .card{padding:22px 28px;width:min(620px,94vw);max-height:92vh;overflow:auto}
-.card h1{font-size:clamp(40px,7vw,64px);line-height:1;margin:0;color:#6b2d12;letter-spacing:1px;text-shadow:0 3px 0 var(--gold)}
+.card h1{font-family:Fredoka,Nunito,sans-serif;font-weight:700;font-size:clamp(40px,7vw,64px);line-height:1;margin:0;color:#6b2d12;letter-spacing:1px;text-shadow:0 3px 0 var(--gold)}
 .card p{margin:8px 0}
 .btns{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
 .btns button{font-size:19px;padding:8px 20px}
@@ -311,7 +311,7 @@ class Merger{constructor(){this.p=[];this.n=[];this.c=[]}
  build(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(this.n,3));g.setAttribute('color',new THREE.Float32BufferAttribute(this.c,3));return g}}
 const prismG=(()=>{const v=[-.5,0,.5,-.5,1,0,-.5,0,-.5, .5,0,-.5,.5,1,0,.5,0,.5, -.5,0,.5,.5,0,.5,.5,1,0, -.5,0,.5,.5,1,0,-.5,1,0, .5,0,-.5,-.5,0,-.5,-.5,1,0, .5,0,-.5,-.5,1,0,.5,1,0];const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();return g})();
 const cylG=new THREE.CylinderGeometry(1,1,1,12),domeG=new THREE.SphereGeometry(1,12,6,0,Math.PI*2,0,Math.PI/2),coneG=new THREE.ConeGeometry(1,1,6);
-function textSprite(txt,bg,fg,w=256,h=64,font=36){const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.fillStyle=bg;const r=12;x.beginPath();x.moveTo(r,0);x.arcTo(w,0,w,h,r);x.arcTo(w,h,0,h,r);x.arcTo(0,h,0,0,r);x.arcTo(0,0,w,0,r);x.fill();x.fillStyle=fg;x.font=`700 ${font}px "Pixelify Sans",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(txt,w/2,h/2+2);const t=new THREE.CanvasTexture(cv);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthWrite:false}));s.scale.set(w/64,h/64,1);return s}
+function textSprite(txt,bg,fg,w=256,h=64,font=36){const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.fillStyle=bg;const r=12;x.beginPath();x.moveTo(r,0);x.arcTo(w,0,w,h,r);x.arcTo(w,h,0,h,r);x.arcTo(0,h,0,0,r);x.arcTo(0,0,w,0,r);x.fill();x.fillStyle=fg;x.font=`700 ${font}px Nunito,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(txt,w/2,h/2+2);const t=new THREE.CanvasTexture(cv);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthWrite:false}));s.scale.set(w/64,h/64,1);return s}
 
 /* ================= WORLD GEN ================= */
 const GT={GRASS:0,FOREST:1,ASPH:2,DIRT:3,FIELD:4,WATER:5,WALK:6,LOT:7};
@@ -780,7 +780,7 @@ function newNPC(x,z,rec,data={}){const look=data.look||{skin:pick(SKINS),shirt:p
  dressNPC(n);setLabel(n);npcs.push(n);if(n.away)h.g.visible=false;return n}
 const labelTex={};
 function setLabel(n){if(n.label){n.h.g.remove(n.label);n.label.material.map.dispose();n.label.material.dispose()}let s;
- if(n.rec){const cv=document.createElement('canvas');cv.width=320;cv.height=96;const x=cv.getContext('2d');x.fillStyle='rgba(59,34,16,.85)';x.beginPath();x.roundRect?x.roundRect(0,0,320,96,14):x.rect(0,0,320,96);x.fill();x.textAlign='center';x.fillStyle='#fbecc6';x.font='700 34px "Pixelify Sans",sans-serif';x.fillText(n.name+' · '+n.job.toUpperCase(),160,40);x.fillStyle='#f2d38a';x.font='26px "Pixelify Sans",sans-serif';x.fillText(n.act||'',160,78);
+ if(n.rec){const cv=document.createElement('canvas');cv.width=320;cv.height=96;const x=cv.getContext('2d');x.fillStyle='rgba(59,34,16,.85)';x.beginPath();x.roundRect?x.roundRect(0,0,320,96,14):x.rect(0,0,320,96);x.fill();x.textAlign='center';x.fillStyle='#fbecc6';x.font='700 34px Nunito,sans-serif';x.fillText(n.name+' · '+n.job.toUpperCase(),160,40);x.fillStyle='#f2d38a';x.font='26px Nunito,sans-serif';x.fillText(n.act||'',160,78);
   const t=new THREE.CanvasTexture(cv);s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthWrite:false}));s.scale.set(3.8,1.14,1);s.position.y=3.05}
  else{s=textSprite('!','#f2b134','#3b2210',64,64,52);s.position.y=2.75;s.scale.set(.8,.8,1)}n.h.g.add(s);n.label=s}
 function capacity(){return 2+structs.filter(s=>s.t==='shelter').length*2}
@@ -1036,7 +1036,7 @@ $('craft').addEventListener('click',e=>{const i=e.target.dataset.r;if(i===undefi
 let hudT=0;const GOALS=[[()=>structs.filter(s=>s.t==='wall'||s.t==='stonewall').length>=8,'Press B and build 8 walls around camp'],[()=>searchedCount>=1,'Search a house for loot (gold diamonds)'],[()=>structs.some(s=>s.t==='turret'),'Build an auto turret on a wall or platform'],[()=>recruited().length>=1,'Recruit a survivor (gold ! / green dot)'],[()=>day>=2,'Survive the first night']];
 function updateHUD(){const P=player;MUS.want=musicMood();
  $('dayt').textContent=`Day ${day}`;const hrs=(6+dayT*24)%24,hh=Math.floor(hrs),mm=Math.floor((hrs-hh)*60/10)*10;$('time').textContent=`${isNight()?'Night':'Day'} · ${hh}:${String(mm).padStart(2,'0')}`;
- $('hpb').style.width=clamp(P.hp,0,100)+'%';{const b=res.bandage||0,m=res.medkit||0,q=$('qheal');q.textContent=`H · Heal (${b} bandage${b===1?'':'s'}${m?`, ${m} medkit${m===1?'':'s'}`:''})`;q.disabled=!(b||m);q.classList.toggle('need',P.hp<45&&(b||m)>0);const e=$('qeat');e.textContent=`F · Eat (${res.food||0} food)`;e.disabled=!res.food;e.classList.toggle('need',P.hunger<30&&res.food>0)}$('hpt').textContent=`Health ${Math.ceil(P.hp)}`;$('hgb').style.width=P.hunger+'%';$('stb').style.width=clamp(P.stam/(100*(1+perk('stam')))*100,0,100)+'%';
+ $('hpb').style.width=clamp(P.hp,0,100)+'%';{const b=res.bandage||0,m=res.medkit||0,q=$('qheal');q.textContent=`H · Heal (${b}${m?` + ${m} kit`:''})`;q.title=`Heal: ${b} bandage${b===1?'':'s'}, ${m} medkit${m===1?'':'s'} (H)`;q.disabled=!(b||m);q.classList.toggle('need',P.hp<45&&(b||m)>0);const e=$('qeat');e.textContent=`F · Eat (${res.food||0})`;e.disabled=!res.food;e.classList.toggle('need',P.hunger<30&&res.food>0)}$('hpt').textContent=`Health ${Math.ceil(P.hp)}`;$('hgb').style.width=P.hunger+'%';$('stb').style.width=clamp(P.stam/(100*(1+perk('stam')))*100,0,100)+'%';
  const arm=(ITEMS[state.eq.head?.id]?.arm||0)+(ITEMS[state.eq.body?.id]?.arm||0);$('armt').textContent=`Armor ${Math.round(arm*100)}% · Kills ${kills} · Survivors ${recruited().length}/${capacity()}`;
  const g=tut<3?null:GOALS.find(g=>!g[0]());$('goal').innerHTML=tut<3?`<b>Tutorial:</b> ${TUT_STEPS[tut]()}`:g?`<b>Goal:</b> ${g[1]}`:'';$('goal').classList.toggle('hide',tut>=3&&!g);
  const[r,near]=riskCalc();riskCache=r;$('risk').textContent=dayT<.55?Math.round(r*100)+'%':(hordeTonight?'Incoming':'Rolled');$('risk').style.color=dayT>=.55&&hordeTonight?'#c9442f':'';$('nearz').textContent=near;
@@ -1053,7 +1053,7 @@ function drawMap(cv,full){const x=cv.getContext('2d'),W=cv.width;x.imageSmoothin
  for(const n of npcs){if(n.dead||n.away)continue;if(!n.rec&&!n.seen&&!full)continue;const[a,c]=p(n.x,n.z);x.fillStyle=n.rec?'#b8f0a0':'#3ce06a';x.beginPath();x.arc(a,c,full?3:3.2,0,7);x.fill()}
  for(const z of zombies){if(z.dead||z.gone)continue;if(!z.horde&&dist(z,player)>55)continue;const[a,c]=p(z.x,z.z);x.fillStyle=z.horde?'#ff2a1a':'#d9453a';x.fillRect(a-1.2,c-1.2,2.5,2.5)}
  const[a,c]=p(player.x,player.z);x.save();x.translate(a,c);x.rotate(-player.face+Math.PI);x.fillStyle='#fff';x.strokeStyle='#000';x.lineWidth=1;x.beginPath();x.moveTo(0,-6);x.lineTo(4.5,5);x.lineTo(-4.5,5);x.closePath();x.fill();x.stroke();x.restore();
- if(full){x.fillStyle='#3b2210';x.font='700 15px "Pixelify Sans",sans-serif';x.fillText('N',W/2-5,16);x.fillText('City',(CITY.x+8)*s,(CITY.z-10)*s)}}
+ if(full){x.fillStyle='#3b2210';x.font='700 15px Nunito,sans-serif';x.fillText('N',W/2-5,16);x.fillText('City',(CITY.x+8)*s,(CITY.z-10)*s)}}
 
 /* ================= SAVE / LOAD ================= */
 const SAVE_KEY='deadacres_save_v2';
@@ -1203,7 +1203,7 @@ function boot(hot){
  window.claude?.hot?.snapshot?.(()=>({save:running&&!isNight()?serialize():lastSave}));
  window.__dead={get state(){return{day,dayT,zombies:zombies.length,structs:structs.length,npcs:npcs.length,res,player,eq:state?.eq,look:updateLook}},newGame,addStruct,spawnHorde,spawnZombie,dropLoot,aim,get mus(){return{mode:MUS.mode,want:MUS.want,step:MUS.step,on:MUS.on,t:AC&&AC.currentTime}},buildings,newNPC,dbg:()=>({ffP,ff,ffo,FS,inP:inFF(player),ffNext,lineBlockedZ,sAt,blk:block,dijk,G}),get kills(){return kills},setT:t=>{dayT=t}};
 }
-try{if(!window.THREE)throw new Error('3D engine failed to load');const h=window.claude?.hot;if(h&&h.ready)h.ready(d=>boot(d||{}));else boot(h?.data??{})}
+try{if(!window.THREE)throw new Error('3D engine failed to load');const go=()=>{const h=window.claude?.hot;if(h&&h.ready)h.ready(d=>boot(d||{}));else boot(h?.data??{})};const fl=document.fonts?Promise.all(['700 30px Nunito','600 26px Nunito','600 20px Fredoka'].map(f=>document.fonts.load(f))):Promise.resolve();Promise.race([fl,new Promise(r=>setTimeout(r,2500))]).then(go,go)}
 catch(err){$('loading').textContent='Could not start the game: '+err.message}
 }
 </script>
