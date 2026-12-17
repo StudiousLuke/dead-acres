@@ -22,6 +22,11 @@ button:disabled{opacity:.45;cursor:default}
 <style>
 #hud{position:fixed;inset:0;pointer-events:none}
 #hud>*{pointer-events:none}
+#hud #quick{pointer-events:auto}
+#quick{display:flex;gap:6px;margin-top:6px;pointer-events:auto}
+#quick button{font-size:13px;padding:2px 8px;min-height:30px;text-shadow:none;color:var(--ink)}
+#quick button.need{background:#ffd27a;border-color:#c9442f;animation:pulse 1s infinite alternate}
+@keyframes pulse{to{transform:scale(1.06)}}
 #tl{position:absolute;left:12px;top:12px;padding:4px 6px;width:250px;background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:#fff8e6;text-shadow:0 1px 2px #000,0 0 5px rgba(0,0,0,.8)}
 #tl #goal{border-top-color:rgba(255,248,230,.4)}
 #tl .bar{box-shadow:0 1px 3px rgba(0,0,0,.5)}
@@ -65,6 +70,7 @@ button:disabled{opacity:.45;cursor:default}
     <div class="bar"><i id="hgb" style="background:#e39b2f"></i><b>Hunger</b></div>
     <div class="bar"><i id="stb" style="background:#5fae3d"></i><b>Stamina</b></div>
     <div id="armt" style="font-size:13px;margin-top:4px"></div>
+    <div id="quick"><button id="qheal" title="Heal (H)"></button><button id="qeat" title="Eat (F)"></button></div>
     <div id="goal"></div>
   </div>
   <div id="tr">
@@ -151,7 +157,7 @@ button:disabled{opacity:.45;cursor:default}
     <b>Space</b><span>Interact. Hold it to chop, mine, scrap and search houses.</span>
     <b>B</b><span>Build mode. Left click or drag to place, right click to demolish.</span>
     <b>Tab, N, C</b><span>Backpack, survivors, crafting</span>
-    <b>F / H / M</b><span>Eat / heal / big map</span>
+    <b>F / H / M</b><span>Eat / heal with a bandage or medkit / big map. You can also click the Heal and Eat buttons under your health bar.</span>
     <b>Esc</b><span>Pause menu and settings. The buttons along the top of the screen do the same things.</span>
   </div>
 </div></div>
@@ -166,6 +172,8 @@ button:disabled{opacity:.45;cursor:default}
 <label for="s_dayScale">Daytime length <b id="v_dayScale"></b><input type="range" id="s_dayScale" min="50" max="200" step="10"></label>
 <label for="s_nightMin">Night length on day 1 <b id="v_nightMin"></b><input type="range" id="s_nightMin" min="1" max="6" step=".5"></label>
 <label for="s_transMin">Dusk and dawn length <b id="v_transMin"></b><input type="range" id="s_transMin" min=".5" max="3" step=".5"></label>
+<label for="s_music">Music volume <b id="v_music"></b><input type="range" id="s_music" min="0" max="100" step="5"></label>
+<label for="s_sfx">Sound effects volume <b id="v_sfx"></b><input type="range" id="s_sfx" min="0" max="100" step="5"></label>
 </div><p style="font-size:14px">Difficulty changes how hard zombies hit, how tough they are, and the odds of a nightly assault. Daytime lasts 5 minutes on days 1–2, 6 minutes on days 3–5 and 7 minutes from day 6, scaled by the daytime slider. Nights get 30 seconds longer every 5 days, up to 5 minutes. Changes apply right away and are remembered in this browser.</p></div>
 <canvas id="bigmap" class="panel hide" width="520" height="520" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,90vmin);height:min(520px,90vmin);image-rendering:pixelated"></canvas>
 
@@ -174,7 +182,7 @@ button:disabled{opacity:.45;cursor:default}
 {
 const $=id=>document.getElementById(id);
 const CELL=2,G=220,WS=G*CELL,SEED=20261217;
-const SET={diff:1,dens:100,horde:100,dayScale:100,nightMin:2,transMin:1};try{Object.assign(SET,JSON.parse(localStorage.getItem('deadacres_settings')||'{}'))}catch(e){}
+const SET={diff:1,dens:100,horde:100,dayScale:100,nightMin:2,transMin:1,music:45,sfx:70};try{Object.assign(SET,JSON.parse(localStorage.getItem('deadacres_settings')||'{}'))}catch(e){}
 const SEGS=[[0,.55,'day'],[.55,.62,'trans'],[.62,.93,'night'],[.93,1,'trans']];
 function nightSec(){const cap=Math.max(5,SET.nightMin);return Math.min(cap,SET.nightMin+.5*Math.floor((Math.max(1,day)-1)/5))*60}
 function dayMinutes(){return(day<ZONE_DAYS[0]?5:day<ZONE_DAYS[1]?6:7)*SET.dayScale/100}
@@ -494,7 +502,40 @@ const plane=new THREE.Plane(new THREE.Vector3(0,1,0),-1),ray=new THREE.Raycaster
 
 /* ================= AUDIO ================= */
 let AC=null,master=null;
-function initAudio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();master=master||AC.createGain();master.gain.value=.35;master.connect(AC.destination);AC.resume()}catch(e){AC=null}}
+function initAudio(){try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.connect(AC.destination);MUS.vol=AC.createGain();MUS.vol.connect(AC.destination);MUS.bus=AC.createGain();MUS.bus.connect(MUS.vol);MUS.on=true}applyVol();AC.resume()}catch(e){AC=null}}
+function applyVol(){if(!AC)return;master.gain.value=.5*SET.sfx/100;MUS.vol.gain.setTargetAtTime(.55*SET.music/100,AC.currentTime,.1)}
+/* ================= MUSIC (generated live) ================= */
+const MUS={on:false,mode:'title',want:'title',next:0,step:0,bar:0,tempo:72,phrase:[],bus:null,vol:null,duck:1};
+const NOTE=n=>440*Math.pow(2,(n-69)/12);
+const MODES={
+ title:{tempo:72,root:65,scale:[0,2,4,7,9],prog:[[53,57,60,65],[48,52,55,60],[50,53,57,62],[46,50,53,58]],dens:.22},
+ day:{tempo:96,root:72,scale:[0,2,4,7,9],prog:[[48,52,55,60],[45,48,52,57],[41,45,48,53],[43,47,50,55]],dens:.34},
+ night:{tempo:64,root:69,scale:[0,3,5,7,10],prog:[[45,48,52,57],[41,45,48,53],[38,41,45,50],[40,44,47,52]],dens:.14},
+ danger:{tempo:126,root:69,scale:[0,3,5,7,10],prog:[[45,48,52,57],[45,48,52,57],[41,45,48,53],[40,44,47,52]],dens:.24}};
+function mkPhrase(m){const M=MODES[m],bar=()=>{const a=[];let d=rint(2,6);for(let i=0;i<16;i++){if(i%2===0&&R()<M.dens*(i%4===0?1.6:1)){d=clamp(d+rint(-2,2),0,9);a.push(d)}else a.push(null)}return a};const A=bar(),B=bar(),C=A.map(x=>x===null?null:clamp(x+rint(-1,1),0,9));return[...A,...A,...B,...C]}
+function mEnv(g,t,a,peak,d){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,peak),t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)}
+function mNode(type,f,t,d){const o=AC.createOscillator();o.type=type;o.frequency.value=f;o.start(t);o.stop(t+d+.1);return o}
+function pluck(n,t,v,d=.8){const f=AC.createBiquadFilter(),g=AC.createGain();f.type='lowpass';f.frequency.setValueAtTime(3200,t);f.frequency.exponentialRampToValueAtTime(500,t+d);mNode('triangle',NOTE(n),t,d).connect(f);const o2=mNode('sine',NOTE(n+12),t,d),g2=AC.createGain();g2.gain.value=.35;o2.connect(g2);g2.connect(f);f.connect(g);g.connect(MUS.bus);mEnv(g,t,.004,v,d)}
+function mBass(n,t,v,d){const g=AC.createGain(),f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=420;mNode('triangle',NOTE(n),t,d).connect(f);f.connect(g);g.connect(MUS.bus);mEnv(g,t,.01,v,d)}
+function mPad(ch,t,dur,v,cut){for(const n of ch.slice(0,3)){for(const det of[-7,7]){const o=mNode('sawtooth',NOTE(n+12),t,dur+1);o.detune.value=det;const f=AC.createBiquadFilter(),g=AC.createGain();f.type='lowpass';f.frequency.value=cut;o.connect(f);f.connect(g);g.connect(MUS.bus);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+dur*.35);g.gain.linearRampToValueAtTime(.0001,t+dur+.9)}}}
+function mStrings(ch,t,dur,v){for(const n of ch.slice(1,4)){const o=mNode('sawtooth',NOTE(n+12),t,dur),f=AC.createBiquadFilter(),g=AC.createGain(),lfo=mNode('sine',9,t,dur),lg=AC.createGain();lg.gain.value=v*.5;lfo.connect(lg);lg.connect(g.gain);f.type='lowpass';f.frequency.value=1500;o.connect(f);f.connect(g);g.connect(MUS.bus);g.gain.setValueAtTime(v*.6,t);g.gain.setValueAtTime(v*.6,t+dur-.05);g.gain.linearRampToValueAtTime(0,t+dur)}}
+function mKick(t,v){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(42,t+.16);o.connect(g);g.connect(MUS.bus);mEnv(g,t,.003,v,.22);o.start(t);o.stop(t+.3)}
+function mNoise(t,v,type,fr,d){const sN=AC.createBufferSource();sN.buffer=noiseBuf();const f=AC.createBiquadFilter(),g=AC.createGain();f.type=type;f.frequency.value=fr;sN.connect(f);f.connect(g);g.connect(MUS.bus);mEnv(g,t,.002,v,d);sN.start(t);sN.stop(t+d+.05)}
+function playStep(i,t){const m=MUS.mode,M=MODES[m],ch=M.prog[MUS.bar%4],spb=60/MUS.tempo/4,mel=MUS.phrase[(MUS.bar%4)*16+i],note=d=>M.root+M.scale[d%5]+12*Math.floor(d/5);
+ if(m==='title'){if(i===0)mPad(ch,t,spb*16,.018,900);if(i%2===0)pluck(ch[[0,1,2,3,2,1,0,1][i/2]]+12,t,.05,1.4);if(mel!=null)pluck(note(mel),t,.07,1.6)}
+ else if(m==='day'){if(i===0)mPad(ch,t,spb*16,.012,1100);if(i===0||i===8)mBass(ch[0]-12,t,.16,spb*6);if(i===12)mBass(ch[2]-12,t,.12,spb*3);if(i%4===2)pluck(ch[1+(i>>3)]+12,t,.035,.5);if(i%4===2)mNoise(t,.012,'highpass',7000,.05);if(i===4||i===12)mNoise(t,.02,'bandpass',2500,.08);if(mel!=null)pluck(note(mel),t,.08,.9)}
+ else if(m==='night'){if(i===0)mPad(ch,t,spb*16,.022,600);if(i===0)mBass(ch[0]-12,t,.14,spb*14);if(i===0||i===3)mKick(t,i===0?.12:.07);if(mel!=null)pluck(note(mel),t,.06,2)}
+ else{if(i===0)mStrings(ch,t,spb*16,.03);if(i%2===0)mBass(ch[0]-12+(i%8===6?7:0),t,.17,spb*1.6);if(i%4===0)mKick(t,.24);if(i===4||i===12)mNoise(t,.09,'bandpass',1800,.12);mNoise(t,i%2?.012:.022,'highpass',8000,.035);if(mel!=null)pluck(note(mel),t,.07,.4)}}
+function musicTick(){if(!AC||!MUS.on||!MUS.bus)return;const now=AC.currentTime;if(MUS.next<now)MUS.next=now+.05;
+ while(MUS.next<now+.25){const i=MUS.step%16;
+  if(MUS.want!==MUS.mode&&(i===0||(MUS.want==='danger'&&i%4===0))){MUS.mode=MUS.want;MUS.tempo=MODES[MUS.mode].tempo;MUS.phrase=mkPhrase(MUS.mode);MUS.step=0;MUS.bar=0}
+  if(!MUS.phrase.length)MUS.phrase=mkPhrase(MUS.mode);
+  try{playStep(MUS.step%16,MUS.next)}catch(e){}
+  MUS.next+=60/MUS.tempo/4;MUS.step++;if(MUS.step%16===0){MUS.bar++;if(MUS.bar%8===0)MUS.phrase=mkPhrase(MUS.mode)}}}
+setInterval(musicTick,60);
+function musicMood(){if(!running||gameOver)return'title';let chase=0,horde=false;const cp=campC();for(const z of zombies){if(z.dead||z.gone)continue;if(z.horde&&(dist(z,player)<110||Math.hypot(z.x-cp.x,z.z-cp.z)<110))horde=true;if(z.state==='chase'&&z.tgt===player&&dist(z,player)<25)chase++}
+ return horde||chase>=4?'danger':isNight()?'night':'day'}
+const wakeAudio=()=>{initAudio();removeEventListener('pointerdown',wakeAudio);removeEventListener('keydown',wakeAudio)};addEventListener('pointerdown',wakeAudio);addEventListener('keydown',wakeAudio);
 function noiseBuf(){if(noiseBuf.b)return noiseBuf.b;const b=AC.createBuffer(1,AC.sampleRate*.6,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return noiseBuf.b=b}
 function sfx(t,vol=1){if(!AC)return;try{const now=AC.currentTime,g=AC.createGain();g.connect(master);
  const nz=(dur,f,q,v)=>{const s=AC.createBufferSource();s.buffer=noiseBuf();const fl=AC.createBiquadFilter();fl.type='lowpass';fl.frequency.value=f;fl.Q.value=q||1;s.connect(fl);fl.connect(g);g.gain.setValueAtTime(v*vol,now);g.gain.exponentialRampToValueAtTime(.001,now+dur);s.start(now);s.stop(now+dur)};
@@ -917,6 +958,7 @@ function updateBuild(){if(!buildMode){ghost.visible=false;ringMesh.visible=false
 function tryPlace(x,z,quiet){const d=BD[buildSel];if(bpMode){if(canPlace(buildSel,x,z)&&addBlueprint(buildSel,x,z))sfx('click');return}if(!canPlace(buildSel,x,z)){if(!quiet&&d.req&&!structs.some(s=>s.t===d.req))msg(`Build a ${BD[d.req].n} first.`);return}if(!has(d.cost)){if(!dragWarn)msg(`Need ${costStr(d.cost)}.`,'#ffd0a0');dragWarn=true;return}
  pay(d.cost);addStruct(buildSel,x,z,undefined,mountBase(buildSel,x,z));sfx('build');burst(cc(x),.5,cc(z),0xc8a06a,5,3);makeNoise(cc(x),cc(z),14,isNight()?6:0);renderBuildBar()}
 function demolish(){const{x,z}=hoverCell();if(!inG(x,z))return;const bp=blueprints.find(b=>b.cx===x&&b.cz===z);if(bp){removeBlueprint(bp);sfx('click');return}let s=sAt[idx(x,z)];if(!s||s.t==='camp')return;if(s.top)s=s.top;const d=BD[s.t];for(const k in d.cost)addRes(k,Math.floor(d.cost[k]/2));removeStruct(s);sfx('chop');msg(`Demolished ${d.n} (half refunded).`);renderBuildBar()}
+$('qheal').addEventListener('click',()=>{heal();canvas.focus()});$('qeat').addEventListener('click',()=>{eat();canvas.focus()});
 function renderBuildBar(){const bb=$('buildbar');bb.innerHTML=BORDER.map((t,i)=>{const d=BD[t];const ok=has(d.cost)&&(!d.req||structs.some(s=>s.t===d.req));return`<button data-b="${t}" class="${t===buildSel?'sel':''}" style="${ok?'':'opacity:.55'}"><b>${i<10?(i+1)%10+' · ':''}${d.n}</b><span>${costStr(d.cost)}</span></button>`}).join('')+`<button data-bp="1" class="${bpMode?'sel':''}" title="Plan structures for builders (X)"><b>X · Blueprint ${bpMode?'ON':'OFF'}</b><span>${bpMode?'free to plan, builders build it':'plan for your builders'}</span></button><div id="buildhint"><b>${BD[buildSel].n}:</b> ${BD[buildSel].desc||'Click and drag to draw a line'} · ${bpMode?'<b>Blueprint mode:</b> nothing is spent until a builder builds it':'place inside the gold ring'} · right click removes (half refund) · B to exit</div>`}
 $('buildbar').addEventListener('click',e=>{const p=e.target.closest('[data-bp]');if(p){bpMode=!bpMode;renderBuildBar();canvas.focus();return}const b=e.target.closest('[data-b]');if(b){buildSel=b.dataset.b;renderBuildBar();canvas.focus()}});
 
@@ -934,9 +976,10 @@ function supTarget(where){if(where==='eq')return state.eq.gun;if(where.startsWit
 function itemDesc(it){const d=ITEMS[it.id];if(d.k==='attach')return d.desc;if(d.k==='melee')return`Damage ${d.dmg} · reach ${d.rng}m${d.desc?' · '+d.desc:''}`;if(d.k==='gun')return`Damage ${d.dmg}${d.pel>1?'×'+d.pel:''} · mag ${it.mag??0}/${d.mag}${d.auto?' · full auto':''} · ${it.sup?'suppressed, silent':'loud'}`;if(d.arm)return`Blocks ${Math.round(d.arm*100)}% of damage`;return d.desc||''}
 function renderInv(){const e=state.eq;
  $('eqlist').innerHTML=SLOTS.map(([s,l])=>`<div class="slot"><span class="k">${l}</span><span class="nm">${e[s]?`${ITEMS[e[s].id].n}<small>${itemDesc(e[s])}</small>`:'<small>empty</small>'}</span>${s==='gun'?supBtns(e.gun,'eq'):''}${e[s]?`<button data-uneq="${s}">Remove</button>`:''}</div>`).join('');
- $('supp').innerHTML=Object.keys(STACK).map(k=>`<span><b>${res[k]||0}</b> ${STACK[k][0]}</span>`).join('');
+ $('supp').innerHTML=Object.keys(STACK).map(k=>`<span><b>${res[k]||0}</b> ${STACK[k][0]}${k==='bandage'||k==='medkit'?` <button data-use="${k}" ${res[k]&&player.hp<100?'':'disabled'} style="padding:1px 8px;min-height:26px;font-size:13px">Use</button>`:k==='food'?` <button data-use="food" ${res.food&&player.hunger<=95?'':'disabled'} style="padding:1px 8px;min-height:26px;font-size:13px">Eat</button>`:''}</span>`).join('');
  const bag=state.bag;$('baglist').innerHTML=bag.length?bag.map((it,i)=>`<div class="slot"><span class="nm">${ITEMS[it.id].n}<small>${itemDesc(it)}</small></span>${ITEMS[it.id].k==='attach'?(state.eq.gun&&!state.eq.gun.sup?`<button data-sup="on" data-w="eq">Attach to ${ITEMS[state.eq.gun.id].n}</button>`:''):`${supBtns(it,'bag:'+i)}<button data-eq="${i}">Equip</button>`}<button data-scrap="${i}" title="Break it down into ${Object.entries(salvage(it.id)).map(([k,v])=>v+' '+STACK[k][0].toLowerCase()).join(' and ')}">Salvage</button></div>`).join(''):'<p style="font-size:14px">Your bag is empty. Search houses (gold diamonds) to find gear.</p>'}
 $('inv').addEventListener('click',e=>{const t=e.target;const e2=state.eq;
+ if(t.dataset.use){if(t.dataset.use==='food')eat();else heal(t.dataset.use);return}
  if(t.dataset.sup){const g=supTarget(t.dataset.w);if(t.dataset.sup==='on')attachSup(g);else detachSup(g);updateLook();renderInv();return}
  if(t.dataset.eq!==undefined){const it=state.bag.splice(+t.dataset.eq,1)[0],s=ITEMS[it.id].k;if(e2[s])state.bag.push(e2[s]);e2[s]=it;if(s==='gun')player.mode='gun';if(s==='melee')player.mode='melee';updateLook();renderInv();sfx('click')}
  if(t.dataset.uneq){const s=t.dataset.uneq;state.bag.push(e2[s]);e2[s]=null;if(s==='gun')player.mode='melee';updateLook();renderInv()}
@@ -960,9 +1003,9 @@ $('craft').addEventListener('click',e=>{const i=e.target.dataset.r;if(i===undefi
 
 /* ================= HUD ================= */
 let hudT=0;const GOALS=[[()=>structs.filter(s=>s.t==='wall'||s.t==='stonewall').length>=8,'Press B and build 8 walls around camp'],[()=>searchedCount>=1,'Search a house for loot (gold diamonds)'],[()=>structs.some(s=>s.t==='turret'),'Build an auto turret on a wall or platform'],[()=>recruited().length>=1,'Recruit a survivor (gold ! / green dot)'],[()=>day>=2,'Survive the first night']];
-function updateHUD(){const P=player;
+function updateHUD(){const P=player;MUS.want=musicMood();
  $('dayt').textContent=`Day ${day}`;const hrs=(6+dayT*24)%24,hh=Math.floor(hrs),mm=Math.floor((hrs-hh)*60/10)*10;$('time').textContent=`${isNight()?'Night':'Day'} · ${hh}:${String(mm).padStart(2,'0')}`;
- $('hpb').style.width=clamp(P.hp,0,100)+'%';$('hpt').textContent=`Health ${Math.ceil(P.hp)}`;$('hgb').style.width=P.hunger+'%';$('stb').style.width=clamp(P.stam/(100*(1+perk('stam')))*100,0,100)+'%';
+ $('hpb').style.width=clamp(P.hp,0,100)+'%';{const b=res.bandage||0,m=res.medkit||0,q=$('qheal');q.textContent=`H · Heal (${b} bandage${b===1?'':'s'}${m?`, ${m} medkit${m===1?'':'s'}`:''})`;q.disabled=!(b||m);q.classList.toggle('need',P.hp<45&&(b||m)>0);const e=$('qeat');e.textContent=`F · Eat (${res.food||0} food)`;e.disabled=!res.food;e.classList.toggle('need',P.hunger<30&&res.food>0)}$('hpt').textContent=`Health ${Math.ceil(P.hp)}`;$('hgb').style.width=P.hunger+'%';$('stb').style.width=clamp(P.stam/(100*(1+perk('stam')))*100,0,100)+'%';
  const arm=(ITEMS[state.eq.head?.id]?.arm||0)+(ITEMS[state.eq.body?.id]?.arm||0);$('armt').textContent=`Armor ${Math.round(arm*100)}% · Kills ${kills} · Survivors ${recruited().length}/${capacity()}`;
  const g=tut<3?null:GOALS.find(g=>!g[0]());$('goal').innerHTML=tut<3?`<b>Tutorial:</b> ${TUT_STEPS[tut]()}`:g?`<b>Goal:</b> ${g[1]}`:'';$('goal').classList.toggle('hide',tut>=3&&!g);
  const[r,near]=riskCalc();riskCache=r;$('risk').textContent=dayT<.55?Math.round(r*100)+'%':(hordeTonight?'Incoming':'Rolled');$('risk').style.color=dayT>=.55&&hordeTonight?'#c9442f':'';$('nearz').textContent=near;
@@ -1007,7 +1050,7 @@ function newGame(data){clearDynamic();resetWorld();state={bag:[],eq:{melee:{id:'
  zoneShown=day>=ZONE_DAYS[1]?2:day>=ZONE_DAYS[0]?1:0;updateLook();computeFF();for(let k=0;k<8;k++)popManage();running=true;gameOver=false;paused=false;
  ['start','over','pause'].forEach(i=>$(i).classList.add('hide'));$('hud').classList.remove('hide');$('menubar').classList.remove('hide');canvas.focus();updateHUD();
  if(!data){updateHUD();tip('Welcome to Dead Acres',WELCOME,true)}else msg(`Welcome back. Day ${day}.`)}
-function endGame(why){if(gameOver)return;gameOver=true;running=false;clearSave();$('overt').textContent=why.includes('camp')?'Camp lost':'You died';$('overs').textContent=`${why} You survived ${day} day${day>1?'s':''}, killed ${kills} zombies and kept ${recruited().length} survivor${recruited().length===1?'':'s'} alive.`;setTimeout(()=>$('over').classList.remove('hide'),900);$('hud').classList.add('hide');$('menubar').classList.add('hide');buildMode=false;$('buildbar').classList.add('hide')}
+function endGame(why){if(gameOver)return;gameOver=true;MUS.want='title';running=false;clearSave();$('overt').textContent=why.includes('camp')?'Camp lost':'You died';$('overs').textContent=`${why} You survived ${day} day${day>1?'s':''}, killed ${kills} zombies and kept ${recruited().length} survivor${recruited().length===1?'':'s'} alive.`;setTimeout(()=>$('over').classList.remove('hide'),900);$('hud').classList.add('hide');$('menubar').classList.add('hide');buildMode=false;$('buildbar').classList.add('hide')}
 
 /* ================= INPUT ================= */
 addEventListener('keydown',e=>{if(e.code==='Tab'||e.code==='Space')e.preventDefault();if(e.code==='Escape'&&!$('settings').classList.contains('hide')){$('settings').classList.add('hide');return}if(e.repeat&&e.code!=='Space')return;K[e.code]=true;if(!running)return;
@@ -1023,11 +1066,16 @@ addEventListener('keydown',e=>{if(e.code==='Tab'||e.code==='Space')e.preventDefa
  if(buildMode&&/^Digit\d$/.test(e.code)){const i=(+e.code.slice(5)+9)%10;if(BORDER[i]){buildSel=BORDER[i];renderBuildBar()}}
  if(e.code==='KeyQ'){if(state.eq.gun){player.mode=player.mode==='gun'?'melee':'gun';player.reload=0;updateLook();sfx('click')}else msg('No gun equipped.')}
  if(e.code==='KeyR')startReload();
- if(e.code==='KeyF'){if(player.hunger>95)msg("You're not hungry.");else if(res.food>0){res.food--;player.hunger=Math.min(100,player.hunger+30);sfx('pick');msg('You eat some food.')}else msg('No food. Pick berries or search houses.')}
- if(e.code==='KeyH'){if(player.hp>=100)msg('You are at full health.');else if(res.bandage>0){res.bandage--;player.hp=Math.min(100,player.hp+25);msg('Bandaged up (+25).')}else if(res.medkit>0){res.medkit--;player.hp=Math.min(100,player.hp+70);msg('Used a medkit (+70).')}else msg('No bandages or medkits. Craft bandages from cloth (C).')}
+ if(e.code==='KeyF')eat();
+ if(e.code==='KeyH')heal();
  if(e.code==='Space'&&!e.repeat&&focus&&!focus.hold){focus.act();focus=null}});
 addEventListener('keyup',e=>{K[e.code]=false});
 addEventListener('blur',()=>{for(const k in K)K[k]=false;mouse.down=false;mouse.rdown=false});
+function heal(kind){if(player.hp>=100){msg('You are at full health.');return}
+ if(kind!=='medkit'&&res.bandage>0){res.bandage--;player.hp=Math.min(100,player.hp+25);sfx('pick');msg('Bandaged up (+25 health).','#b8f0a0')}
+ else if(res.medkit>0){res.medkit--;player.hp=Math.min(100,player.hp+70);sfx('pick');msg('Used a medkit (+70 health).','#b8f0a0')}
+ else msg('No bandages or medkits. Craft bandages from 2 cloth (C).');if(uiOpen==='inv')renderInv();updateHUD()}
+function eat(){if(player.hunger>95){msg("You're not hungry.");return}if(res.food>0){res.food--;player.hunger=Math.min(100,player.hunger+30);sfx('pick');msg('You eat some food.')}else msg('No food. Pick berries or search houses.');if(uiOpen==='inv')renderInv();updateHUD()}
 function toggleBuild(){buildMode=!buildMode;$('buildbar').classList.toggle('hide',!buildMode);if(buildMode)renderBuildBar()}
 function togglePause(){paused=!paused;$('pause').classList.toggle('hide',!paused);$('saveinfo').textContent=isNight()?"Saving is only possible in daylight.":'';$('bsave').disabled=isNight()}
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
@@ -1041,7 +1089,7 @@ $('bres').onclick=togglePause;$('bsave').onclick=()=>saveGame(false);$('bquit').
 $('bagain').onclick=()=>{initAudio();newGame(null)};
 $('bnew').onclick=()=>{initAudio();clearSave();newGame(null)};
 $('bcont').onclick=()=>{initAudio();const s=readSave()||lastSave;if(s)try{newGame(JSON.parse(s))}catch(err){newGame(null)}};
-function showStart(){$('start').classList.remove('hide');const s=readSave()||lastSave;$('bcont').classList.toggle('hide',!s)}
+function showStart(){MUS.want='title';$('start').classList.remove('hide');const s=readSave()||lastSave;$('bcont').classList.toggle('hide',!s)}
 
 /* ================= EXPLORATION ZONES ================= */
 function zoneR(){return day>=ZONE_DAYS[1]?Infinity:day>=ZONE_DAYS[0]?ZONES[1]:ZONES[0]}
@@ -1071,9 +1119,9 @@ function updateTutorial(dt){
  else if(tut===2&&camp){tArrow.visible=true;const cp=campC();tArrow.position.set(cp.x+4,2.4+Math.sin(elapsed*4)*.3,cp.z);tArrow.rotation.y+=dt*2}else tArrow.visible=false}
 
 /* ================= MENUS & SETTINGS ================= */
-const fmMin=v=>v<1?Math.round(v*60)+' sec':(v%1?Math.floor(v)+' min 30 sec':v+' min');const SL={diff:v=>DIFF[v].n,dens:v=>v+'%',horde:v=>v+'%',dayScale:v=>{const f=m=>{const x=m*v/100;return x%1?x.toFixed(1):x};return`${v}% (${f(5)} / ${f(6)} / ${f(7)} min)`},nightMin:fmMin,transMin:fmMin};
+const fmMin=v=>v<1?Math.round(v*60)+' sec':(v%1?Math.floor(v)+' min 30 sec':v+' min');const SL={diff:v=>DIFF[v].n,dens:v=>v+'%',horde:v=>v+'%',music:v=>v+'%',sfx:v=>v+'%',dayScale:v=>{const f=m=>{const x=m*v/100;return x%1?x.toFixed(1):x};return`${v}% (${f(5)} / ${f(6)} / ${f(7)} min)`},nightMin:fmMin,transMin:fmMin};
 function syncSettings(){for(const k in SL){$('s_'+k).value=SET[k];$('v_'+k).textContent=SL[k](SET[k])}}
-for(const k in SL)$('s_'+k).addEventListener('input',e=>{SET[k]=+e.target.value;$('v_'+k).textContent=SL[k](SET[k]);try{localStorage.setItem('deadacres_settings',JSON.stringify(SET))}catch(err){}});
+for(const k in SL)$('s_'+k).addEventListener('input',e=>{SET[k]=+e.target.value;if(k==='music'||k==='sfx')applyVol();$('v_'+k).textContent=SL[k](SET[k]);try{localStorage.setItem('deadacres_settings',JSON.stringify(SET))}catch(err){}});
 document.querySelectorAll('.bset').forEach(b=>b.addEventListener('click',()=>{syncSettings();$('settings').classList.remove('hide')}));
 $('setclose').addEventListener('click',()=>{$('settings').classList.add('hide');canvas.focus()});
 $('menubar').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||!running||gameOver)return;const m=b.dataset.m;
@@ -1121,7 +1169,7 @@ function boot(hot){
  if(hot&&hot.save){lastSave=hot.save}
  $('bnew').disabled=false;$('loading').textContent='';showStart();requestAnimationFrame(frame);
  window.claude?.hot?.snapshot?.(()=>({save:running&&!isNight()?serialize():lastSave}));
- window.__dead={get state(){return{day,dayT,zombies:zombies.length,structs:structs.length,npcs:npcs.length,res,player,eq:state?.eq,look:updateLook}},newGame,addStruct,spawnHorde,spawnZombie,dropLoot,aim,buildings,newNPC,dbg:()=>({ffP,ff,ffo,FS,inP:inFF(player),ffNext,lineBlockedZ,sAt,blk:block,dijk,G}),get kills(){return kills},setT:t=>{dayT=t}};
+ window.__dead={get state(){return{day,dayT,zombies:zombies.length,structs:structs.length,npcs:npcs.length,res,player,eq:state?.eq,look:updateLook}},newGame,addStruct,spawnHorde,spawnZombie,dropLoot,aim,get mus(){return{mode:MUS.mode,want:MUS.want,step:MUS.step,on:MUS.on,t:AC&&AC.currentTime}},buildings,newNPC,dbg:()=>({ffP,ff,ffo,FS,inP:inFF(player),ffNext,lineBlockedZ,sAt,blk:block,dijk,G}),get kills(){return kills},setT:t=>{dayT=t}};
 }
 try{if(!window.THREE)throw new Error('3D engine failed to load');const h=window.claude?.hot;if(h&&h.ready)h.ready(d=>boot(d||{}));else boot(h?.data??{})}
 catch(err){$('loading').textContent='Could not start the game: '+err.message}
