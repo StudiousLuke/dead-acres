@@ -163,10 +163,10 @@ button:disabled{opacity:.45;cursor:default}
 <label for="s_diff">Difficulty <b id="v_diff"></b><input type="range" id="s_diff" min="0" max="2" step="1"></label>
 <label for="s_dens">Number of zombies <b id="v_dens"></b><input type="range" id="s_dens" min="50" max="200" step="10"></label>
 <label for="s_horde">Horde size <b id="v_horde"></b><input type="range" id="s_horde" min="50" max="200" step="10"></label>
-<label for="s_dayMin">Daytime length <b id="v_dayMin"></b><input type="range" id="s_dayMin" min="3" max="20" step="1"></label>
+<label for="s_dayScale">Daytime length <b id="v_dayScale"></b><input type="range" id="s_dayScale" min="50" max="200" step="10"></label>
 <label for="s_nightMin">Night length on day 1 <b id="v_nightMin"></b><input type="range" id="s_nightMin" min="1" max="6" step=".5"></label>
 <label for="s_transMin">Dusk and dawn length <b id="v_transMin"></b><input type="range" id="s_transMin" min=".5" max="3" step=".5"></label>
-</div><p style="font-size:14px">Difficulty changes how hard zombies hit, how tough they are, and the odds of a nightly assault. Nights get 30 seconds longer every 5 days, up to 5 minutes. Changes apply right away and are remembered in this browser.</p></div>
+</div><p style="font-size:14px">Difficulty changes how hard zombies hit, how tough they are, and the odds of a nightly assault. Daytime lasts 5 minutes on days 1–2, 6 minutes on days 3–5 and 7 minutes from day 6, scaled by the daytime slider. Nights get 30 seconds longer every 5 days, up to 5 minutes. Changes apply right away and are remembered in this browser.</p></div>
 <canvas id="bigmap" class="panel hide" width="520" height="520" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,90vmin);height:min(520px,90vmin);image-rendering:pixelated"></canvas>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -174,10 +174,11 @@ button:disabled{opacity:.45;cursor:default}
 {
 const $=id=>document.getElementById(id);
 const CELL=2,G=220,WS=G*CELL,SEED=20261217;
-const SET={diff:1,dens:100,horde:100,dayMin:10,nightMin:2,transMin:1};try{Object.assign(SET,JSON.parse(localStorage.getItem('deadacres_settings')||'{}'))}catch(e){}
+const SET={diff:1,dens:100,horde:100,dayScale:100,nightMin:2,transMin:1};try{Object.assign(SET,JSON.parse(localStorage.getItem('deadacres_settings')||'{}'))}catch(e){}
 const SEGS=[[0,.55,'day'],[.55,.62,'trans'],[.62,.93,'night'],[.93,1,'trans']];
 function nightSec(){const cap=Math.max(5,SET.nightMin);return Math.min(cap,SET.nightMin+.5*Math.floor((Math.max(1,day)-1)/5))*60}
-function segDur(k){return k==='day'?SET.dayMin*60:k==='trans'?SET.transMin*60:nightSec()}
+function dayMinutes(){return(day<ZONE_DAYS[0]?5:day<ZONE_DAYS[1]?6:7)*SET.dayScale/100}
+function segDur(k){return k==='day'?dayMinutes()*60:k==='trans'?SET.transMin*60:nightSec()}
 function cycleLen(){return segDur('day')+2*segDur('trans')+segDur('night')}
 function secsFrom0(t){let s=0;for(const[a,b,k]of SEGS)s+=clamp((t-a)/(b-a),0,1)*segDur(k);return s}
 function secsUntil(t){const c=cycleLen();return((secsFrom0(t)-secsFrom0(dayT))%c+c)%c}
@@ -733,9 +734,9 @@ function updateNPCs(dt){const cp=campC(),night=isNight();
   if(n.away)continue;
   let tx=n.tx,tz=n.tz,spd=3.6,stayOnTower=false;n.cd-=dt;n.hitT=Math.max(0,n.hitT-dt);
   if(n.tower&&(n.tower.dead||n.job!=='guard')){n.tower.occ=null;n.tower=null;n.onTower=false}
-  n.st=n.st||{};const act=a=>{if(n.act!==a){n.act=a;setLabel(n)}};const ST=(k,v)=>n.st[k]=(n.st[k]||0)+v;
+  n.st=n.st||{};const act=a=>{n.want=a};const ST=(k,v)=>n.st[k]=(n.st[k]||0)+v;
   if(n.job==='guard'){if(!n.tower){const t=structs.find(s=>s.t==='tower'&&!s.occ);if(t){t.occ=n;n.tower=t}}
-   if(n.tower){tx=n.tower.mesh.position.x;tz=n.tower.mesh.position.z;if(Math.hypot(tx-n.x,tz-n.z)<1.2){n.onTower=true;stayOnTower=true;n.x=tx;n.z=tz;act('on watch')}else act('climbing tower')}
+   if(n.tower){tx=n.tower.mesh.position.x;tz=n.tower.mesh.position.z;if(Math.hypot(tx-n.x,tz-n.z)<2.3){n.onTower=true;stayOnTower=true;n.x=tx;n.z=tz;act('on watch')}else act('climbing tower')}
    else{n.onTower=false;let prey=null,pd=night?14:34;for(const z of zombies){if(z.dead||z.gone)continue;const dc=Math.hypot(z.x-cp.x,z.z-cp.z);if(dc<pd&&dc<zoneR()){pd=dc;prey=z}}
     if(prey&&dist(n,prey)>9){tx=prey.x;tz=prey.z;spd=4.3;act('hunting zombies')}else if(prey){tx=n.x;tz=n.z;act('fighting')}
     else{if(n.wt<=0){n.wt=4;const a=R()*6.28;n.tx=cp.x+Math.sin(a)*9;n.tz=cp.z+Math.cos(a)*9}n.wt-=dt;tx=n.tx;tz=n.tz;act('patrolling')}}
@@ -743,7 +744,11 @@ function updateNPCs(dt){const cp=campC(),night=isNight();
     const g=n.eq.gun&&ITEMS[n.eq.gun.id];if(best&&g&&(res[g.ammo]||0)>0&&n.gcd<=0&&bd<g.rng*(n.onTower?1.2:1)){npcShoot(n,best,g);n.cd=.2;if(best.dead>0&&!best.counted){best.counted=1;ST('kills',1)}}
     else if(best){n.cd=1.25;const a=Math.atan2(best.x-n.x,best.z-n.z);n.face=a;hitscanFrom(n,a,rng,30);sfx('bow',.5);if(best.dead>0&&!best.counted){best.counted=1;ST('kills',1)}}}}
   else if(n.job==='farmer'){const plots=structs.filter(s=>s.t==='farm');
-   if(plots.length){plots.sort((a,b)=>(b.grow>=1)-(a.grow>=1)||a.tendT-b.tendT);const p=plots[0];tx=p.mesh.position.x+.8;tz=p.mesh.position.z+.8;act(p.grow>=1?'harvesting':'tending crops');if(Math.hypot(tx-n.x,tz-n.z)<1.4){p.tendT=8;if(p.grow>=1){p.grow=0;addRes('food',5);ST('food',5);msg(`${n.name} harvested 5 food.`,'#b8f0a0')}}}
+   if(plots.length){let p=n.plot&&!n.plot.dead?n.plot:null;
+    if(!p||(n.plotT||0)<=0&&!(p.grow>=1)){plots.sort((a,b)=>(b.grow>=1)-(a.grow>=1)||a.tendT-b.tendT);p=plots[0];if(p!==n.plot){n.plot=p;n.plotT=4}}
+    tx=p.mesh.position.x+.7;tz=p.mesh.position.z+.7;act(p.grow>=1?'harvesting':'tending crops');
+    if(Math.hypot(p.mesh.position.x-n.x,p.mesh.position.z-n.z)<1.8){n.plotT-=dt;n.swing=n.plotT%1<.25?.2:0;for(const q of plots)if(Math.hypot(q.mesh.position.x-n.x,q.mesh.position.z-n.z)<3.2)q.tendT=Math.max(q.tendT,12);
+     if(p.grow>=1){p.grow=0;addRes('food',5);ST('food',5);msg(`${n.name} harvested 5 food.`,'#b8f0a0')}}}
    else{const b=n.node&&n.node.amt>0&&n.node.t==='bush'?n.node:nearestNode(cp,['bush'],45);n.node=b;
     if(b){tx=b.x+.9;tz=b.z+.9;act('foraging berries');if(Math.hypot(b.x-n.x,b.z-n.z)<2.2){n.work=(n.work||0)+dt;if(n.work>2.5){n.work=0;b.amt=0;nodeVisual(b);addRes('food',2);ST('food',2);sfx('pick',.4)}}}
     else{idleWander(n,cp,dt);act('needs farm plots')}}}
@@ -759,6 +764,8 @@ function updateNPCs(dt){const cp=campC(),night=isNight();
   // self defence with whatever they're carrying
   if(!n.onTower){const md=ITEMS[n.eq.melee?.id||'fists'],mr=Math.max(1.7,md.rng+.1);for(const z of zombies){if(z.dead||z.gone)continue;const dz2=dist(n,z);if(dz2<mr&&n.cd<=0){n.cd=n.eq.melee?md.cd*1.4:1;damageZombie(z,n.eq.melee?md.dmg:12,(z.x-n.x)/dz2,(z.z-n.z)/dz2);n.swing=.25;if(z.dead>0&&!z.counted){z.counted=1;ST('kills',1)}}}
    const g=n.eq.gun&&ITEMS[n.eq.gun.id];if(g&&n.gcd<=0&&n.job!=='guard'&&(res[g.ammo]||0)>0){let best=null,bd=Math.min(12,g.rng);for(const z of zombies){if(z.dead||z.gone)continue;const d=dist(n,z);if(d<bd&&!lineBlockedStatic(n.x,n.z,z.x,z.z)){bd=d;best=z}}if(best)npcShoot(n,best,g)}}
+  if(elapsed-(n.noPathT??-99)<1.5&&!n.onTower)act('blocked: needs a gate');
+  if(n.want!==undefined&&n.want!==n.act){n.act=n.want;setLabel(n)}
   n.gcd-=dt;if(elapsed-n.lastHit>8&&n.hp<80)n.hp=Math.min(80,n.hp+.5*dt);
   spd*=1+gearSum(n.eq,'speed');
   let mv=0;if(!stayOnTower)mv=navigate(n,tx,tz,spd,dt);
@@ -767,7 +774,7 @@ function updateNPCs(dt){const cp=campC(),night=isNight();
   h.body.material.emissive.setRGB(n.hitT>0?.7:0,n.hitT>0?.1:0,0)}}
 /* ---- survivor pathfinding (A* on the world grid) ---- */
 const AG=new Float32Array(G*G),AF=new Int32Array(G*G),AS=new Uint32Array(G*G),ACL=new Uint32Array(G*G);let AStamp=0;
-const walkN=(x,z)=>inG(x,z)&&!block[idx(x,z)];
+const walkN=(x,z)=>{if(!inG(x,z))return false;const c=idx(x,z);if(block[c])return false;const st=sAt[c];return !(st&&BD[st.t].solid)};
 function nearWalk(x,z){if(walkN(x,z))return[x,z];for(let r=1;r<5;r++)for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++)if(walkN(x+dx,z+dz))return[x+dx,z+dz];return null}
 function astar(ax,az,bx,bz){const s0=nearWalk(cellOf(ax),cellOf(az)),g0=nearWalk(cellOf(bx),cellOf(bz));if(!s0||!g0)return null;
  const start=idx(s0[0],s0[1]),goal=idx(g0[0],g0[1]);if(start===goal)return[[bx,bz]];AStamp++;const hd=[],hi=[];
@@ -784,10 +791,10 @@ function lineClear(ax,az,bx,bz){const dx=bx-ax,dz=bz-az,d=Math.hypot(dx,dz);if(d
 function navigate(n,tx,tz,spd,dt){const d=Math.hypot(tx-n.x,tz-n.z);if(d<.35){n.path=null;return 0}
  n.rp=(n.rp||0)-dt;
  if(lineClear(n.x,n.z,tx,tz))n.path=null;
- else if((!n.path||Math.hypot((n.pgx??1e9)-tx,(n.pgz??1e9)-tz)>2||(n.stuck||0)>.8)&&n.rp<=0){n.rp=.6;n.stuck=0;n.path=astar(n.x,n.z,tx,tz);n.pgx=tx;n.pgz=tz}
+ else if((!n.path||Math.hypot((n.pgx??1e9)-tx,(n.pgz??1e9)-tz)>2||(n.stuck||0)>.8)&&n.rp<=0){n.rp=.6;n.stuck=0;n.path=astar(n.x,n.z,tx,tz);if(!n.path&&Math.hypot(tx-n.x,tz-n.z)>3)n.noPathT=elapsed;n.pgx=tx;n.pgz=tz}
  let wx=tx,wz=tz;
  if(n.path&&n.path.length){while(n.path.length>1&&lineClear(n.x,n.z,n.path[1][0],n.path[1][1]))n.path.shift();[wx,wz]=n.path[0];if(Math.hypot(wx-n.x,wz-n.z)<.5){n.path.shift();if(!n.path.length)n.path=null}}
- const dx=wx-n.x,dz=wz-n.z,dl=Math.hypot(dx,dz)||1,ox=n.x,oz=n.z;n.x+=dx/dl*spd*dt;n.z+=dz/dl*spd*dt;n.face=Math.atan2(dx,dz);collide(n,.38,solidN);
+ const dx=wx-n.x,dz=wz-n.z,dl=Math.hypot(dx,dz)||1,ox=n.x,oz=n.z;n.x+=dx/dl*spd*dt;n.z+=dz/dl*spd*dt;n.face=Math.atan2(dx,dz);collide(n,.38,solidP);
  n.stuck=Math.hypot(n.x-ox,n.z-oz)<spd*dt*.3?(n.stuck||0)+dt:0;return 1}
 const GNAME={tree:['wood',3,'chopping wood',0x7a4b2a],rock:['stone',2,'breaking rocks',0x9aa0a6],wreck:['scrap',2,'stripping wrecks',0x8a8f95]};
 function doGather(n,cp,dt,types,rad,time,ST,act){const stock=t=>(res[GNAME[t][0]]||0)/(t==='tree'?2:1);const order=types.slice().sort((a,b)=>stock(a)-stock(b));
@@ -1053,7 +1060,7 @@ function updateTutorial(dt){
  else if(tut===2&&camp){tArrow.visible=true;const cp=campC();tArrow.position.set(cp.x+4,2.4+Math.sin(elapsed*4)*.3,cp.z);tArrow.rotation.y+=dt*2}else tArrow.visible=false}
 
 /* ================= MENUS & SETTINGS ================= */
-const fmMin=v=>v<1?Math.round(v*60)+' sec':(v%1?Math.floor(v)+' min 30 sec':v+' min');const SL={diff:v=>DIFF[v].n,dens:v=>v+'%',horde:v=>v+'%',dayMin:fmMin,nightMin:fmMin,transMin:fmMin};
+const fmMin=v=>v<1?Math.round(v*60)+' sec':(v%1?Math.floor(v)+' min 30 sec':v+' min');const SL={diff:v=>DIFF[v].n,dens:v=>v+'%',horde:v=>v+'%',dayScale:v=>{const f=m=>{const x=m*v/100;return x%1?x.toFixed(1):x};return`${v}% (${f(5)} / ${f(6)} / ${f(7)} min)`},nightMin:fmMin,transMin:fmMin};
 function syncSettings(){for(const k in SL){$('s_'+k).value=SET[k];$('v_'+k).textContent=SL[k](SET[k])}}
 for(const k in SL)$('s_'+k).addEventListener('input',e=>{SET[k]=+e.target.value;$('v_'+k).textContent=SL[k](SET[k]);try{localStorage.setItem('deadacres_settings',JSON.stringify(SET))}catch(err){}});
 document.querySelectorAll('.bset').forEach(b=>b.addEventListener('click',()=>{syncSettings();$('settings').classList.remove('hide')}));
