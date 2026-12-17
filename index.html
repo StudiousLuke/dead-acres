@@ -769,7 +769,9 @@ function recruited(){return npcs.filter(n=>n.rec&&!n.dead)}
 function recruit(n){if(recruited().length>=capacity()){msg('No free beds. Build a Shelter (+2 beds) first.','#ffd0a0');return}if((res.food||0)<3){msg('You need 3 food to convince them to join.','#ffd0a0');return}res.food-=3;n.rec=true;n.job='idle';setLabel(n);sfx('pick');msg(`${n.name} joined your camp! Assign a job with N.`,'#b8f0a0')}
 function dressNPC(n){dressHuman(n.h,n.eq,n.eq.gun?'gun':'melee',n.look)}
 function npcDie(n){if(n.dead)return;n.dead=true;scene.remove(n.h.g);if(n.tower)n.tower.occ=null;const drop=Object.values(n.eq).filter(Boolean);drop.forEach(it=>dropLoot(n.x+(R()-.5)*2,n.z+(R()-.5)*2,[it.id,0]));msg(`${n.name} was killed.${drop.length?' Their gear is lying where they fell.':''}`,'#ff9a8a')}
-function updateNPCs(dt){const cp=campC(),night=isNight();
+let curfewMsg=false;
+function updateNPCs(dt){const cp=campC(),night=isNight(),curfew=dayT>=.5&&dayT<.95;
+ if(curfew&&!curfewMsg){curfewMsg=true;if(recruited().some(n=>!n.away&&dist(n,cp)>12))msg('Your survivors are heading back to camp for the night.','#ffe39a')}if(!curfew)curfewMsg=false;
  for(const n of npcs){if(n.dead)continue;const h=n.h;
   if(!n.rec){h.g.position.set(n.x,0,n.z);n.label.position.y=2.75+Math.sin(elapsed*3)*.12;const d=dist(n,player);if(d<60)n.seen=true;if(d<8)h.g.rotation.y=Math.atan2(player.x-n.x,player.z-n.z);continue}
   if(n.away)continue;
@@ -778,7 +780,7 @@ function updateNPCs(dt){const cp=campC(),night=isNight();
   n.st=n.st||{};const act=a=>{n.want=a};const ST=(k,v)=>n.st[k]=(n.st[k]||0)+v;
   if(n.job==='guard'){if(!n.tower){const t=structs.find(s=>s.t==='tower'&&!s.occ);if(t){t.occ=n;n.tower=t}}
    if(n.tower){tx=n.tower.mesh.position.x;tz=n.tower.mesh.position.z;if(Math.hypot(tx-n.x,tz-n.z)<2.3){n.onTower=true;stayOnTower=true;n.x=tx;n.z=tz;act('on watch')}else act('climbing tower')}
-   else{n.onTower=false;let prey=null,pd=night?14:34;for(const z of zombies){if(z.dead||z.gone)continue;const dc=Math.hypot(z.x-cp.x,z.z-cp.z);if(dc<pd&&dc<zoneR()){pd=dc;prey=z}}
+   else{n.onTower=false;let prey=null,pd=curfew?14:34;for(const z of zombies){if(z.dead||z.gone)continue;const dc=Math.hypot(z.x-cp.x,z.z-cp.z);if(dc<pd&&dc<zoneR()){pd=dc;prey=z}}
     if(prey&&dist(n,prey)>9){tx=prey.x;tz=prey.z;spd=4.3;act('hunting zombies')}else if(prey){tx=n.x;tz=n.z;act('fighting')}
     else{if(n.wt<=0){n.wt=4;const a=R()*6.28;n.tx=cp.x+Math.sin(a)*9;n.tz=cp.z+Math.cos(a)*9}n.wt-=dt;tx=n.tx;tz=n.tz;act('patrolling')}}
    const rng=n.onTower?22:13;if(n.cd<=0){let best=null,bd=rng;for(const z of zombies){if(z.dead||z.gone)continue;const d=dist(n,z);if(d<bd&&!lineBlockedStatic(n.x,n.z,z.x,z.z)){bd=d;best=z}}
@@ -790,6 +792,7 @@ function updateNPCs(dt){const cp=campC(),night=isNight();
     tx=p.mesh.position.x+.7;tz=p.mesh.position.z+.7;act(p.grow>=1?'harvesting':'tending crops');
     if(Math.hypot(p.mesh.position.x-n.x,p.mesh.position.z-n.z)<1.8){n.plotT-=dt;n.swing=n.plotT%1<.25?.2:0;for(const q of plots)if(Math.hypot(q.mesh.position.x-n.x,q.mesh.position.z-n.z)<3.2)q.tendT=Math.max(q.tendT,12);
      if(p.grow>=1){p.grow=0;addRes('food',5);ST('food',5);msg(`${n.name} harvested 5 food.`,'#b8f0a0')}}}
+   else if(curfew){[tx,tz]=goHome(n,cp,dt,act)}
    else{const b=n.node&&n.node.amt>0&&n.node.t==='bush'?n.node:nearestNode(cp,['bush'],45);n.node=b;
     if(b){tx=b.x+.9;tz=b.z+.9;act('foraging berries');if(Math.hypot(b.x-n.x,b.z-n.z)<2.2){n.work=(n.work||0)+dt;if(n.work>2.5){n.work=0;b.amt=0;nodeVisual(b);addRes('food',2);ST('food',2);sfx('pick',.4)}}}
     else{idleWander(n,cp,dt);act('needs farm plots')}}}
@@ -797,7 +800,9 @@ function updateNPCs(dt){const cp=campC(),night=isNight();
    const bp=best?null:pickBlueprint(n,cp);
    if(best){tx=best.mesh.position.x+1.2;tz=best.mesh.position.z+1.2;act('repairing');if(Math.hypot(best.mesh.position.x-n.x,best.mesh.position.z-n.z)<2.6){const mat2=best.t==='stonewall'?'stone':best.t==='turret'?'scrap':'wood';n.rep=(n.rep||0)+14*dt;if(n.rep>=20){if((res[mat2]||0)>0){res[mat2]--;best.hp=Math.min(best.max,best.hp+20);ST('repairs',1);if(R()<.3)sfx('build',.3)}else{act('needs '+mat2);if(!n.warned){msg(`${n.name} needs ${mat2} to keep repairing.`);n.warned=true}}n.rep=0}}}
    else if(bp){const bx=cc(bp.cx),bz=cc(bp.cz);tx=bx+1.5;tz=bz+1.2;act('building '+BD[bp.t].n.toLowerCase());if(Math.hypot(bx-n.x,bz-n.z)<2.8){n.work=(n.work||0)+dt;n.swing=n.work%.6<.25?.2:0;if(n.work>3){n.work=0;finishBlueprint(bp,n)}}}
+   else if(curfew){[tx,tz]=goHome(n,cp,dt,act)}
    else{const t=doGather(n,cp,dt,['tree','rock'],40,3.2,ST,act);if(t){tx=t[0];tz=t[1]}else{idleWander(n,cp,dt);act('idle')}}}
+  else if(n.job==='gatherer'&&curfew){[tx,tz]=goHome(n,cp,dt,act)}
   else if(n.job==='gatherer'){const t=doGather(n,cp,dt,['tree','rock','wreck'],60,2.6,ST,act);if(t){tx=t[0];tz=t[1];spd=4}else{idleWander(n,cp,dt);act('nothing left nearby')}}
   else if(n.job==='scavenger'&&n.scav){act(n.scav.phase==='out'?'heading out':'coming home');if(n.scav.phase==='out'){tx=n.scav.x;tz=n.scav.z;spd=4;if(Math.hypot(tx-n.x,tz-n.z)<1.5){n.away=true;h.g.visible=false;continue}}else if(n.scav.phase==='back'){tx=cp.x+2;tz=cp.z+2;spd=4;if(Math.hypot(tx-n.x,tz-n.z)<3){n.scav=null;const loot=rollLoot(pick(['house','farmhouse','shop','apartment','barn']),rint(3,5));giveLoot(loot,`${n.name} brought back`);ST('trips',1)}}}
   else{idleWander(n,cp,dt);act(n.job==='scavenger'?'waiting for dawn':'idle')}
@@ -857,6 +862,9 @@ function finishBlueprint(b,n){const d=BD[b.t],c=idx(b.cx,b.cz);const mb=mountBas
  if(!has(d.cost)){b.skip=elapsed+8;if(!b.warned){b.warned=1;msg(`${n.name} needs ${costStr(d.cost)} to build the ${d.n}.`,'#ffd0a0')}return}
  if(d.solid&&Math.hypot(cc(b.cx)-player.x,cc(b.cz)-player.z)<1.2){b.skip=elapsed+2;return}
  pay(d.cost);removeBlueprint(b);addStruct(b.t,b.cx,b.cz,undefined,mb);n.st.built=(n.st.built||0)+1;sfx('build',.5);burst(cc(b.cx),.5,cc(b.cz),0xc8a06a,5,3);if(isNight())makeNoise(cc(b.cx),cc(b.cz),14,6)}
+function goHome(n,cp,dt,act){n.node=null;const d=Math.hypot(n.x-cp.x,n.z-cp.z);n.homeT=(n.homeT||0)-dt;
+ if(n.homeT<=0||n.hx===undefined){n.homeT=6+R()*4;for(let k=0;k<12;k++){const a=R()*6.28,r=2.5+R()*3,x=cp.x+Math.sin(a)*r,z=cp.z+Math.cos(a)*r;if(walkN(cellOf(x),cellOf(z))){n.hx=x;n.hz=z;break}}}
+ act(d>9?'heading home':'sheltering at camp');return[n.hx??cp.x,n.hz??cp.z+3]}
 function idleWander(n,cp,dt){n.wt-=dt;if(n.wt<=0){n.wt=3+R()*4;const a=R()*6.28,d=2+R()*7;n.tx=cp.x+Math.sin(a)*d;n.tz=cp.z+Math.cos(a)*d}}
 function hitscanFrom(n,a,rng,dmg){const dx=Math.sin(a),dz=Math.cos(a);let best=null,bt=rng;for(const z of zombies){if(z.dead||z.gone)continue;const vx=z.x-n.x,vz=z.z-n.z,t=vx*dx+vz*dz;if(t<0||t>bt)continue;if(Math.abs(vx*dz-vz*dx)<z.r+.2){bt=t;best=z}}if(best)damageZombie(best,dmg,dx,dz);tracer(n.x,n.z,n.x+dx*bt,n.z+dz*bt,0xc89a5f,n.onTower?4.5:1.3)}
 
