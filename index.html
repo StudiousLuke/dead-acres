@@ -53,7 +53,7 @@ button:disabled{opacity:.45;cursor:default}
 #res span{width:86px}
 #res span{white-space:nowrap}
 #res i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;border:1px solid #0005}
-#log{position:absolute;left:12px;bottom:12px;width:min(340px,calc(100vw - 680px));min-width:220px;display:flex;flex-direction:column;gap:4px}
+#log{position:absolute;left:12px;bottom:46px;width:min(340px,calc(100vw - 680px));min-width:220px;display:flex;flex-direction:column;gap:4px}
 #log div{background:rgba(40,22,8,.78);color:#fbecc6;padding:4px 9px;border-radius:5px;font-size:14px;transition:opacity .6s}
 #prompt{position:absolute;left:50%;top:62%;transform:translateX(-50%);padding:6px 14px;font-weight:600;font-size:16px;text-align:center;min-width:200px}
 #prompt .bar{height:8px;margin-top:5px}
@@ -125,6 +125,17 @@ button:disabled{opacity:.45;cursor:default}
 .sets input{width:100%;height:30px;accent-color:#8a5428}
 </style>
 <div id="menubar" class="hide"><button data-m="pause">Menu<small>Esc</small></button><button data-m="inv">Character<small>Tab</small></button><button data-m="surv">Survivors<small>N</small></button><button data-m="craft">Craft<small>C</small></button><button data-m="build">Build<small>B</small></button><button data-m="map">Map<small>M</small></button></div>
+<style>
+#logtab{position:fixed;left:12px;bottom:12px;font-size:13px;padding:2px 10px;min-height:28px;z-index:3}
+#logbox{position:fixed;left:12px;bottom:46px;width:min(380px,calc(100vw - 24px));max-height:min(52vh,460px);display:flex;flex-direction:column;padding:8px 6px 8px 12px;z-index:3}
+#logbox h3{margin:0 0 6px;font-size:17px;display:flex;justify-content:space-between;align-items:center}
+#logitems{overflow-y:auto;font-size:14px;padding-right:6px}
+#logitems .lday{font-weight:700;margin:8px 0 3px;border-bottom:2px solid var(--cream2)}
+#logitems .lrow{margin:2px 0;line-height:1.3}
+#logitems .lrow b{font-weight:600;opacity:.6;margin-right:4px}
+</style>
+<button id="logtab" class="hide">Log (L)</button>
+<div id="logbox" class="panel hide"><h3>Camp log <small style="font-size:12px;font-weight:400">newest at the bottom</small></h3><div id="logitems"></div></div>
 <div id="buildbar" class="panel hide"></div>
 
 <div id="inv" class="panel modal hide"><button class="close" data-close>Close</button><h2>Character</h2><div class="grid2"><div><canvas id="pview" width="400" height="480"></canvas><h3>Equipped</h3><div id="eqlist"></div><h3>Supplies</h3><div id="supp" class="supp"></div></div><div><h3>Bag</h3><p style="font-size:14px;margin:0 0 6px">Click Equip to wear clothes and armor or hold a weapon. Whatever was in that slot goes back in your bag.</p><div id="baglist"></div></div></div></div>
@@ -157,6 +168,7 @@ button:disabled{opacity:.45;cursor:default}
     <b>Space</b><span>Interact. Hold it to chop, mine, scrap and search houses.</span>
     <b>B</b><span>Build mode. Left click or drag to place, right click to demolish.</span>
     <b>Tab, N, C</b><span>Backpack, survivors, crafting</span>
+    <b>L</b><span>Open the camp log to read back through everything that happened, including each morning's camp report.</span>
     <b>F / H / M</b><span>Eat / heal with a bandage or medkit / big map. You can also click the Heal and Eat buttons under your health bar.</span>
     <b>Esc</b><span>Pause menu and settings. The buttons along the top of the screen do the same things.</span>
   </div>
@@ -559,7 +571,14 @@ function has(cost){for(const k in cost)if((res[k]||0)<cost[k])return false;retur
 function pay(cost){for(const k in cost)res[k]-=cost[k]}
 function costStr(cost){return Object.entries(cost).map(([k,v])=>`${v} ${STACK[k][0].toLowerCase()}`).join(', ')}
 const logEl=$('log');
-function msg(t,col){const d=document.createElement('div');d.textContent=t;if(col)d.style.color=col;logEl.appendChild(d);while(logEl.children.length>6)logEl.firstChild.remove();setTimeout(()=>{d.style.opacity=0;setTimeout(()=>d.remove(),700)},6500)}
+const LCOL={'#b8f0a0':'#2f7a1f','#ff9a8a':'#a3301c','#ffd0a0':'#a35a10','#ffe39a':'#7a5a00','#b8f0e8':'#1d6f68'};
+let history=[];const clockStr=()=>{const h=(6+dayT*24)%24,hh=Math.floor(h),mm=Math.floor((h-hh)*6)*10;return`${hh}:${String(mm).padStart(2,'0')}`};
+function logAdd(t,col){history.push({d:typeof day==='number'?day:1,c:clockStr(),t,col:col||''});if(history.length>250)history.splice(0,history.length-250);if(!$('logbox').classList.contains('hide'))renderLogBox(true)}
+function renderLogBox(keep){const el=$('logitems'),atBottom=el.scrollHeight-el.scrollTop-el.clientHeight<30;let html='',last=0;
+ for(const h of history){if(h.d!==last){last=h.d;html+=`<div class="lday">Day ${h.d}</div>`}const sp=document.createElement('span');sp.textContent=h.t;html+=`<div class="lrow"${h.col?` style="color:${LCOL[h.col]||'#3b2210'};font-weight:600"`:''}><b>${h.c}</b> ${sp.innerHTML}</div>`}
+ el.innerHTML=html||'<p>Nothing has happened yet.</p>';if(!keep||atBottom)el.scrollTop=el.scrollHeight}
+function toggleLog(open){const b=$('logbox'),o=open??b.classList.contains('hide');b.classList.toggle('hide',!o);logEl.classList.toggle('hide',o);$('logtab').textContent=o?'Hide log (L)':'Log (L)';if(o)renderLogBox();canvas.focus()}
+function msg(t,col){logAdd(t,col);const d=document.createElement('div');d.textContent=t;if(col)d.style.color=col;logEl.appendChild(d);while(logEl.children.length>6)logEl.firstChild.remove();setTimeout(()=>{d.style.opacity=0;setTimeout(()=>d.remove(),700)},6500)}
 let bannerT=0;function banner(t){$('banner').textContent=t;$('banner').style.opacity=1;bannerT=4.5}
 function itemName(id){return ITEMS[id]?ITEMS[id].n:STACK[id]?STACK[id][0]:id}
 function giveLoot(list,src){const out=[];for(const[id,q,full]of list){if(STACK[id]){addRes(id,q);out.push(`${STACK[id][0]} ×${q}`)}else{const d=ITEMS[id];const it={id};if(d.k==='gun')it.mag=full?d.mag:Math.floor(R()*d.mag*.6);state.bag.push(it);out.push(d.n)}}if(out.length){msg(`${src}: ${out.join(', ')}`,'#ffe39a');sfx('pick')}return out}
@@ -970,7 +989,7 @@ function updateBuild(){if(!buildMode){ghost.visible=false;ringMesh.visible=false
 function tryPlace(x,z,quiet){const d=BD[buildSel];if(bpMode){if(canPlace(buildSel,x,z)&&addBlueprint(buildSel,x,z))sfx('click');return}if(!canPlace(buildSel,x,z)){if(!quiet&&d.req&&!structs.some(s=>s.t===d.req))msg(`Build a ${BD[d.req].n} first.`);return}if(!has(d.cost)){if(!dragWarn)msg(`Need ${costStr(d.cost)}.`,'#ffd0a0');dragWarn=true;return}
  pay(d.cost);addStruct(buildSel,x,z,undefined,mountBase(buildSel,x,z));sfx('build');burst(cc(x),.5,cc(z),0xc8a06a,5,3);makeNoise(cc(x),cc(z),14,isNight()?6:0);renderBuildBar()}
 function demolish(){const{x,z}=hoverCell();if(!inG(x,z))return;const bp=blueprints.find(b=>b.cx===x&&b.cz===z);if(bp){removeBlueprint(bp);sfx('click');return}let s=sAt[idx(x,z)];if(!s||s.t==='camp')return;if(s.top)s=s.top;const d=BD[s.t];for(const k in d.cost)addRes(k,Math.floor(d.cost[k]/2));removeStruct(s);sfx('chop');msg(`Demolished ${d.n} (half refunded).`);renderBuildBar()}
-$('qheal').addEventListener('click',()=>{heal();canvas.focus()});$('qeat').addEventListener('click',()=>{eat();canvas.focus()});
+$('qheal').addEventListener('click',()=>{heal();canvas.focus()});$('logtab').addEventListener('click',()=>toggleLog());$('qeat').addEventListener('click',()=>{eat();canvas.focus()});
 function renderBuildBar(){const bb=$('buildbar');bb.innerHTML=BORDER.map((t,i)=>{const d=BD[t];const ok=has(d.cost)&&(!d.req||structs.some(s=>s.t===d.req));return`<button data-b="${t}" class="${t===buildSel?'sel':''}" style="${ok?'':'opacity:.55'}"><b>${i<10?(i+1)%10+' · ':''}${d.n}</b><span>${costStr(d.cost)}</span></button>`}).join('')+`<button data-bp="1" class="${bpMode?'sel':''}" title="Plan structures for builders (X)"><b>X · Blueprint ${bpMode?'ON':'OFF'}</b><span>${bpMode?'free to plan, builders build it':'plan for your builders'}</span></button><div id="buildhint"><b>${BD[buildSel].n}:</b> ${BD[buildSel].desc||'Click and drag to draw a line'} · ${bpMode?'<b>Blueprint mode:</b> nothing is spent until a builder builds it':'place inside the gold ring'} · right click removes (half refund) · B to exit</div>`}
 $('buildbar').addEventListener('click',e=>{const p=e.target.closest('[data-bp]');if(p){bpMode=!bpMode;renderBuildBar();canvas.focus();return}const b=e.target.closest('[data-b]');if(b){buildSel=b.dataset.b;renderBuildBar();canvas.focus()}});
 
@@ -1038,7 +1057,7 @@ function drawMap(cv,full){const x=cv.getContext('2d'),W=cv.width;x.imageSmoothin
 
 /* ================= SAVE / LOAD ================= */
 const SAVE_KEY='deadacres_save_v2';
-function serialize(){return JSON.stringify({v:1,tut,tutNight,day,t:dayT,kills,searchedCount,p:{x:player.x,z:player.z,hp:player.hp,hunger:player.hunger,mode:player.mode},res,bag:state.bag,eq:state.eq,
+function serialize(){return JSON.stringify({v:1,log:history.slice(-120),tut,tutNight,day,t:dayT,kills,searchedCount,p:{x:player.x,z:player.z,hp:player.hp,hunger:player.hunger,mode:player.mode},res,bag:state.bag,eq:state.eq,
  st:structs.map(s=>[s.t,s.cx,s.cz,Math.round(s.hp),+s.grow.toFixed(3),s.base?1:0,s.sup?1:0]),bp:blueprints.map(b=>[b.t,b.cx,b.cz]),npcs:npcs.filter(n=>!n.dead).map(n=>({name:n.name,x:+n.x.toFixed(1),z:+n.z.toFixed(1),hp:n.hp,job:n.job,rec:n.rec,look:n.look,away:n.away,scav:n.scav,eq:n.eq})),
  nd:nodes.map((n,i)=>n.amt!==n.amt0?[i,n.amt]:null).filter(Boolean),bs:buildings.filter(b=>b.searched).map(b=>b.id),gl:groundLoot.filter(l=>!l.dyn&&l.taken).map(l=>l.i)})}
 function saveGame(auto){if(isNight()&&!auto){$('saveinfo').textContent="You can't save while it's dark. Make it to morning.";return}try{lastSave=serialize();localStorage.setItem(SAVE_KEY,lastSave);if(!auto)$('saveinfo').textContent='Game saved.';else msg('Progress saved.')}catch(e){if(!auto)$('saveinfo').textContent='Saving is not available in this browser.'}}
@@ -1050,9 +1069,9 @@ function clearDynamic(){for(const b of blueprints.slice())removeBlueprint(b);for
 function resetWorld(){for(const n of nodes){n.amt=n.amt0;if((n.t==='tree'||n.t==='rock'||n.t==='wreck'||n.t==='bush'))block[n.c]=1;nodeVisual(n)}for(const b of buildings){b.searched=false;markerVisual(b)}
  lootDefs.forEach((d,i)=>{const m=lootMesh(d.it[0]);m.position.set(d.x,0,d.z);scene.add(m);groundLoot.push({x:d.x,z:d.z,it:d.it,m,i})})}
 function newGame(data){clearDynamic();resetWorld();state={bag:[],eq:{melee:{id:'knife'},gun:{id:'pistol',mag:12},head:null,body:null,outfit:{id:'plaid'},feet:null}};
- res={wood:2,stone:0,scrap:3,cloth:2,food:4,p9:12,bandage:1,medkit:0};tut=0;tutNight=false;tutChop=false;day=1;dayT=.08;kills=0;noisePts=0;hordeTonight=false;hordeAt=-1;searchedCount=0;elapsed=0;
+ history=[];logEl.classList.remove('hide');res={wood:2,stone:0,scrap:3,cloth:2,food:4,p9:12,bandage:1,medkit:0};tut=0;tutNight=false;tutChop=false;day=1;dayT=.08;kills=0;noisePts=0;hordeTonight=false;hordeAt=-1;searchedCount=0;elapsed=0;
  addStruct('camp',START.x,START.z);player=newPlayer();
- if(data){tut=data.tut??3;tutNight=data.tutNight??true;day=data.day;dayT=data.t;kills=data.kills;searchedCount=data.searchedCount||0;res=data.res;res.p9=(res.p9||0)+(res.shell||0)+(res.rifle||0);delete res.shell;delete res.rifle;state.bag=data.bag;state.eq=data.eq;Object.assign(player,{x:data.p.x,z:data.p.z,hp:data.p.hp,hunger:data.p.hunger,mode:data.p.mode});
+ if(data){history=data.log||[];tut=data.tut??3;tutNight=data.tutNight??true;day=data.day;dayT=data.t;kills=data.kills;searchedCount=data.searchedCount||0;res=data.res;res.p9=(res.p9||0)+(res.shell||0)+(res.rifle||0);delete res.shell;delete res.rifle;state.bag=data.bag;state.eq=data.eq;Object.assign(player,{x:data.p.x,z:data.p.z,hp:data.p.hp,hunger:data.p.hunger,mode:data.p.mode});
   for(const[t,cx,cz]of data.bp||[])addBlueprint(t,cx,cz);
   for(const[t,cx,cz,hp,gr,mt,sp]of data.st){if(t==='camp'){camp.hp=hp;continue}const base=mt?sAt[idx(cx,cz)]:null;if(mt&&!base)continue;const s=addStruct(t,cx,cz,hp,base);s.grow=gr;if(sp)supTurret(s)}
   for(const n of data.npcs){const m=newNPC(n.x,n.z,n.rec,n);if(n.rec)m.seen=true}
@@ -1060,9 +1079,9 @@ function newGame(data){clearDynamic();resetWorld();state={bag:[],eq:{melee:{id:'
   for(const id of data.bs){buildings[id].searched=true;markerVisual(buildings[id])}for(const i of data.gl){const L=groundLoot.find(l=>l.i===i);if(L){L.taken=true;scene.remove(L.m)}}
  }else{for(let k=0;k<3;k++)spawnSurvivor(14,130)}
  zoneShown=day>=ZONE_DAYS[1]?2:day>=ZONE_DAYS[0]?1:0;updateLook();computeFF();for(let k=0;k<8;k++)popManage();running=true;gameOver=false;paused=false;
- ['start','over','pause'].forEach(i=>$(i).classList.add('hide'));$('hud').classList.remove('hide');$('menubar').classList.remove('hide');canvas.focus();updateHUD();
+ ['start','over','pause'].forEach(i=>$(i).classList.add('hide'));$('hud').classList.remove('hide');$('menubar').classList.remove('hide');$('logtab').classList.remove('hide');canvas.focus();updateHUD();
  if(!data){updateHUD();tip('Welcome to Dead Acres',WELCOME,true)}else msg(`Welcome back. Day ${day}.`)}
-function endGame(why){if(gameOver)return;gameOver=true;MUS.want='title';running=false;clearSave();$('overt').textContent=why.includes('camp')?'Camp lost':'You died';$('overs').textContent=`${why} You survived ${day} day${day>1?'s':''}, killed ${kills} zombies and kept ${recruited().length} survivor${recruited().length===1?'':'s'} alive.`;setTimeout(()=>$('over').classList.remove('hide'),900);$('hud').classList.add('hide');$('menubar').classList.add('hide');buildMode=false;$('buildbar').classList.add('hide')}
+function endGame(why){if(gameOver)return;gameOver=true;MUS.want='title';running=false;clearSave();$('overt').textContent=why.includes('camp')?'Camp lost':'You died';$('overs').textContent=`${why} You survived ${day} day${day>1?'s':''}, killed ${kills} zombies and kept ${recruited().length} survivor${recruited().length===1?'':'s'} alive.`;setTimeout(()=>$('over').classList.remove('hide'),900);$('hud').classList.add('hide');$('menubar').classList.add('hide');$('logtab').classList.add('hide');$('logbox').classList.add('hide');buildMode=false;$('buildbar').classList.add('hide')}
 
 /* ================= INPUT ================= */
 addEventListener('keydown',e=>{if(e.code==='Tab'||e.code==='Space')e.preventDefault();if(e.code==='Escape'&&!$('settings').classList.contains('hide')){$('settings').classList.add('hide');return}if(e.repeat&&e.code!=='Space')return;K[e.code]=true;if(!running)return;
@@ -1072,6 +1091,7 @@ addEventListener('keydown',e=>{if(e.code==='Tab'||e.code==='Space')e.preventDefa
  if(e.code==='KeyN'){uiOpen==='surv'?closePanels():openPanel('surv');return}
  if(e.code==='KeyC'){uiOpen==='craft'?closePanels():openPanel('craft');return}
  if(e.code==='KeyM'){$('bigmap').classList.toggle('hide');return}
+ if(e.code==='KeyL'){toggleLog();return}
  if(uiOpen)return;
  if(e.code==='KeyB')toggleBuild();
  if(buildMode&&e.code==='KeyX'){bpMode=!bpMode;renderBuildBar()}
@@ -1097,7 +1117,7 @@ addEventListener('pointerup',e=>{if(e.button===0){mouse.down=false;if(player)pla
 addEventListener('pointermove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;mouse.ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);if(mouse.rdown){const dx=e.clientX-mouse.lx;rdrag+=Math.abs(dx);camYaw-=dx*.006;mouse.lx=e.clientX}
  const xh=$('xhair');xh.style.left=e.clientX+'px';xh.style.top=e.clientY+'px'});
 canvas.addEventListener('wheel',e=>{e.preventDefault();camDist=clamp(camDist+e.deltaY*.02,16,48)},{passive:false});
-$('bres').onclick=togglePause;$('bsave').onclick=()=>saveGame(false);$('bquit').onclick=()=>{paused=false;running=false;$('pause').classList.add('hide');$('hud').classList.add('hide');$('menubar').classList.add('hide');$('buildbar').classList.add('hide');buildMode=false;showStart()};
+$('bres').onclick=togglePause;$('bsave').onclick=()=>saveGame(false);$('bquit').onclick=()=>{paused=false;running=false;$('pause').classList.add('hide');$('hud').classList.add('hide');$('menubar').classList.add('hide');$('logtab').classList.add('hide');$('logbox').classList.add('hide');$('buildbar').classList.add('hide');buildMode=false;showStart()};
 $('bagain').onclick=()=>{initAudio();newGame(null)};
 $('bnew').onclick=()=>{initAudio();clearSave();newGame(null)};
 $('bcont').onclick=()=>{initAudio();const s=readSave()||lastSave;if(s)try{newGame(JSON.parse(s))}catch(err){newGame(null)}};
