@@ -139,9 +139,14 @@ button:disabled{opacity:.45;cursor:default}
 #logitems .lrow b{font-weight:600;opacity:.6;margin-right:4px}
 </style>
 <button id="logtab" class="hide">Log (L)</button>
-<div id="logbox" class="panel hide"><h3>Camp log <small style="font-size:12px;font-weight:400">newest at the bottom</small></h3><div id="logitems"></div></div>
+<div id="logbox" class="panel hide"><button id="logclose" class="close">Close</button><h3>Camp log <small style="font-size:12px;font-weight:400">newest at the bottom</small></h3><div id="logitems"></div></div>
 <style>
 /* ===== iPhone / iPad touch controls ===== */
+.uiopen #logtab,.uiopen #logbox{display:none!important}
+#mapclose{position:fixed;z-index:6;top:calc(50% - min(260px,45vmin) + 8px);right:calc(50% - min(260px,45vmin) + 8px);min-height:40px;padding:4px 14px}
+#logclose{display:none;top:6px;right:6px;min-height:34px;padding:2px 10px}.touch #logclose{display:block}#logbox{position:fixed}
+.touch .modal .close,.touch #setclose{position:sticky;top:0;float:right;z-index:3;min-height:44px;padding:4px 16px;margin:-4px -6px 6px 10px;box-shadow:0 3px 0 #4a2a10,0 6px 14px rgba(0,0,0,.25)}
+.touch .modal{max-height:calc(100vh - 16px)}
 #touch{position:fixed;inset:0;pointer-events:none;display:none;z-index:4}
 .touch #touch{display:block}.touch #touch.hide{display:none}
 .touch canvas{touch-action:none}.touch,.touch *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.touch button{touch-action:manipulation}
@@ -233,6 +238,7 @@ button:disabled{opacity:.45;cursor:default}
 <label for="s_music">Music volume <b id="v_music"></b><input type="range" id="s_music" min="0" max="100" step="5"></label>
 <label for="s_sfx">Sound effects volume <b id="v_sfx"></b><input type="range" id="s_sfx" min="0" max="100" step="5"></label>
 </div><p style="font-size:14px">Difficulty changes how hard zombies hit, how tough they are, and the odds of a nightly assault. Daytime lasts 5 minutes on days 1–2, 6 minutes on days 3–5 and 7 minutes from day 6, scaled by the daytime slider. Nights get 30 seconds longer every night, up to 5 minutes. Changes apply right away and are remembered in this browser.</p></div>
+<button id="mapclose" class="hide">Close map</button>
 <canvas id="bigmap" class="panel hide" width="520" height="520" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,90vmin);height:min(520px,90vmin);image-rendering:pixelated"></canvas>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -1251,6 +1257,9 @@ const upright=()=>touchMode&&innerHeight>innerWidth;
 if(COARSE)setTouch(true);
 /* ================= PANELS ================= */
 function openPanel(p){closePanels();uiOpen=p;$(p).classList.remove('hide');if(p==='inv')renderInv();if(p==='surv')renderSurv();if(p==='craft')renderCraft();mouse.down=false}
+function setMap(on){on=on===undefined?$('bigmap').classList.contains('hide'):on;$('bigmap').classList.toggle('hide',!on);$('mapclose').classList.toggle('hide',!on);if(on)drawMap($('bigmap'),true)}
+$('mapclose').addEventListener('click',()=>setMap(false));$('bigmap').addEventListener('click',()=>setMap(false));
+$('logclose').addEventListener('click',()=>{if(!$('logbox').classList.contains('hide'))toggleLog()});
 function closePanels(){for(const p of['inv','surv','craft','tip'])$(p).classList.add('hide');uiOpen=null;canvas.focus()}
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closePanels));
 const SOFT={cap:1,beanie:1,cowboy:1,leather:1,padded:1};
@@ -1351,16 +1360,16 @@ function updateChopper(dt){if(!chopper)return;chopper.t+=dt;chopper.rot.rotation
  if(chopper.t>2.6&&chopper.t<4.5)for(const n of chopper.riders){const dx=c.x-n.x,dz=c.z-n.z,d=Math.hypot(dx,dz);if(d>.8){n.x+=dx/d*Math.min(d,dt*9);n.z+=dz/d*Math.min(d,dt*9);n.h.g.position.set(n.x,0,n.z);n.h.g.rotation.y=Math.atan2(dx,dz)}else n.h.g.visible=false}
  if(chopper.t>4.5){c.y=1.6+(chopper.t-4.5)*6;player.h.g.visible=false;for(const n of chopper.riders)n.h.g.visible=false}}
 function finishScore(won){const sc=day*100+kills*5+recruited().length*50+searchedCount*10+(won?2000:0);let best=0;try{best=+localStorage.getItem('deadacres_best')||0;if(sc>best)localStorage.setItem('deadacres_best',sc)}catch(e){}return`Score ${sc}${sc>best?' · new best!':` · best ${best}`}`}
-function endGame(why){if(gameOver)return;gameOver=true;MUS.want='title';running=false;clearSave();const won=why==='won',rc=recruited().length;$('overt').textContent=won?'Rescued!':why.includes('camp')?'Camp lost':'You died';$('overs').textContent=won?`The chopper got you out at dawn on day ${day}. You killed ${kills} zombies and brought ${rc} survivor${rc===1?'':'s'} out with you. ${finishScore(true)}`:`${why} You survived ${day} day${day>1?'s':''}, killed ${kills} zombies and kept ${rc} survivor${rc===1?'':'s'} alive. ${finishScore(false)}`;setTimeout(()=>$('over').classList.remove('hide'),won?6500:900);if(typeof touchAtk!=='undefined'){touchAtk=false;$('touch').classList.add('hide')}$('hud').classList.add('hide');$('menubar').classList.add('hide');$('logtab').classList.add('hide');$('logbox').classList.add('hide');buildMode=false;document.body.classList.remove('building');$('buildbar').classList.add('hide')}
+function endGame(why){if(gameOver)return;gameOver=true;setMap(false);MUS.want='title';running=false;clearSave();const won=why==='won',rc=recruited().length;$('overt').textContent=won?'Rescued!':why.includes('camp')?'Camp lost':'You died';$('overs').textContent=won?`The chopper got you out at dawn on day ${day}. You killed ${kills} zombies and brought ${rc} survivor${rc===1?'':'s'} out with you. ${finishScore(true)}`:`${why} You survived ${day} day${day>1?'s':''}, killed ${kills} zombies and kept ${rc} survivor${rc===1?'':'s'} alive. ${finishScore(false)}`;setTimeout(()=>$('over').classList.remove('hide'),won?6500:900);if(typeof touchAtk!=='undefined'){touchAtk=false;$('touch').classList.add('hide')}$('hud').classList.add('hide');$('menubar').classList.add('hide');$('logtab').classList.add('hide');$('logbox').classList.add('hide');buildMode=false;document.body.classList.remove('building');$('buildbar').classList.add('hide')}
 
 /* ================= INPUT ================= */
 addEventListener('keydown',e=>{if(e.code==='Tab'||e.code==='Space')e.preventDefault();if(e.code==='Escape'&&!$('settings').classList.contains('hide')){$('settings').classList.add('hide');return}if(e.repeat&&e.code!=='Space')return;K[e.code]=true;if(!running)return;
- if(e.code==='Escape'){if(uiOpen)closePanels();else if(!$('bigmap').classList.contains('hide'))$('bigmap').classList.add('hide');else if(buildMode)toggleBuild();else togglePause();return}
+ if(e.code==='Escape'){if(uiOpen)closePanels();else if(!$('bigmap').classList.contains('hide'))setMap(false);else if(buildMode)toggleBuild();else togglePause();return}
  if(paused)return;
  if(e.code==='Tab'||e.code==='KeyI'){uiOpen==='inv'?closePanels():openPanel('inv');return}
  if(e.code==='KeyN'){uiOpen==='surv'?closePanels():openPanel('surv');return}
  if(e.code==='KeyC'){uiOpen==='craft'?closePanels():openPanel('craft');return}
- if(e.code==='KeyM'){$('bigmap').classList.toggle('hide');return}
+ if(e.code==='KeyM'){setMap();return}
  if(e.code==='KeyL'){toggleLog();return}
  if(uiOpen)return;
  if(e.code==='KeyB')toggleBuild();
@@ -1430,7 +1439,7 @@ for(const k in SL)$('s_'+k).addEventListener('input',e=>{SET[k]=+e.target.value;
 document.querySelectorAll('.bset').forEach(b=>b.addEventListener('click',()=>{syncSettings();$('settings').classList.remove('hide')}));
 $('setclose').addEventListener('click',()=>{$('settings').classList.add('hide');canvas.focus()});
 $('menubar').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||!running||gameOver)return;const m=b.dataset.m;
- if(m==='pause'){if(uiOpen)closePanels();togglePause()}else if(paused)return;else if(m==='build'){if(uiOpen)closePanels();toggleBuild()}else if(m==='map')$('bigmap').classList.toggle('hide');else uiOpen===m?closePanels():openPanel(m);canvas.blur();canvas.focus()});
+ if(m==='pause'){if(uiOpen)closePanels();togglePause()}else if(paused)return;else if(m==='build'){if(uiOpen)closePanels();toggleBuild()}else if(m==='map')setMap();else uiOpen===m?closePanels():openPanel(m);canvas.blur();canvas.focus()});
 function drawDial(){const x=$('dial').getContext('2d'),c=64,r=57;x.clearRect(0,0,128,128);
  const CY=cycleLen(),fr=t=>secsFrom0(t)/CY;for(const[a,b,col]of[[0,.55,'#8fd0ff'],[.55,.62,'#f59a6a'],[.62,.93,'#1d2550'],[.93,1,'#c48ab8']]){x.beginPath();x.moveTo(c,c);x.arc(c,c,r,-Math.PI/2+fr(a)*6.2832,-Math.PI/2+fr(b)*6.2832);x.closePath();x.fillStyle=col;x.fill()}
  const ic=(t,col,rad)=>{const a=-Math.PI/2+t*6.2832;x.beginPath();x.arc(c+Math.cos(a)*r*.6,c+Math.sin(a)*r*.6,rad,0,7);x.fillStyle=col;x.fill()};ic(fr(.27),'#ffd23f',10);ic(fr(.775),'#eef2ff',8);
@@ -1452,7 +1461,7 @@ function drawInd(dt){const W=innerWidth,H=innerHeight;if(indCv.width!==W||indCv.
  indX.save();indX.textAlign='center';for(let i=dmgNums.length-1;i>=0;i--){const n=dmgNums[i];n.t-=dt||.016;if(n.t<=0){dmgNums.splice(i,1);continue}PV.set(n.x,1.8+(.8-n.t)*1.6,n.z).project(camera);if(PV.z>1)continue;
   const sx=(PV.x+1)/2*W,sy=(1-PV.y)/2*H;indX.globalAlpha=Math.min(1,n.t*2.5);indX.font=`800 ${n.kill?30:22}px Nunito,sans-serif`;indX.lineWidth=4;indX.strokeStyle='#3b2210';indX.strokeText(n.v,sx,sy);indX.fillStyle=n.kill?'#ffd23f':'#fff8e6';indX.fillText(n.v,sx,sy)}indX.restore()}
 function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000);last=now;const rdt=dt;if(hitStop>0){hitStop-=dt;dt*=.15}updateSmoke();
- $('touch').classList.toggle('hide',!running||gameOver||paused||!!uiOpen);
+ $('touch').classList.toggle('hide',!running||gameOver||paused||!!uiOpen);document.body.classList.toggle('uiopen',!!uiOpen||!$('bigmap').classList.contains('hide'));
  if(running&&!paused&&!uiOpen&&!gameOver&&!upright()){elapsed+=dt;advanceTime(dt);
   ray.setFromCamera(mouse.ndc,camera);ray.ray.intersectPlane(plane,aim);plane.constant=0;ray.ray.intersectPlane(plane,aim0);plane.constant=-1;if(pendingRm){pendingRm=false;demolish();renderBuildBar()}if(touchMode&&!buildMode)autoAim();
   updatePlayer(dt);updateZone(dt);updateZombies(dt);updateTutorial(dt);updateNPCs(dt);updateStructs(dt);updateBuild();
