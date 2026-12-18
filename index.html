@@ -311,11 +311,11 @@ const ITEMS={
 const STACK={wood:['Wood','#a8743f'],stone:['Stone','#9aa0a6'],scrap:['Scrap','#7d8a96'],cloth:['Cloth','#d9c7f2'],food:['Food','#e0563b'],p9:['Ammo','#e8c44a'],bandage:['Bandage','#f5f5f5'],medkit:['Medkit','#ff8a8a'],iron:['Iron','#c0703a'],part:['Radio part','#5fd0c8']};
 const SLOTS=[['melee','Melee'],['gun','Gun'],['head','Head'],['body','Body'],['outfit','Outfit'],['feet','Feet']];
 const LOOT={
- house:[['iron',1,1,3],['food',1,3,30],['cloth',1,3,25],['p9',4,10,10],['bandage',1,2,12],['scrap',1,3,10],['knife',0,0,6],['bat',0,0,5],['hoodie',0,0,4],['plaid',0,0,3],['track',0,0,3],['sneakers',0,0,4],['bikehelm',0,0,3],['cap',0,0,5],['beanie',0,0,4],['footballhelm',0,0,2],['pistol',0,0,3],['leather',0,0,3]],
- farmhouse:[['iron',1,2,10],['food',2,4,30],['cloth',1,3,15],['p9',4,8,12],['p9',3,6,7],['shotgun',0,0,5],['rifle_g',0,0,3],['pitchfork',0,0,6],['overalls',0,0,6],['boots',0,0,6],['axe',0,0,3],['cowboy',0,0,5],['cap',0,0,3],['armyhelm',0,0,1],['wood',2,5,12]],
+ house:[['iron',1,1,3],['food',1,3,30],['cloth',1,3,25],['p9',4,10,10],['bandage',1,2,12],['scrap',2,4,26],['knife',0,0,6],['bat',0,0,5],['hoodie',0,0,4],['plaid',0,0,3],['track',0,0,3],['sneakers',0,0,4],['bikehelm',0,0,3],['cap',0,0,5],['beanie',0,0,4],['footballhelm',0,0,2],['pistol',0,0,3],['leather',0,0,3]],
+ farmhouse:[['iron',1,2,10],['scrap',2,4,14],['food',2,4,30],['cloth',1,3,15],['p9',4,8,12],['p9',3,6,7],['shotgun',0,0,5],['rifle_g',0,0,3],['pitchfork',0,0,6],['overalls',0,0,6],['boots',0,0,6],['axe',0,0,3],['cowboy',0,0,5],['cap',0,0,3],['armyhelm',0,0,1],['wood',2,5,12]],
  barn:[['iron',1,3,15],['wood',3,8,25],['scrap',2,4,15],['food',2,5,15],['p9',3,6,6],['pitchfork',0,0,8],['axe',0,0,6],['hardhat',0,0,4],['boots',0,0,5],['overalls',0,0,5],['cowboy',0,0,4]],
- shop:[['iron',1,1,2],['food',2,5,25],['cloth',2,4,20],['p9',6,12,8],['bandage',1,2,10],['hoodie',0,0,6],['track',0,0,6],['sneakers',0,0,6],['camo',0,0,4],['knife',0,0,6],['bat',0,0,6],['cap',0,0,5],['beanie',0,0,5],['footballhelm',0,0,3]],
- apartment:[['iron',1,1,2],['food',1,3,25],['cloth',1,3,20],['p9',4,10,12],['bandage',1,2,10],['medkit',1,1,4],['scrap',1,3,10],['pistol',0,0,5],['smg',0,0,2],['knife',0,0,6],['machete',0,0,4],['leather',0,0,5],['hoodie',0,0,5],['suppressor',0,0,1]],
+ shop:[['iron',1,1,2],['scrap',1,3,14],['food',2,5,25],['cloth',2,4,20],['p9',6,12,8],['bandage',1,2,10],['hoodie',0,0,6],['track',0,0,6],['sneakers',0,0,6],['camo',0,0,4],['knife',0,0,6],['bat',0,0,6],['cap',0,0,5],['beanie',0,0,5],['footballhelm',0,0,3]],
+ apartment:[['iron',1,1,2],['food',1,3,25],['cloth',1,3,20],['p9',4,10,12],['bandage',1,2,10],['medkit',1,1,4],['scrap',2,4,24],['pistol',0,0,5],['smg',0,0,2],['knife',0,0,6],['machete',0,0,4],['leather',0,0,5],['hoodie',0,0,5],['suppressor',0,0,1]],
  police:[['p9',10,24,25],['p9',6,12,18],['p9',5,10,8],['medkit',1,1,6],['pistol',0,0,15],['smg',0,0,10],['shotgun',0,0,10],['vest',0,0,15],['riothelm',0,0,12],['armyhelm',0,0,5],['suppressor',0,0,3]],
  hardware:[['iron',1,3,9],['wood',4,10,20],['scrap',4,8,25],['stone',3,6,10],['axe',0,0,12],['machete',0,0,10],['hardhat',0,0,12],['boots',0,0,10],['overalls',0,0,6],['suppressor',0,0,1]],
  ground:[['wood',1,2,22],['stone',1,2,14],['scrap',1,2,18],['cloth',1,2,16],['food',1,2,20],['p9',2,4,7],['p9',1,2,3],['bandage',1,1,4]],
@@ -329,7 +329,7 @@ const BD={
  spikes:{n:'Spike Trap',cost:{wood:3,scrap:1},hp:90,solid:0,zs:0,drag:1,h:.6,desc:'Hurts and slows'},
  tower:{n:'Watchtower',cost:{wood:10,stone:4},hp:300,solid:1,zs:1,h:4,desc:'Guard post'},
  platform:{n:'Platform',cost:{wood:4,stone:2},hp:220,solid:1,zs:1,h:1.5,desc:'Raised deck for a turret'},
- turret:{n:'Auto Turret',cost:{scrap:14,stone:6,p9:10},hp:240,solid:1,zs:1,h:1.8,req:'workbench',desc:'Infinite ammo. Starts weak: walk up and press Space to upgrade it (3 levels). Put it on a wall or platform to shoot over fences'},
+ turret:{n:'Auto Turret',cost:{scrap:14,stone:6,p9:10},hp:320,solid:1,zs:1,h:1.8,req:'workbench',desc:'Infinite ammo. Starts weak: walk up and press Space to upgrade it (3 levels). Put it on a wall or platform to shoot over fences'},
  workbench:{n:'Workbench',cost:{wood:8,scrap:3},hp:200,solid:1,zs:1,h:1.2,desc:'Ammo, medkits, turrets'},
  farm:{n:'Farm Plot',cost:{wood:3,food:2},hp:60,solid:0,zs:0,h:.4,desc:'Grows food'},
  shelter:{n:'Shelter',cost:{wood:10,cloth:3},hp:200,solid:1,zs:1,h:2.2,desc:'+2 beds. Upgrade it (Space) for tougher, faster survivors'},
@@ -347,7 +347,7 @@ const RECIPES=[
  {n:'Padded Vest',item:'padded',cost:{cloth:6,scrap:2},wb:1},
  {n:'Bandage',out:{bandage:1},cost:{cloth:2}},
  {n:'Medkit',out:{medkit:1},cost:{bandage:2,scrap:1},wb:1},
- {n:'Ammo ×12',out:{p9:12},cost:{scrap:3},wb:1},
+ {n:'Ammo ×20',out:{p9:20},cost:{scrap:3},wb:1},
  {n:'Radio: call for rescue',out:{},cost:{part:3,scrap:6},wb:1,radio:1},
   ];
 const ZT={walker:{hp:60,spd:2.2,dspd:.7,dmg:10,r:.45,sc:1,skin:0x8fae74,wall:1},runner:{hp:40,spd:4.3,dspd:1,dmg:7,r:.4,sc:.92,skin:0xa7b98a,wall:.8},brute:{hp:260,spd:1.7,dspd:.5,dmg:24,r:.75,sc:1.5,skin:0x6d8560,wall:2.6},
@@ -468,7 +468,7 @@ function genWorld(){
   homes++}
  // resource nodes
  for(let z=1;z<G-1;z++)for(let x=1;x<G-1;x++){const i=idx(x,z);if(block[i]||resv[i])continue;const g=ground[i];const dC=Math.hypot(x-CITY.x,z-CITY.z);
-  if(g===GT.ASPH||g===GT.DIRT){if(r()<(dC<40?.03:.008)&&Math.hypot(x-START.x,z-START.z)>14){nodes.push({t:'wreck',c:i,x:cc(x),z:cc(z),amt:3,amt0:3,rot:(r()<.5?0:Math.PI/2)+(r()-.5)*.4,col:pick([0xc0392b,0x2f6fd0,0xe0b84a,0x6aa84f,0xdedede,0x7d5a8a],r)});nodeAt[i]=nodes.length-1;block[i]=1}continue}
+  if(g===GT.ASPH||g===GT.DIRT){if(r()<(dC<40?.03:.008)&&Math.hypot(x-START.x,z-START.z)>14){nodes.push({t:'wreck',c:i,x:cc(x),z:cc(z),amt:4,amt0:4,rot:(r()<.5?0:Math.PI/2)+(r()-.5)*.4,col:pick([0xc0392b,0x2f6fd0,0xe0b84a,0x6aa84f,0xdedede,0x7d5a8a],r)});nodeAt[i]=nodes.length-1;block[i]=1}continue}
   if(g!==GT.GRASS&&g!==GT.FOREST)continue;
   const q=r();const pt=g===GT.FOREST?.3:(dC<62?.03:.035);
   if(q<pt){const kind=g===GT.FOREST?(r()<.6?'pine':'oak'):(r()<.25?'pine':'oak');nodes.push({t:'tree',c:i,x:cc(x)+(r()-.5)*.6,z:cc(z)+(r()-.5)*.6,amt:3,amt0:3,kind,s:.85+r()*.45,autumn:kind==='oak'&&r()<.14,rot:r()*6});nodeAt[i]=nodes.length-1;block[i]=1}
@@ -835,9 +835,9 @@ function wallUpCost(s){const l=s.lv||1;return WUP[s.t]&&l<WUP[s.t].length?WUP[s.
 function upgradeWall(s,quiet){const c=wallUpCost(s);if(!c)return false;if(!has(c)){if(!quiet||!dragWarn)msg(`Reinforcing this wall needs ${costStr(c)}.`,'#ffd0a0');dragWarn=true;return false}pay(c);const gain=WUP[s.t][s.lv||1].hp-s.max;setWallLv(s,(s.lv||1)+1);s.hp=Math.min(s.max,s.hp+gain+s.max*.25);sfx('build',.6);burst(s.mesh.position.x,1.5,s.mesh.position.z,0x9a9a9a,5,3);ffDirty=true;if(isNight())makeNoise(s.mesh.position.x,s.mesh.position.z,14,4);return true}
 function refreshAround(cx,cz){for(const[dx,dz]of[[0,0],[1,0],[-1,0],[0,1],[0,-1]]){const n=nbS(cx+dx,cz+dz);if(n)refreshWall(n)}}
 function mountBase(t,cx,cz){if(t!=='turret'||!inG(cx,cz))return null;const b=sAt[idx(cx,cz)];return b&&MOUNT[b.t]&&!b.top?b:null}
-const TLV=[null,{dmg:8,cd:.8,r:13},{dmg:12,cd:.6,r:15},{dmg:16,cd:.45,r:16},{dmg:20,cd:.32,r:17}];
-const TUP=[null,{scrap:15,stone:6,p9:25},{scrap:25,stone:10,p9:45},{scrap:40,stone:15,p9:75}];
-function setTurretLv(s,l){s.lv=l;s.max=240+(l-1)*60;const head=s.mesh.userData.head;(s.pips||[]).forEach(p=>head.remove(p));s.pips=[];for(let i=0;i<l;i++)s.pips.push(part(.12,.08,.12,l>=4?0xff7a3c:0xffd23f,-.27+i*.18,.3,-.25,head,true))}
+const TLV=[null,{dmg:10,cd:.8,r:13},{dmg:12,cd:.6,r:15},{dmg:16,cd:.45,r:16},{dmg:20,cd:.32,r:17}];
+const TUP=[null,{scrap:15,stone:6,p9:15},{scrap:25,stone:10,p9:25},{scrap:40,stone:15,p9:40}];
+function setTurretLv(s,l){s.lv=l;s.max=320+(l-1)*60;const head=s.mesh.userData.head;(s.pips||[]).forEach(p=>head.remove(p));s.pips=[];for(let i=0;i<l;i++)s.pips.push(part(.12,.08,.12,l>=4?0xff7a3c:0xffd23f,-.27+i*.18,.3,-.25,head,true))}
 function upgradeTurret(s){const l=s.lv||1;if(l>=4)return;const c=TUP[l];if(!has(c)){msg(`Upgrading this turret to level ${l+1} needs ${costStr(c)}.`,'#ffd0a0');return}pay(c);setTurretLv(s,l+1);s.hp=s.max;sfx('build');burst(s.mesh.position.x,s.mesh.position.y+1.5,s.mesh.position.z,0xffd23f,10,4);msg(`Turret upgraded to level ${l+1}${l+1>=4?' (max)':''}.`,'#b8f0a0');if(isNight())makeNoise(s.mesh.position.x,s.mesh.position.z,14,6)}
 function supTurret(s){s.sup=true;part(.2,.2,.45,0x15151a,0,.05,1.4,s.mesh.userData.head,true)}
 function canPlace(t,cx,cz){if(!inG(cx,cz))return false;const c=idx(cx,cz);const cp=campC();if(Math.hypot(cc(cx)-cp.x,cc(cz)-cp.z)>48)return false;
@@ -939,7 +939,7 @@ function makeNoise(x,z,rad,pts){for(const zz of zombies){if(zz.dead||zz.state===
 function hurt(t,d,src){if(t===player){if(gameOver)return;const arm=(ITEMS[state.eq.head?.id]?.arm||0)+(ITEMS[state.eq.body?.id]?.arm||0);const dmg=d*(1-arm);player.hp-=dmg;player.hitT=.3;sfx('hurt');burst(player.x,1.2,player.z,0xa01a12,5,3);if(player.hp<=0)endGame('You were overrun.')}
  else{t.hp-=d*(1-gearSum(t.eq||{},'arm'));t.lastHit=elapsed;t.hitT=.2;burst(t.x,1.2,t.z,0xa01a12,4,3);if(t.hp<=0)npcDie(t)}}
 const DIRS=['north','north-east','east','south-east','south','south-west','west','north-west'];
-function pickType(kind){const tbl=kind==='horde'?[['armored',7,.1],['screamer',5,.06],['bloater',3,.08],['brute',4,.12],['runner',2,.28]]:kind==='night'?[['armored',7,.1],['screamer',5,.08],['bloater',3,.08],['brute',3,.1],['runner',2,.3]]:[['armored',7,.03],['screamer',5,.03],['bloater',3,.04],['brute',4,.05],['runner',2,.07]];let q=R();for(const[t,d,p]of tbl){if(day<d)continue;if(q<p)return t;q-=p}return'walker'}
+function pickType(kind){const tbl=kind==='horde'?[['armored',7,.1],['screamer',5,.06],['bloater',3,.08],['brute',5,.12],['runner',2,.28]]:kind==='night'?[['armored',7,.1],['screamer',5,.08],['bloater',3,.08],['brute',3,.1],['runner',2,.3]]:[['armored',7,.03],['screamer',5,.03],['bloater',3,.04],['brute',5,.05],['runner',2,.07]];let q=R();for(const[t,d,p]of tbl){if(day<d)continue;if(q<p)return t;q-=p}return'walker'}
 const isBossNight=d=>d>=7&&d%7===0,bossWeek=()=>Math.floor(day/7);let bossSpawned=false;
 function spawnBoss(x,z){const w=bossWeek(),b=spawnZombie(x,z,'tank',true);b.boss=true;b.hp=b.maxHp=1500*(1+.5*(w-1))*DIFF[SET.diff].hp;b.dmg=40*(1+.25*(w-1));b.spdMul=1+.08*(w-1);bossSpawned=true;banner(`The Tank is here!${w>1?` (Week ${w})`:''}`);sfx('roar');msg(`The Tank (week ${w}) is coming for your camp. It smashes walls. Focus fire!`,'#ff9a8a');return b}
 const sRings=[];// bloaters burst when they die: hurts everything nearby, sets other bloaters off. Kill them from range.
@@ -955,7 +955,7 @@ function shriek(z){z.shriekCd=10;z.scream=1.1;sfx('scream');const r=new THREE.Me
  let pulled=0;for(const o of zombies){if(o===z||o.dead||o.gone||o.boss)continue;if(Math.hypot(o.x-z.x,o.z-z.z)<45){if(z.tgt&&!z.tgt.dead){o.state='chase';o.tgt=z.tgt;o.cool=0}else{o.state='inv';o.ix=z.x;o.iz=z.z}pulled++}}
  if(dist(z,player)<60&&(!shriek.t||elapsed-shriek.t>6)){shriek.t=elapsed;msg(`A screamer shrieked! ${pulled} zombies heard it.`,'#ff9a8a')}if(isNight()&&camp){const cp=campC();if(Math.hypot(z.x-cp.x,z.z-cp.z)<60)makeNoise(z.x,z.z,1,20)}}
 function updateRings(dt){for(let i=sRings.length-1;i>=0;i--){const o=sRings[i];o.t+=dt;const k=1+o.t*40;o.r.scale.set(k,k,k);o.r.material.opacity=Math.max(0,.8-o.t*.8);if(o.t>1){scene.remove(o.r);o.r.geometry.dispose();o.r.material.dispose();sRings.splice(i,1)}}}
-function spawnHorde(why){const cp=campC();const a=R()*6.28;const n=Math.round(Math.min(70,6+day*3+(why==='noise'?4:0))*(why==='final'?1.5:1)*SET.horde/100);const hx=cp.x+Math.sin(a)*72,hz=cp.z+Math.cos(a)*72;let made=0;
+function spawnHorde(why){const cp=campC();const a=R()*6.28;const n=Math.round(Math.min(70,(day<=5?5+day*2.5:6+day*3)+(why==='noise'?4:0))*(why==='final'?1.5:1)*SET.horde/100);const hx=cp.x+Math.sin(a)*72,hz=cp.z+Math.cos(a)*72;let made=0;
  for(let k=0;k<n*6&&made<n;k++){const x=hx+(R()-.5)*18,z=hz+(R()-.5)*18,cx=cellOf(x),cz=cellOf(z);if(!inG(cx,cz)||block[idx(cx,cz)])continue;const type=pickType('horde');spawnZombie(x,z,type,true);made++}
  const ang=Math.atan2(hx-cp.x,-(hz-cp.z));const di=DIRS[((Math.round(ang/(Math.PI/4))%8)+8)%8];
  banner(why==='noise'?`They heard you! A horde comes from the ${di}`:`A horde approaches from the ${di}!`);sfx('alarm');if(isBossNight(day)&&!bossSpawned&&why!=='noise'){const bx=hx,bz=hz;setTimeout(()=>{if(running&&!gameOver&&!bossSpawned)spawnBoss(bx,bz)},2500)}msg(`${made} zombies are heading for your camp.`,'#ff9a8a')}
@@ -1146,6 +1146,9 @@ function updateStructs(dt){const night=isNight();let tl=[];
 
 /* ================= INTERACT ================= */
 let focus=null,holdT=0;
+const REP_STONE={stonewall:1,turret:1};
+function repairCost(s){const miss=1-s.hp/s.max;const n=Math.max(1,Math.ceil(miss*(s.t==='camp'?8:4)));return REP_STONE[s.t]?{stone:n}:{wood:n}}
+function repairStruct(s){const c=repairCost(s);if(!has(c)){msg(`Need ${costStr(c)} to repair.`,'#ffd0a0');sfx('click');return}pay(c);s.hp=s.max;s.hitT=0;burst(s.mesh.position.x,1.2,s.mesh.position.z,0xd8c08a,8,3);sfx('build');toast(`Repaired ${BD[s.t].n}`)}
 function findFocus(){const P=player;let best=null,bd=1e9;const cand=(key,d,label,hold,act,time)=>{if(d<bd){bd=d;best={key,label,hold,act,time}}};
  for(const n of npcs)if(!n.rec&&!n.dead){const d=dist(n,P);if(d<2.7)cand('n'+n.id,d,`Recruit ${n.name} (3 food)`,false,()=>recruit(n))}
  for(const b of buildings)if(b.search&&!b.searched){const d=Math.hypot(b.door.x-P.x,b.door.z-P.z);if(d<2.9)cand('b'+b.id,d,`Search ${BLABEL[b.type]}`,true,()=>searchB(b),1.6)}
@@ -1163,6 +1166,7 @@ function findFocus(){const P=player;let best=null,bd=1e9;const cand=(key,d,label
    else if(s.t==='shelter'&&(s.lv||1)<3)cand('s'+s.id,d,`Upgrade shelter to ${SHELV[s.lv||1].n} (${costStr(SHELV[s.lv||1].cost)})`,false,()=>upgradeHome(s))}}}
  for(const s of structs){if(s.t!=='turret'||(s.lv||1)>=4)continue;const d=Math.hypot(s.mesh.position.x-P.x,s.mesh.position.z-P.z)-.4;if(d<2.4){const l=s.lv||1;cand('up'+s.id,d+.01,`Upgrade turret to level ${l+1} (${costStr(TUP[l])})`,false,()=>upgradeTurret(s))}}
  if(supIdx()>=0)for(const s of structs){if(s.t!=='turret'||s.sup)continue;const d=Math.hypot(s.mesh.position.x-P.x,s.mesh.position.z-P.z)-.4;if(d<2.4)cand('sup'+s.id,d,'Attach suppressor to turret',false,()=>{state.bag.splice(supIdx(),1);supTurret(s);msg('Turret suppressed. It fires silently now.','#b8f0e8');sfx('click')})}
+ for(const s of structs){if(s.dead||s.t==='farm'||s.t==='torch'||!s.max||s.hp>=s.max*.97)continue;const d=Math.hypot(s.mesh.position.x-P.x,s.mesh.position.z-P.z)-(s.t==='camp'?1.2:.4);if(d<2.4)cand('rp'+s.id,d-.5,`Repair ${BD[s.t].n.toLowerCase()} (${costStr(repairCost(s))})`,true,()=>repairStruct(s),1.1)}
  return best}
 function gather(n){const g={iron:['iron',2,10,.14,0xc0703a],tree:['wood',3,6,.13,0x7a4b2a],rock:['stone',2,8,.13,0x9aa0a6],wreck:['scrap',2,11,.12,0x8a8f95],bush:['food',2,2,.1,0xd7263d],crop:['food',2,2,.1,0xe8c33a]}[n.t];
  if(n.t==='tree')tutChop=true;const q=g[1]+(n.t==='rock'&&R()<.4?1:0);addRes(g[0],q);const extra=n.t==='wreck'&&R()<.35?(addRes('cloth',1),', cloth ×1'):'';msg(`+${q} ${g[0]}${extra}`);n.amt--;burst(n.x,1,n.z,g[4],7,4);sfx(n.t==='tree'||n.t==='wreck'?'chop':'pick');makeNoise(n.x,n.z,g[2],g[3]*10);nodeVisual(n);
@@ -1275,7 +1279,7 @@ $('logclose').addEventListener('click',()=>{if(!$('logbox').classList.contains('
 function closePanels(){for(const p of['inv','surv','craft','tip'])$(p).classList.add('hide');uiOpen=null;canvas.focus()}
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closePanels));
 const SOFT={cap:1,beanie:1,cowboy:1,leather:1,padded:1};
-function salvage(id){const d=ITEMS[id];if(id==='vest')return{cloth:1,scrap:1};if(d.k==='outfit'||d.k==='feet'||SOFT[id])return{cloth:2};return{scrap:2}}
+function salvage(id){const d=ITEMS[id];if(id==='vest')return{cloth:1,scrap:2};if(d.k==='outfit'||d.k==='feet'||SOFT[id])return{cloth:2};if(d.k==='gun')return id==='pistol'?{scrap:4}:{scrap:6,iron:1};if(id==='suppressor')return{scrap:3};if(d.k==='head')return{scrap:3};return{scrap:3}}
 function supIdx(){return state.bag.findIndex(i=>i.id==='suppressor')}
 function attachSup(gun){const i=supIdx();if(i<0||!gun||gun.sup)return false;state.bag.splice(i,1);gun.sup=true;sfx('click');msg(`Suppressor attached to the ${ITEMS[gun.id].n}. It's silent now.`,'#b8f0e8');return true}
 function detachSup(gun){if(!gun||!gun.sup)return;gun.sup=false;state.bag.push({id:'suppressor'});msg('Suppressor removed.')}
