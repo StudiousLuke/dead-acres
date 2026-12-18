@@ -747,7 +747,14 @@ function toggleLog(open){const b=$('logbox'),o=open??b.classList.contains('hide'
 function msg(t,col){logAdd(t,col);const d=document.createElement('div');d.textContent=t;if(col)d.style.color=col;logEl.appendChild(d);while(logEl.children.length>6)logEl.firstChild.remove();setTimeout(()=>{d.style.opacity=0;setTimeout(()=>d.remove(),700)},6500)}
 let bannerT=0;function banner(t){$('banner').textContent=t;$('banner').style.opacity=1;bannerT=4.5}
 function itemName(id){return ITEMS[id]?ITEMS[id].n:STACK[id]?STACK[id][0]:id}
-function giveLoot(list,src){const out=[];for(const[id,q,full]of list){if(STACK[id]){addRes(id,q);out.push(`${STACK[id][0]} ×${q}`)}else{const d=ITEMS[id];const it={id};if(d.k==='gun')it.mag=full?d.mag:Math.floor(R()*d.mag*.6);state.bag.push(it);out.push(d.n)}}if(out.length){msg(`${src}: ${out.join(', ')}`,'#ffe39a');sfx('pick')}return out}
+// better gear goes straight on when you pick it up; the old piece goes to your bag
+const MELEE_RANK={fists:8,knife:16,pickaxe:22,bat:26,pitchfork:30,machete:34,axe:44},GUN_RANK={pistol:107,shotgun:110,smg:150,rifle:90};
+function autoEquip(it){const d=ITEMS[it.id],k=d.k,cur=state.eq[k];if(!SLOTS.some(s=>s[0]===k))return false;
+ const better=k==='melee'?(MELEE_RANK[it.id]||30)>(MELEE_RANK[cur?.id||'fists']||0):k==='gun'?!cur||(GUN_RANK[it.id]||0)>(GUN_RANK[cur.id]||0):k==='head'||k==='body'?!cur||(d.arm||0)>(ITEMS[cur.id].arm||0):!cur||cur.id==='plaid';
+ if(!better)return false;if(cur)state.bag.push(cur);state.eq[k]=it;
+ if(k==='gun'&&(it.mag>0||(res.p9||0)>0))player.mode='gun';else if(k==='melee'&&player.mode==='gun'&&!((state.eq.gun?.mag||0)>0||(res.p9||0)>0))player.mode='melee';
+ updateLook();if(k==='melee'&&player.mode==='gun')msg(`${d.n} is ready. ${typeof touchMode!=='undefined'&&touchMode?'Tap Swap':'Press Q'} to use it.`,'#ffe39a');if(uiOpen==='inv')renderInv();return true}
+function giveLoot(list,src){const out=[];for(const[id,q,full]of list){if(STACK[id]){addRes(id,q);out.push(`${STACK[id][0]} ×${q}`)}else{const d=ITEMS[id];const it={id};if(d.k==='gun')it.mag=full?d.mag:Math.floor(R()*d.mag*.6);if(autoEquip(it))out.push(d.n+' (equipped)');else{state.bag.push(it);out.push(d.n)}}}if(out.length){msg(`${src}: ${out.join(', ')}`,'#ffe39a');sfx('pick')}return out}
 
 /* ================= PARTICLES & TRACERS ================= */
 const parts=[],tracers=[];
