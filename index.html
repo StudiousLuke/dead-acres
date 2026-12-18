@@ -141,8 +141,8 @@ button:disabled{opacity:.45;cursor:default}
 <div id="buildbar" class="panel hide"></div>
 
 <div id="inv" class="panel modal hide"><button class="close" data-close>Close</button><h2>Character</h2><div class="grid2"><div><canvas id="pview" width="400" height="480"></canvas><h3>Equipped</h3><div id="eqlist"></div><h3>Supplies</h3><div id="supp" class="supp"></div></div><div><h3>Bag</h3><p style="font-size:14px;margin:0 0 6px">Click Equip to wear clothes and armor or hold a weapon. Whatever was in that slot goes back in your bag.</p><div id="baglist"></div></div></div></div>
-<div id="surv" class="panel modal hide"><button class="close" data-close>Close</button><h2>Survivors</h2><div id="survinfo" style="font-size:14px"></div><div id="survlist"></div>
-  <p style="font-size:14px;margin-bottom:0"><b>Guard:</b> mans a free watchtower with a long-range crossbow. Without a tower, guards hunt zombies hanging around camp during the day, which lowers your assault risk. <b>Farmer:</b> makes farm plots grow 3× faster and harvests them for you. With no plots, they forage berries. <b>Builder:</b> repairs damage first, then builds your <b>blueprints</b> (in build mode, press X and lay out walls or towers for free; the builder pays and builds them while you're away), then chops trees and breaks rocks near camp. <b>Gatherer:</b> spends the whole day collecting wood, stone and scrap (from wrecked cars) around camp, favoring whatever you're lowest on. <b>Scavenger:</b> leaves at dawn and comes back at dusk with loot, but might not return. Each morning a camp report shows what everyone brought in. Press <b>Gear</b> to hand a survivor weapons, armor, hats, clothes or shoes from your bag: armor protects them, shoes and tracksuits make them faster, and dark clothes help them stay unseen.</p></div>
+<div id="surv" class="panel modal hide"><button class="close" data-close>Close</button><h2>Survivors</h2><div id="campbox"></div><div id="survinfo" style="font-size:14px"></div><div id="survlist"></div>
+  <p style="font-size:14px;margin-bottom:0"><b>Guard:</b> mans a free watchtower with a silent long-range crossbow (slower to reload up there). Without a tower, guards hunt zombies hanging around camp during the day, which lowers your assault risk. <b>Farmer:</b> makes farm plots grow 3× faster and harvests them for you. With no plots, they forage berries. <b>Builder:</b> repairs damage first, then builds your <b>blueprints</b> (in build mode, press X and lay out walls or towers for free; the builder pays and builds them while you're away), then chops trees and breaks rocks near camp. <b>Gatherer:</b> spends the whole day collecting wood, stone and scrap (from wrecked cars) around camp, favoring whatever you're lowest on. <b>Scavenger:</b> leaves at dawn and comes back at dusk with loot, but might not return. Each morning a camp report shows what everyone brought in. Press <b>Gear</b> to hand a survivor weapons, armor, hats, clothes or shoes from your bag: armor protects them, shoes and tracksuits make them faster, and dark clothes help them stay unseen.</p></div>
 <style>#tip{width:min(600px,94vw);z-index:15}#tip ul{padding-left:20px;margin:6px 0}#tip li{margin:5px 0}#tip p{margin:8px 0}</style>
 <div id="tip" class="panel modal hide"><h2 id="tipt"></h2><div id="tipb"></div><div class="btns"><button id="tipok">Got it</button><button id="tipskip" class="hide">Skip the tutorial</button></div></div>
 <div id="craft" class="panel modal hide"><button class="close" data-close>Close</button><h2>Crafting</h2><div id="craftinfo" style="font-size:14px;margin-bottom:8px"></div><div id="craftlist"></div></div>
@@ -273,9 +273,9 @@ const BD={
  turret:{n:'Auto Turret',cost:{scrap:14,stone:6,p9:10},hp:240,solid:1,zs:1,h:1.8,req:'workbench',desc:'Infinite ammo. Starts weak: walk up and press Space to upgrade it (3 levels). Put it on a wall or platform to shoot over fences'},
  workbench:{n:'Workbench',cost:{wood:8,scrap:3},hp:200,solid:1,zs:1,h:1.2,desc:'Ammo, medkits, turrets'},
  farm:{n:'Farm Plot',cost:{wood:3,food:2},hp:60,solid:0,zs:0,h:.4,desc:'Grows food'},
- shelter:{n:'Shelter',cost:{wood:10,cloth:3},hp:200,solid:1,zs:1,h:2.2,desc:'+2 beds'},
+ shelter:{n:'Shelter',cost:{wood:10,cloth:3},hp:200,solid:1,zs:1,h:2.2,desc:'+2 beds. Upgrade it (Space) for tougher, faster survivors'},
  torch:{n:'Torch',cost:{wood:2,cloth:1},hp:40,solid:0,zs:0,h:2,desc:'Light, but draws eyes'},
- upgrade:{n:'Upgrade Walls',cost:{},hp:1,solid:0,zs:0,drag:1,h:3,desc:'Click or drag along walls to reinforce them a level: wood up to 3, stone up to 4 (level 4 uses iron)'},
+ upgrade:{n:'Upgrade Walls',cost:{},hp:1,solid:0,zs:0,drag:1,h:3,desc:'Click or drag along walls to reinforce them (wood up to 3, stone up to 4 with iron). Click your camp or a shelter to upgrade it'},
  camp:{n:'Camp',hp:700,solid:1,zs:1,h:2},
 };
 const BORDER=['wall','stonewall','gate','spikes','tower','platform','turret','workbench','farm','shelter','torch','upgrade'];
@@ -670,7 +670,18 @@ function updateFx(dt){for(const p of parts)if(p.life>0){p.life-=dt;p.vy-=14*dt;p
  for(const t of tracers)if(t.life>0){t.life-=dt;t.l.material.opacity=Math.max(0,t.life/.07);if(t.life<=0)t.l.visible=false}}
 
 /* ================= STRUCTURES ================= */
-function structMesh(t){
+const CAMPLV=[{n:'Tent camp',hp:0,hun:1,chp:700},{n:'Lean-to camp',hp:15,hun:.85,chp:1000,cost:{wood:20,cloth:6,scrap:4}},{n:'Log cabin',hp:30,hun:.7,chp:1400,cost:{wood:30,stone:20,cloth:10,scrap:10}},{n:'Fortified homestead',hp:50,hun:.55,chp:2000,cost:{stone:40,scrap:20,iron:10,cloth:15}}];
+const SHELV=[{n:'Tent',hp:80,spd:0,shp:200},{n:'A-frame',hp:100,spd:.05,shp:320,cost:{wood:12,cloth:6,scrap:2}},{n:'Hut',hp:120,spd:.1,shp:480,cost:{stone:15,wood:8,cloth:8,scrap:4}}];
+function campLv(){return camp?(camp.lv||1):1}
+function maxHP(){return 100+CAMPLV[campLv()-1].hp}
+function npcMax(n){return SHELV[(n.bedLv||1)-1].hp}
+function assignBeds(){const beds=[];for(const s of structs)if(s.t==='shelter')for(let k=0;k<2;k++)beds.push(s.lv||1);beds.sort((a,b)=>b-a);recruited().slice().sort((a,b)=>a.id-b.id).forEach((n,i)=>{n.bedLv=beds[i]||1;if(n.hp>npcMax(n))n.hp=npcMax(n)})}
+function lvTable(s){return s.t==='camp'?CAMPLV:s.t==='shelter'?SHELV:null}
+function swapMesh(s){const old=s.mesh,m=structMesh(s.t,s.lv||1);m.position.copy(old.position);m.rotation.copy(old.rotation);m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.remove(old);old.traverse(o=>{if(o.isMesh&&o.material&&!Object.values(matCache).includes(o.material))o.material.dispose()});scene.add(m);s.mesh=m;s.lastHp=-1}
+function setHomeLv(s,l){const T=lvTable(s);s.lv=l;s.max=s.t==='camp'?T[l-1].chp:T[l-1].shp;swapMesh(s)}
+function upgradeHome(s){const T=lvTable(s),l=s.lv||1;if(!T||l>=T.length)return false;const c=T[l].cost;if(!has(c)){msg(`Upgrading to ${T[l].n} needs ${costStr(c)}.`,'#ffd0a0');return false}pay(c);setHomeLv(s,l+1);s.hp=s.max;if(s.t==='camp')player.hp=Math.min(maxHP(),player.hp+T[l].hp-T[l-1].hp);sfx('build');burst(s.mesh.position.x,1.5,s.mesh.position.z,0xc8a06a,12,4);
+ msg(s.t==='camp'?`Camp upgraded to ${T[l].n}: max health ${maxHP()}, hunger ${Math.round((1-T[l].hun)*100)}% slower.`:`Shelter upgraded to ${T[l].n}: survivors sleeping there get ${T[l].hp} health and +${Math.round(T[l].spd*100)}% speed.`,'#b8f0a0');if(isNight())makeNoise(s.mesh.position.x,s.mesh.position.z,14,6);assignBeds();if(uiOpen==='surv')renderSurv();return true}
+function structMesh(t,lv=1){
  const g=new THREE.Group(),own=true;const P=(w,h,d,c,x,y,z,p=g)=>part(w,h,d,c,x,y,z,p,own);const x={};
  if(WALLISH[t]){}
  else if(t==='platform'){for(const a of[-.8,.8])for(const b of[-.8,.8])P(.22,1.5,.22,0x7a4a24,a,.75,b);P(2,.22,2,0x9a6434,0,1.4,0);for(const y of[.35,.75,1.1])P(.6,.1,.08,0x6e4220,0,y,1.02)}
@@ -679,9 +690,12 @@ function structMesh(t){
  else if(t==='turret'){P(1.4,.6,1.4,0x6a6f76,0,.3,0);P(.5,.6,.5,0x4a4f56,0,.9,0);x.head=new THREE.Group();x.head.position.y=1.3;g.add(x.head);P(.8,.5,.8,0x3d6db5,0,0,0,x.head);P(.14,.14,1.1,0x222226,0,.05,.7,x.head);P(.3,.12,.06,0xffd23f,0,.2,.41,x.head)}
  else if(t==='workbench'){P(1.8,.12,1.1,0xa8743f,0,1,0);for(const a of[-.8,.8])for(const b of[-.45,.45])P(.12,1,.12,0x6e4220,a,.5,b);P(.3,.25,.3,0x5a6066,.55,1.18,0);P(.5,.1,.15,0x9aa0a6,-.4,1.12,.2);P(.15,.3,.15,0xd23a2a,-.2,1.2,-.25)}
  else if(t==='farm'){P(1.9,.2,1.9,0x6e4224,0,.1,0);x.crops=[];for(const a of[-.5,.5])for(const b of[-.5,0,.5]){const m=P(.25,.6,.25,0x5aa53a,a,.5,b);x.crops.push(m)}}
- else if(t==='shelter'){const m=new THREE.Mesh(prismG,mat(0xd9c49a));m.scale.set(1.9,2,2);m.castShadow=true;g.add(m);P(.5,1.2,.05,0x5a3d22,0,.6,1.0)}
+ else if(t==='shelter'){if(lv===1){const m=new THREE.Mesh(prismG,mat(0xb8a88a));m.scale.set(1.9,2,2);g.add(m);P(.5,1.2,.05,0x3a2a1a,0,.6,1.0)}
+  else if(lv===2){const m=new THREE.Mesh(prismG,mat(0x8a5a32));m.scale.set(1.95,2.5,2);g.add(m);P(.6,1.4,.06,0x5a3a22,0,.7,1.02);P(1.9,.12,.12,0x6e4220,0,2.35,0)}
+  else{P(1.9,.5,1.9,0x8a8e92,0,.25,0);P(1.8,1.4,1.8,0x8a6a44,0,1.2,0);const m=new THREE.Mesh(prismG,mat(0x6e747a));m.scale.set(2.1,1,2.1);m.position.y=1.9;g.add(m);P(.6,1.3,.06,0x4a3020,0,.95,.92);P(.4,.3,.06,0x9fb8c0,.55,1.4,.92)}}
  else if(t==='torch'){P(.14,1.8,.14,0x6e4220,0,.9,0);x.flame=new THREE.Mesh(boxG,new THREE.MeshBasicMaterial({color:0xffb03a}));x.flame.scale.set(.28,.38,.28);x.flame.position.y=1.95;g.add(x.flame)}
- else if(t==='camp'){const tent=new THREE.Mesh(prismG,mat(0x3d8f6a));tent.scale.set(2.8,2.2,2.6);tent.position.set(-.4,0,-.6);tent.rotation.y=Math.PI/2;tent.castShadow=true;g.add(tent);
+ else if(t==='camp'){if(lv<=2){const tent=new THREE.Mesh(prismG,mat(0x4a6a52));tent.scale.set(2.8,2.2,2.6);tent.position.set(-.4,0,-.6);tent.rotation.y=Math.PI/2;tent.castShadow=true;g.add(tent);if(lv===2){for(const[a,b]of[[.4,-1.9],[1.9,-1.9],[.4,-.2],[1.9,-.2]])P(.16,1.8,.16,0x6e4220,a,.9,b);P(1.8,.12,2,0x8a5a32,1.15,1.82,-1.05);P(1.8,.1,1.9,0x7a4f2a,1.15,1.6,-1.05);P(.7,.8,.6,0x6e4228,1.6,.4,-1.5);P(.6,.6,.6,0x8a6a40,.8,.3,-1.4)}}
+  else{if(lv>=4)P(3.2,.5,2.8,0x7a7e82,-.3,.25,-.6);const y0=lv>=4?.5:0;P(3,2,2.6,0x7a5232,-.3,y0+1,-.6);for(const y of[.4,.9,1.4,1.9])P(3.04,.08,2.64,0x5e3e24,-.3,y0+y,-.6);const rf=new THREE.Mesh(prismG,mat(lv>=4?0x52585e:0x5a3a24));rf.scale.set(3.4,1.3,3);rf.position.set(-.3,y0+2,-.6);g.add(rf);P(.7,1.5,.06,0x3a2414,-.3,y0+.75,.72);P(.55,.45,.06,0x8fa6ae,-1.3,y0+1.2,.72);if(lv>=4){P(.6,2,.6,0x6a6e72,-1.4,y0+2.4,-1.2);for(const x of[-1.5,.9])P(.08,1.8,2.7,0x5c6168,x,y0+1,-.6)}}
   for(let i=0;i<8;i++){const a=i/8*6.28;P(.3,.22,.3,0x8a9096,1.1+Math.cos(a)*.6,.11,1.1+Math.sin(a)*.6)}P(.9,.12,.12,0x6e4220,1.1,.2,1.1);x.flame=new THREE.Mesh(boxG,new THREE.MeshBasicMaterial({color:0xff9a3c}));x.flame.scale.set(.45,.55,.45);x.flame.position.set(1.1,.45,1.1);g.add(x.flame);P(1,.6,.7,0x8a5428,-1.3,.3,1.3);P(.8,.5,.6,0xb08a5a,-1.2,.25,.4)}
  g.userData=x;return g}
 const WALLISH={wall:1,stonewall:1,gate:1},LINKS={wall:1,stonewall:1,gate:1,tower:1,platform:1},MOUNT={wall:2.34,stonewall:2.66,platform:1.51};
@@ -852,8 +866,8 @@ function updatePlayer(dt){
  else{h.armL.rotation.z=0;const sw=P.swing>0?P.swing/.25:0;h.armR.rotation.x=P.swing>0?lerp(-.4,-2.6,sw):-.25-Math.sin(h.phase)*.5*mv;h.armL.rotation.x=Math.sin(h.phase)*.5*mv}
  if(P.reload>0){P.reload-=dt;h.armR.rotation.x=-.8;if(P.reload<=0)finishReload()}
  if(mouse.down&&!buildMode&&!uiOpen&&running)attack();
- P.hunger-=dt*100/(cycleLen()*.9);if(P.hunger<=0){P.hunger=0;P.hp-=.6*dt;if(P.hp<=0)endGame('You starved.')}
- if(P.hunger>50&&P.hp<100)P.hp=Math.min(100,P.hp+.22*dt);
+ P.hunger-=dt*100/(cycleLen()*.9)*CAMPLV[campLv()-1].hun;if(P.hunger<=0){P.hunger=0;P.hp-=.6*dt;if(P.hp<=0)endGame('You starved.')}
+ if(P.hunger>50&&P.hp<maxHP())P.hp=Math.min(maxHP(),P.hp+.22*dt);
  // auto pickup
  for(const L of groundLoot){if(L.taken)continue;if(Math.hypot(L.x-P.x,L.z-P.z)<1.4){L.taken=true;scene.remove(L.m);giveLoot([L.it],'Picked up')}}
 }
@@ -877,7 +891,7 @@ function finishReload(){const w=state.eq.gun;if(!w)return;const d=ITEMS[w.id];co
 /* ================= NPCS ================= */
 function newNPC(x,z,rec,data={}){const look=data.look||{skin:pick(SKINS),shirt:pick(SHIRTS),pants:pick(PANTS),hair:pick(HAIRS),shoe:0x3a2a1e};const h=makeHuman({...look,own:true});scene.add(h.g);
  const used=new Set(npcs.map(n=>n.name));const name=data.name||NAMES.find(n=>!used.has(n)&&R()<.4)||NAMES.find(n=>!used.has(n))||'Sam';
- const n={id:++uid,name,x,z,hp:data.hp??80,job:data.job||'idle',rec,h,look,cd:0,wt:0,tx:x,tz:z,away:!!data.away,dead:false,hitT:0,onTower:false,tower:null,seen:false,scav:data.scav||null,eq:data.eq||{melee:null,gun:null,head:null,body:null,outfit:null,feet:null},lastHit:-99,gcd:0};
+ const n={id:++uid,name,x,z,hp:data.hp??80,job:data.job||'idle',rec,h,look,cd:0,wt:0,tx:x,tz:z,away:!!data.away,dead:false,hitT:0,onTower:false,tower:null,seen:false,scav:data.scav||null,eq:data.eq||{melee:null,gun:null,head:null,body:null,outfit:null,feet:null},lastHit:-99,gcd:0,sup:!!data.sup};
  dressNPC(n);setLabel(n);npcs.push(n);if(n.away)h.g.visible=false;return n}
 const labelTex={};
 function setLabel(n){if(n.label){n.h.g.remove(n.label);n.label.material.map.dispose();n.label.material.dispose()}let s;
@@ -905,7 +919,7 @@ function updateNPCs(dt){const cp=campC(),night=isNight(),curfew=dayT>=.5&&dayT<.
     else{if(n.wt<=0){n.wt=4;const a=R()*6.28;n.tx=cp.x+Math.sin(a)*9;n.tz=cp.z+Math.cos(a)*9}n.wt-=dt;tx=n.tx;tz=n.tz;act('patrolling')}}
    const rng=n.onTower?22:13;if(n.cd<=0){let best=null,bd=rng;for(const z of zombies){if(z.dead||z.gone)continue;const d=dist(n,z);if(d<bd&&!lineBlockedStatic(n.x,n.z,z.x,z.z)){bd=d;best=z}}
     const g=n.eq.gun&&ITEMS[n.eq.gun.id];if(best&&g&&(res[g.ammo]||0)>0&&n.gcd<=0&&bd<g.rng*(n.onTower?1.2:1)){npcShoot(n,best,g);n.cd=.2;if(best.dead>0&&!best.counted){best.counted=1;ST('kills',1)}}
-    else if(best){n.cd=1.25;const a=Math.atan2(best.x-n.x,best.z-n.z);n.face=a;hitscanFrom(n,a,rng,30);sfx('bow',.5);if(best.dead>0&&!best.counted){best.counted=1;ST('kills',1)}}}}
+    else if(best){n.cd=n.onTower?2.5:1.25;const a=Math.atan2(best.x-n.x,best.z-n.z);n.face=a;hitscanFrom(n,a,rng,30);sfx('bow',.5);if(best.dead>0&&!best.counted){best.counted=1;ST('kills',1)}}}}
   else if(n.job==='farmer'){const plots=structs.filter(s=>s.t==='farm');
    if(plots.length){let p=n.plot&&!n.plot.dead?n.plot:null;
     if(!p||(n.plotT||0)<=0&&!(p.grow>=1)){plots.sort((a,b)=>(b.grow>=1)-(a.grow>=1)||a.tendT-b.tendT);p=plots[0];if(p!==n.plot){n.plot=p;n.plotT=4}}
@@ -932,8 +946,8 @@ function updateNPCs(dt){const cp=campC(),night=isNight(),curfew=dayT>=.5&&dayT<.
    const g=n.eq.gun&&ITEMS[n.eq.gun.id];if(g&&n.gcd<=0&&n.job!=='guard'&&(res[g.ammo]||0)>0){let best=null,bd=Math.min(12,g.rng);for(const z of zombies){if(z.dead||z.gone)continue;const d=dist(n,z);if(d<bd&&!lineBlockedStatic(n.x,n.z,z.x,z.z)){bd=d;best=z}}if(best)npcShoot(n,best,g)}}
   if(elapsed-(n.noPathT??-99)<1.5&&!n.onTower)act('blocked: needs a gate');
   if(n.want!==undefined&&n.want!==n.act){n.act=n.want;setLabel(n)}
-  n.gcd-=dt;if(elapsed-n.lastHit>8&&n.hp<80)n.hp=Math.min(80,n.hp+.5*dt);
-  spd*=1+gearSum(n.eq,'speed');
+  n.gcd-=dt;if(elapsed-n.lastHit>8&&n.hp<npcMax(n))n.hp=Math.min(npcMax(n),n.hp+.5*dt);
+  spd*=1+gearSum(n.eq,'speed')+SHELV[(n.bedLv||1)-1].spd;
   let mv=0;if(!stayOnTower)mv=navigate(n,tx,tz,spd,dt);
   h.g.position.set(n.x,n.onTower?3.32:0,n.z);if(n.face!==undefined)h.g.rotation.y=lerpAng(h.g.rotation.y,n.face,dt*8);h.phase+=dt*8*mv;h.legL.rotation.x=Math.sin(h.phase)*.6*mv;h.legR.rotation.x=-Math.sin(h.phase)*.6*mv;
   n.swing=Math.max(0,(n.swing||0)-dt);h.armR.rotation.x=n.job==='guard'?-1.4:(n.swing>0?-2:-Math.sin(h.phase)*.5*mv);h.armL.rotation.x=n.job==='guard'?-1.2:Math.sin(h.phase)*.5*mv;
@@ -1020,7 +1034,8 @@ function findFocus(){const P=player;let best=null,bd=1e9;const cand=(key,d,label
    if(WUP[s.t]&&(s.lv||1)<WUP[s.t].length)cand('w'+s.id,d+.3,`Reinforce ${BD[s.t].n.toLowerCase()} to level ${(s.lv||1)+1} (${costStr(wallUpCost(s))})`,false,()=>upgradeWall(s));
    else if(s.t==='farm'&&s.grow>=1)cand('s'+s.id,d,'Harvest farm plot',false,()=>{s.grow=0;addRes('food',5);sfx('pick');msg('Harvested 5 food.','#b8f0a0')});
    else if(s.t==='workbench')cand('s'+s.id,d,'Use workbench',false,()=>openPanel('craft'));
-   else if(s.t==='camp')cand('s'+s.id,d,'Manage survivors',false,()=>openPanel('surv'))}}}
+   else if(s.t==='camp')cand('s'+s.id,d,`Manage camp and survivors${campLv()<4?' (upgrade camp here)':''}`,false,()=>openPanel('surv'));
+   else if(s.t==='shelter'&&(s.lv||1)<3)cand('s'+s.id,d,`Upgrade shelter to ${SHELV[s.lv||1].n} (${costStr(SHELV[s.lv||1].cost)})`,false,()=>upgradeHome(s))}}}
  for(const s of structs){if(s.t!=='turret'||(s.lv||1)>=4)continue;const d=Math.hypot(s.mesh.position.x-P.x,s.mesh.position.z-P.z)-.4;if(d<2.4){const l=s.lv||1;cand('up'+s.id,d+.01,`Upgrade turret to level ${l+1} (${costStr(TUP[l])})`,false,()=>upgradeTurret(s))}}
  if(supIdx()>=0)for(const s of structs){if(s.t!=='turret'||s.sup)continue;const d=Math.hypot(s.mesh.position.x-P.x,s.mesh.position.z-P.z)-.4;if(d<2.4)cand('sup'+s.id,d,'Attach suppressor to turret',false,()=>{state.bag.splice(supIdx(),1);supTurret(s);msg('Turret suppressed. It fires silently now.','#b8f0e8');sfx('click')})}
  return best}
@@ -1089,10 +1104,10 @@ const pArrow=new THREE.Mesh(new THREE.ConeGeometry(.28,.5,4),new THREE.MeshBasic
 function hoverCell(){return{x:cellOf(aim0.x),z:cellOf(aim0.z)}}
 const aim0=new THREE.Vector3();
 function updateBuild(){if(!buildMode){ghost.visible=false;ringMesh.visible=false;return}const cp=campC();ringMesh.position.set(cp.x,.06,cp.z);ringMesh.visible=true;
- const{x,z}=hoverCell();if(buildSel==='upgrade'){const w=inG(x,z)&&sAt[idx(x,z)],ok=w&&WUP[w.t]&&(w.lv||1)<WUP[w.t].length;ghost.visible=true;ghost.scale.set(1.3,(w?wallH(w):2)+.3,1.3);ghost.position.set(cc(x),((w?wallH(w):2)+.3)/2,cc(z));gmat.color.setHex(ok?(has(wallUpCost(w))?0xffd23f:0xff9a3c):0xff5a4a);if(mouse.down&&!uiOpen){if(!dragFrom||dragFrom.x!==x||dragFrom.z!==z){if(!dragFrom)dragWarn=false;dragFrom={x,z};tryPlace(x,z,true)}}return}
+ const{x,z}=hoverCell();if(buildSel==='upgrade'){const w=inG(x,z)&&sAt[idx(x,z)],ok=w&&((WUP[w.t]&&(w.lv||1)<WUP[w.t].length)||(lvTable(w)&&(w.lv||1)<lvTable(w).length));ghost.visible=true;ghost.scale.set(1.3,(w?wallH(w):2)+.3,1.3);ghost.position.set(cc(x),((w?wallH(w):2)+.3)/2,cc(z));gmat.color.setHex(ok?(has(WUP[w.t]?wallUpCost(w):lvTable(w)[w.lv||1].cost)?0xffd23f:0xff9a3c):0xff5a4a);if(mouse.down&&!uiOpen){if(!dragFrom||dragFrom.x!==x||dragFrom.z!==z){if(!dragFrom)dragWarn=false;dragFrom={x,z};tryPlace(x,z,true)}}return}
  const h=BD[buildSel].h,mb=mountBase(buildSel,x,z),thin=WALLISH[buildSel];ghost.visible=true;ghost.scale.set(thin?1:2,h,thin?1:2);ghost.position.set(cc(x),(mb?mountY(mb):0)+h/2,cc(z));const ok=canPlace(buildSel,x,z)&&(bpMode||has(BD[buildSel].cost));gmat.color.setHex(!ok?0xff5a4a:bpMode?0x5ab4ff:0x6cff6c);
  if(mouse.down&&!uiOpen){if(!dragFrom){dragFrom={x,z};dragWarn=false;tryPlace(x,z)}else if(BD[buildSel].drag&&(dragFrom.x!==x||dragFrom.z!==z)){let lx=dragFrom.x,lz=dragFrom.z,guard=0;while((lx!==x||lz!==z)&&guard++<200){if(Math.abs(x-lx)>=Math.abs(z-lz))lx+=Math.sign(x-lx);else lz+=Math.sign(z-lz);tryPlace(lx,lz,true)}dragFrom={x,z}}}}
-function tryPlace(x,z,quiet){const d=BD[buildSel];if(buildSel==='upgrade'){const w=inG(x,z)&&sAt[idx(x,z)];if(w&&WUP[w.t])upgradeWall(w,quiet);renderBuildBar();return}if(bpMode){if(canPlace(buildSel,x,z)&&addBlueprint(buildSel,x,z))sfx('click');return}if(!canPlace(buildSel,x,z)){if(!quiet&&d.req&&!structs.some(s=>s.t===d.req))msg(`Build a ${BD[d.req].n} first.`);return}if(!has(d.cost)){if(!dragWarn)msg(`Need ${costStr(d.cost)}.`,'#ffd0a0');dragWarn=true;return}
+function tryPlace(x,z,quiet){const d=BD[buildSel];if(buildSel==='upgrade'){const w=inG(x,z)&&sAt[idx(x,z)];if(w&&WUP[w.t])upgradeWall(w,quiet);else if(w&&lvTable(w)&&!quiet)upgradeHome(w);renderBuildBar();return}if(bpMode){if(canPlace(buildSel,x,z)&&addBlueprint(buildSel,x,z))sfx('click');return}if(!canPlace(buildSel,x,z)){if(!quiet&&d.req&&!structs.some(s=>s.t===d.req))msg(`Build a ${BD[d.req].n} first.`);return}if(!has(d.cost)){if(!dragWarn)msg(`Need ${costStr(d.cost)}.`,'#ffd0a0');dragWarn=true;return}
  pay(d.cost);addStruct(buildSel,x,z,undefined,mountBase(buildSel,x,z));sfx('build');burst(cc(x),.5,cc(z),0xc8a06a,5,3);makeNoise(cc(x),cc(z),14,isNight()?6:0);renderBuildBar()}
 function demolish(){const{x,z}=hoverCell();if(!inG(x,z))return;const bp=blueprints.find(b=>b.cx===x&&b.cz===z);if(bp){removeBlueprint(bp);sfx('click');return}let s=sAt[idx(x,z)];if(!s||s.t==='camp')return;if(s.top)s=s.top;const d=BD[s.t];for(const k in d.cost)addRes(k,Math.floor(d.cost[k]/2));removeStruct(s);sfx('chop');msg(`Demolished ${d.n} (half refunded).`);renderBuildBar()}
 $('qheal').addEventListener('click',()=>{heal();canvas.focus()});$('logtab').addEventListener('click',()=>toggleLog());$('qeat').addEventListener('click',()=>{eat();canvas.focus()});
@@ -1113,7 +1128,7 @@ function supTarget(where){if(where==='eq')return state.eq.gun;if(where.startsWit
 function itemDesc(it){const d=ITEMS[it.id];if(d.k==='attach')return d.desc;if(d.k==='melee')return`Damage ${d.dmg} · reach ${d.rng}m${d.desc?' · '+d.desc:''}`;if(d.k==='gun')return`Damage ${d.dmg}${d.pel>1?'×'+d.pel:''} · mag ${it.mag??0}/${d.mag}${d.auto?' · full auto':''} · ${it.sup?'suppressed, silent':'loud'}`;if(d.arm)return`Blocks ${Math.round(d.arm*100)}% of damage`;return d.desc||''}
 function renderInv(){const e=state.eq;
  $('eqlist').innerHTML=SLOTS.map(([s,l])=>`<div class="slot"><span class="k">${l}</span><span class="nm">${e[s]?`${ITEMS[e[s].id].n}<small>${itemDesc(e[s])}</small>`:'<small>empty</small>'}</span>${s==='gun'?supBtns(e.gun,'eq'):''}${e[s]?`<button data-uneq="${s}">Remove</button>`:''}</div>`).join('');
- $('supp').innerHTML=Object.keys(STACK).map(k=>`<span><b>${res[k]||0}</b> ${STACK[k][0]}${k==='bandage'||k==='medkit'?` <button data-use="${k}" ${res[k]&&player.hp<100?'':'disabled'} style="padding:1px 8px;min-height:26px;font-size:13px">Use</button>`:k==='food'?` <button data-use="food" ${res.food&&player.hunger<=95?'':'disabled'} style="padding:1px 8px;min-height:26px;font-size:13px">Eat</button>`:''}</span>`).join('');
+ $('supp').innerHTML=Object.keys(STACK).map(k=>`<span><b>${res[k]||0}</b> ${STACK[k][0]}${k==='bandage'||k==='medkit'?` <button data-use="${k}" ${res[k]&&player.hp<maxHP()?'':'disabled'} style="padding:1px 8px;min-height:26px;font-size:13px">Use</button>`:k==='food'?` <button data-use="food" ${res.food&&player.hunger<=95?'':'disabled'} style="padding:1px 8px;min-height:26px;font-size:13px">Eat</button>`:''}</span>`).join('');
  const bag=state.bag;$('baglist').innerHTML=bag.length?bag.map((it,i)=>`<div class="slot"><span class="nm">${ITEMS[it.id].n}<small>${itemDesc(it)}</small></span>${ITEMS[it.id].k==='attach'?(state.eq.gun&&!state.eq.gun.sup?`<button data-sup="on" data-w="eq">Attach to ${ITEMS[state.eq.gun.id].n}</button>`:''):`${supBtns(it,'bag:'+i)}<button data-eq="${i}">Equip</button>`}<button data-scrap="${i}" title="Break it down into ${Object.entries(salvage(it.id)).map(([k,v])=>v+' '+STACK[k][0].toLowerCase()).join(' and ')}">Salvage</button></div>`).join(''):'<p style="font-size:14px">Your bag is empty. Search houses (gold diamonds) to find gear.</p>'}
 $('inv').addEventListener('click',e=>{const t=e.target;const e2=state.eq;
  if(t.dataset.use){if(t.dataset.use==='food')eat();else heal(t.dataset.use);return}
@@ -1122,13 +1137,17 @@ $('inv').addEventListener('click',e=>{const t=e.target;const e2=state.eq;
  if(t.dataset.uneq){const s=t.dataset.uneq;state.bag.push(e2[s]);e2[s]=null;if(s==='gun')player.mode='melee';updateLook();renderInv()}
  if(t.dataset.scrap!==undefined){const it=state.bag.splice(+t.dataset.scrap,1)[0],sv=salvage(it.id);for(const k in sv)addRes(k,sv[k]);msg(`Salvaged ${ITEMS[it.id].n}: `+Object.entries(sv).map(([k,v])=>`+${v} ${STACK[k][0].toLowerCase()}`).join(', '));sfx('pick');renderInv()}});
 const JOBS=['idle','guard','farmer','builder','gatherer','scavenger'];let gearFor=null;
+function bowSupRow(n){return`<div class="slot"><span class="k">Crossbow</span><span class="nm">${n.sup?'Suppressed<small>silent from the watchtower</small>':'Standard<small>guards on a watchtower make a little noise with each shot</small>'}</span>${n.sup?`<button data-bowsup="off" data-n="${n.id}">Remove suppressor</button>`:supIdx()>=0?`<button data-bowsup="on" data-n="${n.id}">Attach suppressor</button>`:''}</div>`}
 function gearPanel(n){const sl=SLOTS.map(([s,l])=>`<div class="slot"><span class="k">${l}</span><span class="nm">${n.eq[s]?`${ITEMS[n.eq[s].id].n}<small>${itemDesc(n.eq[s])}</small>`:'<small>empty</small>'}</span>${s==='gun'?supBtns(n.eq.gun,'n:'+n.id):''}${n.eq[s]?`<button data-take="${s}" data-n="${n.id}">Take back</button>`:''}</div>`).join('');
  const bag=state.bag.filter(it=>ITEMS[it.id].k!=='attach').map(it=>[it,state.bag.indexOf(it)]).map(([it,i])=>`<div class="slot"><span class="nm">${ITEMS[it.id].n}<small>${itemDesc(it)}</small></span><button data-give="${i}" data-n="${n.id}" ${n.away?'disabled':''}>Give to ${n.name}</button></div>`).join('');
  return`<div style="width:100%;margin-top:8px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px"><div><h3 style="margin:0 0 4px">${n.name}'s gear</h3>${sl}<p style="font-size:13px;margin:4px 0">Survivors can't use food or medicine. They heal slowly on their own once they haven't been hurt for a few seconds. If one dies, their gear drops where they fell. Guns use your ammo.</p></div><div><h3 style="margin:0 0 4px">Your bag</h3>${bag||'<p style="font-size:14px">Nothing in your bag to give. Gear you find goes here.</p>'}</div></div>`}
-function renderSurv(){const rec=recruited();$('survinfo').innerHTML=`<p>Beds ${rec.length}/${capacity()} · each survivor eats 1 food at dawn · food: ${res.food||0} · watchtowers: ${structs.filter(s=>s.t==='tower').length} · farm plots: ${structs.filter(s=>s.t==='farm').length}</p>`;
- $('survlist').innerHTML=rec.length?rec.map(n=>`<div class="slot" style="flex-wrap:wrap"><span class="nm"><b>${n.name}</b><small>Health ${Math.ceil(n.hp)}/80 · armor ${Math.round(gearSum(n.eq,'arm')*100)}% · ${n.away?'out scavenging':(n.act||'idle')}</small></span><div class="jobs">${JOBS.map(j=>`<button data-n="${n.id}" data-j="${j}" class="${n.job===j?'on':''}">${j[0].toUpperCase()+j.slice(1)}</button>`).join('')}<button data-gear="${n.id}" class="${gearFor===n.id?'on':''}">Gear</button></div>${gearFor===n.id?gearPanel(n):''}</div>`).join(''):'<p>No survivors yet. Look for people marked with a gold ! out in the world (green dots on the map) and recruit them with Space.</p>'}
+function renderSurv(){const rec=recruited();assignBeds();{const l=campLv(),C=CAMPLV[l-1],N=CAMPLV[l],sh=structs.filter(s=>s.t==='shelter');
+ $('campbox').innerHTML=`<div class="slot" style="flex-wrap:wrap"><span class="nm"><b>Your camp: ${C.n}</b> (level ${l}/4)<small>You: max health ${maxHP()}, hunger drains ${Math.round((1-C.hun)*100)}% slower · camp toughness ${C.chp}</small>${N?`<small><b>Next: ${N.n}</b>: max health ${100+N.hp}, hunger ${Math.round((1-N.hun)*100)}% slower · costs ${costStr(N.cost)}</small>`:'<small>Fully upgraded.</small>'}</span>${N?`<button data-campup="1" ${has(N.cost)?'':'disabled'}>Upgrade camp</button>`:''}</div>${sh.length?`<p style="font-size:13px;margin:4px 0">Shelters: ${sh.map(s=>SHELV[(s.lv||1)-1].n).join(', ')}. Upgrade a shelter by walking up to it and pressing Space. Survivors in upgraded shelters get more health and speed.</p>`:''}`}$('survinfo').innerHTML=`<p>Beds ${rec.length}/${capacity()} · each survivor eats 1 food at dawn · food: ${res.food||0} · watchtowers: ${structs.filter(s=>s.t==='tower').length} · farm plots: ${structs.filter(s=>s.t==='farm').length}</p>`;
+ $('survlist').innerHTML=rec.length?rec.map(n=>`<div class="slot" style="flex-wrap:wrap"><span class="nm"><b>${n.name}</b><small>Health ${Math.ceil(n.hp)}/${npcMax(n)} · armor ${Math.round(gearSum(n.eq,'arm')*100)}% · ${n.away?'out scavenging':(n.act||'idle')}</small></span><div class="jobs">${JOBS.map(j=>`<button data-n="${n.id}" data-j="${j}" class="${n.job===j?'on':''}">${j[0].toUpperCase()+j.slice(1)}</button>`).join('')}<button data-gear="${n.id}" class="${gearFor===n.id?'on':''}">Gear</button></div>${gearFor===n.id?gearPanel(n):''}</div>`).join(''):'<p>No survivors yet. Look for people marked with a gold ! out in the world (green dots on the map) and recruit them with Space.</p>'}
 $('surv').addEventListener('click',e=>{const t=e.target;
  if(t.dataset.sup){const g=supTarget(t.dataset.w);if(t.dataset.sup==='on')attachSup(g);else detachSup(g);const n=npcs.find(x=>'n:'+x.id===t.dataset.w);if(n)dressNPC(n);renderSurv();return}
+ if(t.dataset.bowsup){const n=npcs.find(x=>x.id==t.dataset.n);if(t.dataset.bowsup==='on'){const i=supIdx();if(i>=0){state.bag.splice(i,1);n.sup=true;sfx('click')}}else{n.sup=false;state.bag.push({id:'suppressor'})}renderSurv();return}
+ if(t.dataset.campup){upgradeHome(camp);renderSurv();return}
  if(t.dataset.gear){gearFor=gearFor==t.dataset.gear?null:+t.dataset.gear;renderSurv();return}
  if(t.dataset.give!==undefined){const n=npcs.find(x=>x.id==t.dataset.n);const it=state.bag.splice(+t.dataset.give,1)[0],sl=ITEMS[it.id].k;if(n.eq[sl])state.bag.push(n.eq[sl]);n.eq[sl]=it;dressNPC(n);sfx('click');renderSurv();return}
  if(t.dataset.take){const n=npcs.find(x=>x.id==t.dataset.n);state.bag.push(n.eq[t.dataset.take]);n.eq[t.dataset.take]=null;dressNPC(n);renderSurv();return}
@@ -1140,9 +1159,9 @@ $('craft').addEventListener('click',e=>{const i=e.target.dataset.r;if(i===undefi
 
 /* ================= HUD ================= */
 let hudT=0;const GOALS=[[()=>structs.filter(s=>s.t==='wall'||s.t==='stonewall').length>=8,'Press B and build 8 walls around camp'],[()=>searchedCount>=1,'Search a house for loot (gold diamonds)'],[()=>structs.some(s=>s.t==='turret'),'Build an auto turret on a wall or platform'],[()=>recruited().length>=1,'Recruit a survivor (gold ! / green dot)'],[()=>day>=2,'Survive the first night']];
-function updateHUD(){const P=player;MUS.want=musicMood();
+function updateHUD(){const P=player;if((elapsed|0)!==updateHUD.t){updateHUD.t=elapsed|0;assignBeds()}MUS.want=musicMood();
  $('dayt').textContent=`Day ${day}`;const hrs=(6+dayT*24)%24,hh=Math.floor(hrs),mm=Math.floor((hrs-hh)*60/10)*10;$('time').textContent=`${isNight()?'Night':'Day'} · ${hh}:${String(mm).padStart(2,'0')}`;
- $('hpb').style.width=clamp(P.hp,0,100)+'%';{const b=res.bandage||0,m=res.medkit||0,q=$('qheal');q.textContent=`H · Heal (${b}${m?` + ${m} kit`:''})`;q.title=`Heal: ${b} bandage${b===1?'':'s'}, ${m} medkit${m===1?'':'s'} (H)`;q.disabled=!(b||m);q.classList.toggle('need',P.hp<45&&(b||m)>0);const e=$('qeat');e.textContent=`F · Eat (${res.food||0})`;e.disabled=!res.food;e.classList.toggle('need',P.hunger<30&&res.food>0)}$('hpt').textContent=`Health ${Math.ceil(P.hp)}`;$('hgb').style.width=P.hunger+'%';$('stb').style.width=clamp(P.stam/(100*(1+perk('stam')))*100,0,100)+'%';
+ $('hpb').style.width=clamp(P.hp/maxHP()*100,0,100)+'%';{const b=res.bandage||0,m=res.medkit||0,q=$('qheal');q.textContent=`H · Heal (${b}${m?` + ${m} kit`:''})`;q.title=`Heal: ${b} bandage${b===1?'':'s'}, ${m} medkit${m===1?'':'s'} (H)`;q.disabled=!(b||m);q.classList.toggle('need',P.hp<45&&(b||m)>0);const e=$('qeat');e.textContent=`F · Eat (${res.food||0})`;e.disabled=!res.food;e.classList.toggle('need',P.hunger<30&&res.food>0)}$('hpt').textContent=`Health ${Math.ceil(P.hp)}/${maxHP()}`;$('hgb').style.width=P.hunger+'%';$('stb').style.width=clamp(P.stam/(100*(1+perk('stam')))*100,0,100)+'%';
  const arm=(ITEMS[state.eq.head?.id]?.arm||0)+(ITEMS[state.eq.body?.id]?.arm||0);$('armt').textContent=`Armor ${Math.round(arm*100)}% · Kills ${kills} · Survivors ${recruited().length}/${capacity()}`;
  const g=tut<3?null:GOALS.find(g=>!g[0]());$('goal').innerHTML=tut<3?`<b>Tutorial:</b> ${TUT_STEPS[tut]()}`:g?`<b>Goal:</b> ${g[1]}`:'';$('goal').classList.toggle('hide',tut>=3&&!g);
  const[r,near]=riskCalc();riskCache=r;$('risk').textContent=isBossNight(day)?'BOSS':dayT<.55?Math.round(r*100)+'%':(hordeTonight?'Incoming':'Rolled');$('risk').style.color=isBossNight(day)?'#c9442f':'';
@@ -1165,7 +1184,7 @@ function drawMap(cv,full){const x=cv.getContext('2d'),W=cv.width;x.imageSmoothin
 /* ================= SAVE / LOAD ================= */
 const SAVE_KEY='deadacres_save_v2';
 function serialize(){return JSON.stringify({v:1,log:history.slice(-120),tut,tutNight,day,t:dayT,kills,searchedCount,p:{x:player.x,z:player.z,hp:player.hp,hunger:player.hunger,mode:player.mode},res,bag:state.bag,eq:state.eq,
- st:structs.map(s=>[s.t,s.cx,s.cz,Math.round(s.hp),+s.grow.toFixed(3),s.base?1:0,s.sup?1:0,s.lv||1]),bp:blueprints.map(b=>[b.t,b.cx,b.cz]),npcs:npcs.filter(n=>!n.dead).map(n=>({name:n.name,x:+n.x.toFixed(1),z:+n.z.toFixed(1),hp:n.hp,job:n.job,rec:n.rec,look:n.look,away:n.away,scav:n.scav,eq:n.eq})),
+ st:structs.map(s=>[s.t,s.cx,s.cz,Math.round(s.hp),+s.grow.toFixed(3),s.base?1:0,s.sup?1:0,s.lv||1]),bp:blueprints.map(b=>[b.t,b.cx,b.cz]),npcs:npcs.filter(n=>!n.dead).map(n=>({name:n.name,x:+n.x.toFixed(1),z:+n.z.toFixed(1),hp:n.hp,job:n.job,rec:n.rec,look:n.look,away:n.away,scav:n.scav,eq:n.eq,sup:n.sup})),
  nd:nodes.map((n,i)=>n.amt!==n.amt0?[i,n.amt]:null).filter(Boolean),bs:buildings.filter(b=>b.searched).map(b=>b.id),gl:groundLoot.filter(l=>!l.dyn&&l.taken).map(l=>l.i)})}
 function saveGame(auto){if(isNight()&&!auto){$('saveinfo').textContent="You can't save while it's dark. Make it to morning.";return}try{lastSave=serialize();localStorage.setItem(SAVE_KEY,lastSave);if(!auto)$('saveinfo').textContent='Game saved.';else msg('Progress saved.')}catch(e){if(!auto)$('saveinfo').textContent='Saving is not available in this browser.'}}
 function readSave(){try{return localStorage.getItem(SAVE_KEY)}catch(e){return null}}
@@ -1180,7 +1199,7 @@ function newGame(data){clearDynamic();resetWorld();state={bag:[],eq:{melee:{id:'
  addStruct('camp',START.x,START.z);player=newPlayer();
  if(data){history=data.log||[];tut=data.tut??3;tutNight=data.tutNight??true;day=data.day;dayT=data.t;kills=data.kills;searchedCount=data.searchedCount||0;res=data.res;res.p9=(res.p9||0)+(res.shell||0)+(res.rifle||0);delete res.shell;delete res.rifle;state.bag=data.bag;state.eq=data.eq;Object.assign(player,{x:data.p.x,z:data.p.z,hp:data.p.hp,hunger:data.p.hunger,mode:data.p.mode});
   for(const[t,cx,cz]of data.bp||[])addBlueprint(t,cx,cz);
-  for(const[t,cx,cz,hp,gr,mt,sp,lv]of data.st){if(t==='camp'){camp.hp=hp;continue}const base=mt?sAt[idx(cx,cz)]:null;if(mt&&!base)continue;const s=addStruct(t,cx,cz,hp,base);s.grow=gr;if(sp)supTurret(s);if(t==='turret'){setTurretLv(s,lv||4);s.hp=Math.min(hp,s.max)}if(WUP[t]&&lv>1){setWallLv(s,lv);s.hp=Math.min(hp,s.max)}}
+  for(const[t,cx,cz,hp,gr,mt,sp,lv]of data.st){if(t==='camp'){if(lv>1)setHomeLv(camp,lv);camp.hp=Math.min(hp,camp.max);continue}const base=mt?sAt[idx(cx,cz)]:null;if(mt&&!base)continue;const s=addStruct(t,cx,cz,hp,base);s.grow=gr;if(sp)supTurret(s);if(t==='turret'){setTurretLv(s,lv||4);s.hp=Math.min(hp,s.max)}if(WUP[t]&&lv>1){setWallLv(s,lv);s.hp=Math.min(hp,s.max)}if(t==='shelter'&&lv>1){setHomeLv(s,lv);s.hp=Math.min(hp,s.max)}}
   for(const n of data.npcs){const m=newNPC(n.x,n.z,n.rec,n);if(n.rec)m.seen=true}
   for(const[i,a]of data.nd){nodes[i].amt=a;if(a<=0&&(nodes[i].t==='tree'||nodes[i].t==='rock'||nodes[i].t==='iron'))block[nodes[i].c]=0;nodeVisual(nodes[i])}
   for(const id of data.bs){buildings[id].searched=true;markerVisual(buildings[id])}for(const i of data.gl){const L=groundLoot.find(l=>l.i===i);if(L){L.taken=true;scene.remove(L.m)}}
@@ -1211,9 +1230,9 @@ addEventListener('keydown',e=>{if(e.code==='Tab'||e.code==='Space')e.preventDefa
  if(e.code==='Space'&&!e.repeat&&focus&&!focus.hold){focus.act();focus=null}});
 addEventListener('keyup',e=>{K[e.code]=false});
 addEventListener('blur',()=>{for(const k in K)K[k]=false;mouse.down=false;mouse.rdown=false});
-function heal(kind){if(player.hp>=100){msg('You are at full health.');return}
- if(kind!=='medkit'&&res.bandage>0){res.bandage--;player.hp=Math.min(100,player.hp+25);sfx('pick');msg('Bandaged up (+25 health).','#b8f0a0')}
- else if(res.medkit>0){res.medkit--;player.hp=Math.min(100,player.hp+70);sfx('pick');msg('Used a medkit (+70 health).','#b8f0a0')}
+function heal(kind){if(player.hp>=maxHP()){msg('You are at full health.');return}
+ if(kind!=='medkit'&&res.bandage>0){res.bandage--;player.hp=Math.min(maxHP(),player.hp+25);sfx('pick');msg('Bandaged up (+25 health).','#b8f0a0')}
+ else if(res.medkit>0){res.medkit--;player.hp=Math.min(maxHP(),player.hp+70);sfx('pick');msg('Used a medkit (+70 health).','#b8f0a0')}
  else msg('No bandages or medkits. Craft bandages from 2 cloth (C).');if(uiOpen==='inv')renderInv();updateHUD()}
 function eat(){if(player.hunger>95){msg("You're not hungry.");return}if(res.food>0){res.food--;player.hunger=Math.min(100,player.hunger+30);sfx('pick');msg('You eat some food.')}else msg('No food. Pick berries or search houses.');if(uiOpen==='inv')renderInv();updateHUD()}
 function toggleBuild(){buildMode=!buildMode;$('buildbar').classList.toggle('hide',!buildMode);if(buildMode)renderBuildBar()}
