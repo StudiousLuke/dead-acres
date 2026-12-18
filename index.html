@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <title>Dead Acres</title>
 <meta name="claude:search" content="Dead Acres is a cozy-looking 3D zombie survival and base-building game played in the browser from a high third-person camera. Players scavenge forests, farms, suburbs and a city for guns, ammo, armor, clothes and materials, build walls, watchtowers and auto turrets, survive nightly hordes drawn by noise, and recruit survivors to work as guards, farmers, builders and scavengers. Bright farm-sim style low-poly art with a day and night cycle.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -64,6 +65,7 @@ button:disabled{opacity:.45;cursor:default}
 </style>
 <div id="hud" class="hide">
   <div id="vign"></div>
+  <canvas id="ind" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
   <div id="xhair"></div>
   <div id="tl" class="panel">
     <div id="clock"><canvas id="dial" width="128" height="128"></canvas><div><div id="dayt">Day 1</div><div id="time">6:00</div><div id="cdown"></div></div></div>
@@ -138,6 +140,48 @@ button:disabled{opacity:.45;cursor:default}
 </style>
 <button id="logtab" class="hide">Log (L)</button>
 <div id="logbox" class="panel hide"><h3>Camp log <small style="font-size:12px;font-weight:400">newest at the bottom</small></h3><div id="logitems"></div></div>
+<style>
+/* ===== iPhone / iPad touch controls ===== */
+#touch{position:fixed;inset:0;pointer-events:none;display:none;z-index:4}
+.touch #touch{display:block}.touch #touch.hide{display:none}
+.touch canvas{touch-action:none}.touch,.touch *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.touch button{touch-action:manipulation}
+#joy{position:absolute;left:calc(22px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;background:rgba(40,22,8,.35);border:3px solid rgba(251,236,198,.55);pointer-events:auto;touch-action:none}
+#knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:#fbecc6;border:3px solid #7a4a22;box-shadow:0 3px 0 #4a2a10}
+#tbtns{position:absolute;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:236px;height:200px;pointer-events:none}
+#tbtns button{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;padding:0;min-height:0;width:62px;height:62px;font-size:14px;line-height:1;background:rgba(251,236,198,.88);box-shadow:0 3px 0 #4a2a10}
+#tbtns button.on{background:#ffd23f;transform:translateY(2px);box-shadow:0 1px 0 #4a2a10}
+#tatk{right:0;bottom:0;width:96px!important;height:96px!important;font-size:19px!important;background:rgba(232,120,90,.92)!important;color:#fff;text-shadow:0 1px 0 #6b1d10}
+#tatk.on{background:#c9442f!important}
+#tuse{right:104px;bottom:4px}#tswap{right:4px;bottom:104px}#trel{right:88px;bottom:92px}#teat{right:174px;bottom:28px;width:52px!important;height:52px!important;font-size:13px!important}#theal{right:136px;bottom:128px;width:52px!important;height:52px!important;font-size:13px!important}
+.touch.building #tbtns{display:none}
+#rotate{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;text-align:center;background:#1c1a14;color:#fbecc6;font-size:20px;padding:30px}
+@media (orientation:portrait){.touch #rotate{display:flex}}
+.touch #xhair{display:none}
+.touch #tl{left:calc(12px + env(safe-area-inset-left))}.touch #tr{right:calc(12px + env(safe-area-inset-right))}
+.touch #menubar{top:8px;bottom:auto;max-width:calc(100vw - 460px);flex-wrap:nowrap;overflow-x:auto}.touch #menubar small{display:none}.touch #menubar button{min-height:40px;width:auto;min-width:0;flex:none;padding:3px 10px}.touch.building #logtab,.touch.building #logbox{display:none}
+.touch .slot button,.touch .jobs button{min-height:40px}
+.touch #wep{left:50%;right:auto;bottom:calc(8px + env(safe-area-inset-bottom));transform:translateX(-50%)}
+.touch #res{width:330px;min-width:0}.touch #res span{width:76px}
+.touch #threat{top:220px;bottom:auto}
+.touch #log{bottom:auto;top:auto;bottom:176px;left:calc(12px + env(safe-area-inset-left));width:300px}
+.touch #logtab{left:calc(170px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom))}.touch #logbox{bottom:56px}
+.touch #prompt{top:auto;bottom:150px}
+.touch #buildbar{left:170px;right:12px;bottom:10px;transform:none;width:auto;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;-webkit-overflow-scrolling:touch}
+.touch #buildbar button{flex:none;min-height:44px}.touch #buildhint{display:none}.touch.building #wep{display:none}
+@media (max-height:520px){
+ .touch #tl{transform:scale(.72);transform-origin:top left}
+ .touch #tr{transform:scale(.72);transform-origin:top right}
+ .touch #threat{display:none}
+ .touch #menubar button{font-size:13px;padding:3px 8px;min-height:36px}
+ .touch #wep{transform:translateX(-50%) scale(.78);transform-origin:bottom center}
+ .touch #log{bottom:auto;top:56px;left:50%;transform:translateX(-50%);width:330px}.touch #log div{font-size:12px;padding:3px 7px}
+ .touch #prompt{bottom:118px}
+ .modal h2{font-size:22px}
+}
+</style>
+<div id="touch" class="hide"><div id="joy"><div id="knob"></div></div><div id="tbtns">
+<button id="tatk" data-k="atk">Attack</button><button id="tuse" data-k="Space">Use</button><button id="tswap" data-k="KeyQ">Swap</button><button id="trel" data-k="KeyR">Reload</button><button id="teat" data-k="KeyF">Eat</button><button id="theal" data-k="KeyH">Heal</button></div></div>
+<div id="rotate"><div><b style="font-size:28px">Turn your device sideways</b><p>Dead Acres plays in landscape.</p></div></div>
 <div id="buildbar" class="panel hide"></div>
 
 <div id="inv" class="panel modal hide"><button class="close" data-close>Close</button><h2>Character</h2><div class="grid2"><div><canvas id="pview" width="400" height="480"></canvas><h3>Equipped</h3><div id="eqlist"></div><h3>Supplies</h3><div id="supp" class="supp"></div></div><div><h3>Bag</h3><p style="font-size:14px;margin:0 0 6px">Click Equip to wear clothes and armor or hold a weapon. Whatever was in that slot goes back in your bag.</p><div id="baglist"></div></div></div></div>
@@ -249,7 +293,7 @@ const ITEMS={
  sneakers:{n:'Running Shoes',k:'feet',col:0xf4f4f4,speed:.08,desc:'+8% move speed'},
  boots:{n:'Work Boots',k:'feet',col:0x6a4426,stam:.4,desc:'+40% stamina'},
 };
-const STACK={wood:['Wood','#a8743f'],stone:['Stone','#9aa0a6'],scrap:['Scrap','#7d8a96'],cloth:['Cloth','#d9c7f2'],food:['Food','#e0563b'],p9:['Ammo','#e8c44a'],bandage:['Bandage','#f5f5f5'],medkit:['Medkit','#ff8a8a'],iron:['Iron','#c0703a']};
+const STACK={wood:['Wood','#a8743f'],stone:['Stone','#9aa0a6'],scrap:['Scrap','#7d8a96'],cloth:['Cloth','#d9c7f2'],food:['Food','#e0563b'],p9:['Ammo','#e8c44a'],bandage:['Bandage','#f5f5f5'],medkit:['Medkit','#ff8a8a'],iron:['Iron','#c0703a'],part:['Radio part','#5fd0c8']};
 const SLOTS=[['melee','Melee'],['gun','Gun'],['head','Head'],['body','Body'],['outfit','Outfit'],['feet','Feet']];
 const LOOT={
  house:[['iron',1,1,3],['food',1,3,30],['cloth',1,3,25],['p9',4,10,10],['bandage',1,2,12],['scrap',1,3,10],['knife',0,0,6],['bat',0,0,5],['hoodie',0,0,4],['plaid',0,0,3],['track',0,0,3],['sneakers',0,0,4],['bikehelm',0,0,3],['cap',0,0,5],['beanie',0,0,4],['footballhelm',0,0,2],['pistol',0,0,3],['leather',0,0,3]],
@@ -289,9 +333,10 @@ const RECIPES=[
  {n:'Bandage',out:{bandage:1},cost:{cloth:2}},
  {n:'Medkit',out:{medkit:1},cost:{bandage:2,scrap:1},wb:1},
  {n:'Ammo ×12',out:{p9:12},cost:{scrap:3},wb:1},
+ {n:'Radio: call for rescue',out:{},cost:{part:3,scrap:6},wb:1,radio:1},
   ];
 const ZT={walker:{hp:60,spd:2.2,dspd:.7,dmg:10,r:.45,sc:1,skin:0x8fae74,wall:1},runner:{hp:40,spd:4.3,dspd:1,dmg:7,r:.4,sc:.92,skin:0xa7b98a,wall:.8},brute:{hp:260,spd:1.7,dspd:.5,dmg:24,r:.75,sc:1.5,skin:0x6d8560,wall:2.6},
- screamer:{hp:45,spd:3.2,dspd:.9,dmg:6,r:.4,sc:.95,skin:0xcfcba2,wall:.5},armored:{hp:140,spd:1.9,dspd:.6,dmg:14,r:.5,sc:1.08,skin:0x7f9a6a,wall:1.2,arm:.6},tank:{hp:1500,spd:1.6,dspd:1,dmg:40,r:.95,sc:2.6,skin:0x56684a,wall:6,arm:.2}};
+ bloater:{hp:90,spd:1.6,dspd:.45,dmg:12,r:.62,sc:1.2,skin:0xa9b85a,wall:1.4,boom:1},screamer:{hp:45,spd:3.2,dspd:.9,dmg:6,r:.4,sc:.95,skin:0xcfcba2,wall:.5},armored:{hp:140,spd:1.9,dspd:.6,dmg:14,r:.5,sc:1.08,skin:0x7f9a6a,wall:1.2,arm:.6},tank:{hp:1500,spd:1.6,dspd:1,dmg:40,r:.95,sc:2.6,skin:0x56684a,wall:6,arm:.2}};
 const NAMES=['Maya','Hank','Rosa','Eli','June','Otis','Priya','Walt','Nadia','Gus','Ivy','Theo','Bea','Cal','Lena','Moe','Ruth','Abe','Dot','Finn'];
 const SKINS=[0xf2c9a0,0xe0a87a,0xb97a52,0x8a5634,0xf6d7b8],HAIRS=[0x3b2414,0x6b3e1f,0xd9a54a,0x1e1a18,0xa63e22,0x8a8a8a],SHIRTS=[0x4a8fd6,0xd6694a,0x6aa84f,0xe0b84a,0x8a5fb8,0x3fa39a,0xd65a8a],PANTS=[0x3a4a6a,0x5a4632,0x2e2e36,0x4a5a3a];
 
@@ -333,7 +378,8 @@ const GT={GRASS:0,FOREST:1,ASPH:2,DIRT:3,FIELD:4,WATER:5,WALK:6,LOT:7};
 const ground=new Uint8Array(G*G),block=new Uint8Array(G*G),resv=new Uint8Array(G*G),nodeAt=new Int32Array(G*G).fill(-1),sAt=new Array(G*G).fill(null);
 const CITY={x:140,z:62},START={x:101,z:112},LAKE={x:42,z:170,r:15};
 const ZONES=[56,112],ZONE_DAYS=[3,6];
-const buildings=[],nodes=[],lootDefs=[];
+const buildings=[],nodes=[],lootDefs=[],yardDecor=[];
+const YARD={swing:{n:'swing set',give:{wood:3,scrap:2}},line:{n:'clothesline',give:{scrap:2}},grill:{n:'BBQ grill',give:{scrap:2}},woodpile:{n:'woodpile',give:{wood:4}},mower:{n:'lawn mower',give:{scrap:2,iron:1}},doghouse:{n:'doghouse',give:{wood:3}},picnic:{n:'picnic table',give:{wood:3,scrap:1}},trampoline:{n:'trampoline',give:{scrap:2,cloth:1}}};
 let fences=[];
 function rollLoot(table,n,r=R){const T=LOOT[table],tot=T.reduce((s,e)=>s+e[3],0),out=[];for(let i=0;i<n;i++){let q=r()*tot;for(const e of T){q-=e[3];if(q<=0){out.push(e[1]?[e[0],rint(e[1],e[2],r)]:[e[0]==='rifle_g'?'rifle':e[0],0,e[0]==='rifle_g']);break}}}return out}
 function addBuilding(cx,cz,w,d,type,r,extra={}){
@@ -377,7 +423,7 @@ function genWorld(){
  const farmOK=(fx,fz)=>{if(fx<4||fz<4||fx+17>G-4||fz+18>G-4)return false;for(let z=fz-2;z<fz+17;z++)for(let x=fx-2;x<fx+16;x++){const g=ground[idx(x,z)];if(g===GT.ASPH||g===GT.DIRT||g===GT.WATER||block[idx(x,z)]||g===GT.FIELD||(resv[idx(x,z)]&&g!==GT.GRASS)||Math.hypot(x-START.x,z-START.z)<13)return false}return true};
  // one small farm close to camp, inside the first explorable area
  let nearFarm=null;for(let d=19;d<=27&&!nearFarm;d++)for(const a of[0,.25,-.25,.5,-.5,.8,-.8,1.2,-1.2,1.6,-1.6]){const fx=Math.round(START.x+Math.sin(a)*d-6),fz=Math.round(START.z+Math.cos(a)*d-7);if(farmOK(fx,fz)&&Math.hypot(fx+2-START.x,fz+4-START.z)*CELL<ZONES[0]-6){nearFarm=[fx,fz];break}}
- while(farms<16&&tries++<1500){
+ while(farms<8&&tries++<1500){
   let fx,fz;if(nearFarm&&farms===0){[fx,fz]=nearFarm}else{fx=rint(16,G-32,r);fz=rint(16,G-32,r);
   if(Math.hypot(fx+6-CITY.x,fz+7-CITY.z)<70||Math.hypot(fx+6-START.x,fz+7-START.z)<24||Math.hypot(fx+6-LAKE.x,fz+7-LAKE.z)<26)continue;
   if(!farmOK(fx,fz))continue}
@@ -388,6 +434,23 @@ function genWorld(){
   for(let x=fx-1;x<=fx+12;x++)for(const z of[fz+6,fz+14]){if(z===fz+6&&(x===fx+5||x===fx+6))continue;block[idx(x,z)]=1;fences.push([x,z,0])}
   for(let z=fz+7;z<fz+14;z++)for(const x of[fx-1,fx+12]){block[idx(x,z)]=1;fences.push([x,z,1])}
   farms++}
+ // country home clusters: 2-3 run-down houses sharing a dirt lane, with yard stuff out back
+ const rc=rng(SEED+313);let homes=0;tries=0;
+ const clOK=(x0,z0,w)=>{if(x0<6||z0<6||x0+w>G-6||z0+13>G-6)return false;for(let z=z0;z<z0+13;z++)for(let x=x0;x<x0+w;x++){const i=idx(x,z),g=ground[i];if(g===GT.ASPH||g===GT.DIRT||g===GT.WATER||g===GT.FIELD||block[i]||resv[i])return false}return true};
+ const LOOTY=['swing','line','grill','woodpile','mower','doghouse','picnic','trampoline'],DECOR=['gnome','birdbath','wagon','pool','chair','tire'];
+ const putYard=(x,z,k,ry)=>{const i=idx(x,z);if(!inG(x,z)||block[i]||nodeAt[i]>=0)return false;if(YARD[k]){nodes.push({t:'yard',k,c:i,x:cc(x),z:cc(z),amt:1,amt0:1,rot:ry});nodeAt[i]=nodes.length-1}else yardDecor.push([k,cc(x),cc(z),ry]);return true};
+ while(homes<6&&tries++<3000){const n=homes%2===0?3:2,w=n*7+4,x0=rint(16,G-16-w,rc),z0=rint(16,G-30,rc);
+  if(Math.hypot(x0+w/2-CITY.x,z0+6-CITY.z)<66||Math.hypot(x0+w/2-START.x,z0+6-START.z)<26||Math.hypot(x0+w/2-LAKE.x,z0+6-LAKE.z)<24)continue;
+  if(!clOK(x0-1,z0-1,w+2))continue;
+  for(let z=z0;z<z0+13;z++)for(let x=x0;x<x0+w;x++){resv[idx(x,z)]=1;ground[idx(x,z)]=GT.GRASS}
+  const lz=z0+9;for(let x=x0;x<x0+w;x++)ground[idx(x,lz)]=GT.DIRT;
+  const yard=['swing','line'];while(yard.length<n+2)yard.push(pick(LOOTY.slice(2),rc));for(let k=yard.length-1;k>0;k--){const j=Math.floor(rc()*(k+1));[yard[k],yard[j]]=[yard[j],yard[k]]}
+  for(let h=0;h<n;h++){const hx=x0+2+h*7,hz=z0+4+(rc()<.5?0:1);const b=addBuilding(hx,hz,4,3,'house',rc);if(!b)continue;
+   for(let z=hz+3;z<lz;z++)ground[idx(hx+2,z)]=GT.DIRT;
+   putYard(hx+(rc()<.5?0:3),hz-2,yard.shift(),(rc()-.5)*.5);if(h===n-1)while(yard.length)putYard(hx+5,hz-1-yard.length,yard.shift(),Math.PI/2);
+   if(rc()<.8)putYard(hx+(rc()<.5?1:2),hz-3,pick(DECOR,rc),rc()*6);if(rc()<.6)putYard(hx-1,hz+(rc()<.5?0:2),pick(DECOR,rc),rc()*6);
+   yardDecor.push(['mailbox',cc(hx+3)+.6,cc(lz-1)+.7,0])}
+  homes++}
  // resource nodes
  for(let z=1;z<G-1;z++)for(let x=1;x<G-1;x++){const i=idx(x,z);if(block[i]||resv[i])continue;const g=ground[i];const dC=Math.hypot(x-CITY.x,z-CITY.z);
   if(g===GT.ASPH||g===GT.DIRT){if(r()<(dC<40?.03:.008)&&Math.hypot(x-START.x,z-START.z)>14){nodes.push({t:'wreck',c:i,x:cc(x),z:cc(z),amt:3,amt0:3,rot:(r()<.5?0:Math.PI/2)+(r()-.5)*.4,col:pick([0xc0392b,0x2f6fd0,0xe0b84a,0x6aa84f,0xdedede,0x7d5a8a],r)});nodeAt[i]=nodes.length-1;block[i]=1}continue}
@@ -514,6 +577,7 @@ function buildStatic(){
  const bmg=new Merger();for(const[a,b,c]of[[.5,.9,.3],[-.4,1,.35],[.1,1.25,-.4],[-.2,.7,.6],[.45,.6,-.3]])bmg.box(.2,.2,.2,a,b,c,0xd7263d);berryIM=mk(bmg.build(),new THREE.MeshLambertMaterial({vertexColors:true}),bushes.length);bushes.forEach((n,i)=>n.ii=i);
  const wg=new Merger();wg.box(1.75,.7,3.7,0,.6,0,0xffffff);wg.box(1.5,.62,1.8,0,1.25,-.2,0xffffff);wg.box(1.52,.5,1.6,0,1.25,-.2,0x445566);for(const[a,b]of[[.8,1.1],[-.8,1.1],[.8,-1.2],[-.8,-1.2]])wg.box(.3,.6,.6,a,.3,b,0x222222);
  const wrecks=nodes.filter(n=>n.t==='wreck');wreckIM=mk(wg.build(),new THREE.MeshLambertMaterial({vertexColors:true}),wrecks.length);wrecks.forEach((n,i)=>n.ii=i);
+ buildYard();
  const cg=new Merger();for(const[a,b,hh]of[[-.5,-.4,.8],[.45,-.5,.6],[-.35,.5,.7]]){cg.box(.12,hh,.12,a,hh/2,b,0x6f7a36);cg.geo(a,hh+.12,b,.28,.5,.28,coneG,0xb8963a)}
  const crops=nodes.filter(n=>n.t==='crop');cropIM=mk(cg.build(),new THREE.MeshLambertMaterial({vertexColors:true}),crops.length);crops.forEach((n,i)=>n.ii=i);
  markerIM=mk(new THREE.OctahedronGeometry(.32,0),new THREE.MeshBasicMaterial({color:0xffd23f}),buildings.length);markerIM.castShadow=false;
@@ -524,7 +588,33 @@ function buildStatic(){
  mx.putImageData(id,0,0);
 }
 const dummy=new THREE.Object3D();
+function yardGeo(k){const m=new Merger(),RUST=0x8a4a36,BLK=0x2a2a2a,WD=0x8a6a44,WD2=0x6e5232;
+ if(k==='swing'){for(const x of[-1.3,1.3])for(const zz of[-.45,.45])m.boxE(.09,2.3,.09,x,1.05,zz*.9,RUST,zz>0?-.38:.38,0,0);m.box(2.8,.1,.1,0,2.1,0,RUST);
+  for(const x of[-.55,.45]){for(const o of[-.18,.18])m.box(.03,1.45,.03,x+o,1.35,0,0x777777);m.box(.48,.06,.26,x,.6,0,x<0?0x2f62a8:0xd8a23a)}m.boxE(.5,.05,1.6,1.05,.55,.55,0xc8c0a8,-.55,0,0)}
+ else if(k==='line'){for(const x of[-1.7,1.7]){m.box(.1,1.95,.1,x,.98,0,0x7a7a72);m.box(.08,.08,.9,x,1.9,0,0x7a7a72)}for(const zz of[-.3,0,.3])m.box(3.4,.02,.02,0,1.88,zz,0xdedede);
+  [[-1.1,-.3,0xc9a8f0,.5],[-.4,-.3,0xe8e2d0,.6],[.5,0,0x5a7ab8,.45],[1.1,.3,0xd04a3a,.55],[-.9,.3,0xe8c44a,.4]].forEach(([x,zz,c,h])=>m.box(.45,h,.03,x,1.87-h/2,zz,c))}
+ else if(k==='grill'){m.geo(0,.85,0,.42,.38,.42,cylG,BLK);m.geo(0,1.04,0,.42,.28,.42,domeG,0x333333);for(const a of[0,2.1,4.2])m.boxE(.05,.85,.05,Math.sin(a)*.3,.42,Math.cos(a)*.3,0x444444,Math.cos(a)*.25,0,-Math.sin(a)*.25);m.box(.12,.06,.12,0,1.33,0,0x666666)}
+ else if(k==='woodpile'){for(let r=0;r<3;r++)for(let c=0;c<4-r;c++)m.box(1.5,.26,.26,0,.14+r*.24,(c-(3-r)/2)*.27,[WD,WD2,0x9a7a52][(r+c)%3]);m.box(.06,.06,.06,0,0,0,WD)}
+ else if(k==='mower'){m.box(.62,.28,.72,0,.3,0,0xb03a2a);m.box(.3,.22,.3,0,.52,-.05,0x333333);for(const x of[-.33,.33])for(const zz of[-.3,.3])m.box(.08,.2,.2,x,.12,zz,BLK);m.boxE(.05,.9,.05,-.22,.75,.6,0x555555,-.6,0,0);m.boxE(.05,.9,.05,.22,.75,.6,0x555555,-.6,0,0);m.box(.5,.05,.05,0,1.12,.85,0x555555)}
+ else if(k==='doghouse'){m.box(1.1,.8,1.2,0,.4,0,0xa8743f);m.geo(0,.8,0,1.3,.55,1.35,prismG,0x8a3a2a,Math.PI/2);m.box(.42,.5,.03,0,.27,.61,0x1e140c);m.box(.3,.12,.2,.75,.06,.6,0x9aa0a6)}
+ else if(k==='picnic'){m.box(1.7,.08,.8,0,.76,0,WD);for(const zz of[-.62,.62])m.box(1.7,.07,.28,0,.45,zz,WD2);for(const x of[-.6,.6]){m.boxE(.08,.85,.08,x,.4,-.2,WD2,.5,0,0);m.boxE(.08,.85,.08,x,.4,.2,WD2,-.5,0,0)}}
+ else if(k==='trampoline'){m.geo(0,.62,0,1.35,.06,1.35,cylG,0x2f5aa0);m.geo(0,.64,0,1.18,.06,1.18,cylG,0x1c1c1c);for(const a of[0,1.57,3.14,4.71])m.box(.07,.62,.07,Math.sin(a)*1.25,.31,Math.cos(a)*1.25,0x777777)}
+ return m.build()}
+function decorInto(m,k,x,z,ry){const R2=(a,b)=>[x+a*Math.cos(ry)+b*Math.sin(ry),z-a*Math.sin(ry)+b*Math.cos(ry)];const at=(a,b)=>R2(a,b);
+ if(k==='gnome'){const[a,b]=at(0,0);m.box(.22,.28,.18,a,.14,b,0x3a6ab0,ry);m.box(.18,.16,.16,a,.36,b,0xf0c8a0,ry);m.geo(a,.44,b,.13,.3,.13,coneG,0xc0302a);m.box(.16,.1,.05,a,.3,b+.08,0xf2f2ea,ry)}
+ else if(k==='birdbath'){m.geo(x,.4,z,.08,.8,.08,cylG,0x9a958a);m.geo(x,.82,z,.38,.1,.38,cylG,0xa8a396);m.geo(x,.87,z,.3,.02,.3,cylG,0x5a7a72)}
+ else if(k==='wagon'){m.box(.9,.22,.5,x,.32,z,0xb8342c,ry);for(const[a,b]of[[-.3,-.24],[.3,-.24],[-.3,.24],[.3,.24]]){const[p,q]=at(a,b);m.box(.18,.18,.06,p,.12,q,0x1c1c1c,ry)}const[p,q]=at(.65,0);m.box(.4,.04,.04,p,.3,q,0x333333,ry)}
+ else if(k==='pool'){m.geo(x,.12,z,.95,.24,.95,cylG,0x3a8fd0);m.geo(x,.2,z,.85,.06,.85,cylG,0x6a8a6a)}
+ else if(k==='chair'){m.box(.5,.06,.5,x,.45,z,0xe8e2d0,ry);const[p,q]=at(0,-.24);m.box(.5,.5,.05,p,.7,q,0xe8e2d0,ry);for(const[a,b]of[[-.22,-.22],[.22,-.22],[-.22,.22],[.22,.22]]){const[u,v]=at(a,b);m.box(.05,.45,.05,u,.22,v,0xd8d2c0)}}
+ else if(k==='tire'){m.geo(x,.15,z,.45,.3,.45,cylG,0x1e1e1e);m.geo(x,.31,z,.3,.04,.3,cylG,0x4a3a26);for(let i=0;i<3;i++)m.geo(x+(i-1)*.15,.38,z+(i%2)*.1,.07,.14,.07,coneG,[0xd8a23a,0xc0302a,0xe8e2d0][i])}
+ else if(k==='mailbox'){m.box(.08,1,.08,x,.5,z,0x6e5232);m.box(.22,.22,.42,x,1.08,z,0x55606a);m.box(.04,.14,.04,x+.13,1.2,z+.1,0xc0302a)}}
+let yardMeshes=[];
+function buildYard(){const mat=new THREE.MeshLambertMaterial({vertexColors:true}),geos={};
+ for(const n of nodes)if(n.t==='yard'){const g=geos[n.k]||(geos[n.k]=yardGeo(n.k));const me=new THREE.Mesh(g,mat);me.position.set(n.x,0,n.z);me.rotation.y=n.rot||0;me.castShadow=true;me.receiveShadow=true;me.matrixAutoUpdate=false;me.updateMatrix();scene.add(me);n.mesh=me;yardMeshes.push(me)}
+ if(yardDecor.length){const m=new Merger();for(const[k,x,z,ry]of yardDecor)decorInto(m,k,x,z,ry);const me=new THREE.Mesh(m.build(),mat);me.castShadow=true;me.receiveShadow=true;scene.add(me)}}
+function lootYard(n){if(n.amt<=0)return;const Y=YARD[n.k];n.amt=0;const parts=[];for(const k in Y.give){addRes(k,Y.give[k]);parts.push(`${k} ×${Y.give[k]}`)}msg(`Stripped the ${Y.n}: ${parts.join(', ')}`);burst(n.x,.8,n.z,0x8a8f95,10,4);sfx('chop');makeNoise(n.x,n.z,8,4);nodeVisual(n)}
 function nodeVisual(n){
+ if(n.t==='yard'){if(n.mesh)n.mesh.visible=n.amt>0;return}
  const on=n.amt>0;const set=(im,i,x,y,z,s,ry,col)=>{dummy.position.set(x,y,z);dummy.rotation.set(0,ry||0,0);dummy.scale.set(s,s,s);if(!on&&im!==berryIM)dummy.scale.set(0,0,0);dummy.updateMatrix();im.setMatrixAt(i,dummy.matrix);if(col!==undefined){im.setColorAt(i,tmpC.setHex(col))}im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true};
  if(n.t==='tree'){set(treeIM.trunk,n.ti,n.x,0,n.z,n.s,n.rot);const hd=hash2(n.c,7,7);const fc=n.kind==='pine'?(hd<.12?0x6a5e3a:hash2(n.c,1,2)>.5?0x2f5a34:0x36633a):hd<.16?0x6e6450:n.autumn?(hash2(n.c,2,2)>.5?0x9a6a30:0x8a7a3a):pick([0x4f7e3c,0x466f36,0x5a843f],()=>hash2(n.c,3,3));set(treeIM[n.kind],n.fi,n.x,0,n.z,n.s,n.rot,fc)}
  else if(n.t==='rock'){dummy.position.set(n.x,0,n.z);dummy.rotation.set(0,n.rot,0);dummy.scale.set(on?n.s*1.1:0,on?n.s*.8:0,on?n.s:0);dummy.updateMatrix();rockIM.setMatrixAt(n.ii,dummy.matrix);rockIM.setColorAt(n.ii,tmpC.setHex(hash2(n.c,5,5)>.5?0x9aa0a6:0x8a9096));rockIM.instanceMatrix.needsUpdate=true;rockIM.instanceColor.needsUpdate=true}
@@ -628,7 +718,7 @@ function noiseBuf(){if(noiseBuf.b)return noiseBuf.b;const b=AC.createBuffer(1,AC
 function sfx(t,vol=1){if(!AC)return;try{const now=AC.currentTime,g=AC.createGain();g.connect(master);
  const nz=(dur,f,q,v)=>{const s=AC.createBufferSource();s.buffer=noiseBuf();const fl=AC.createBiquadFilter();fl.type='lowpass';fl.frequency.value=f;fl.Q.value=q||1;s.connect(fl);fl.connect(g);g.gain.setValueAtTime(v*vol,now);g.gain.exponentialRampToValueAtTime(.001,now+dur);s.start(now);s.stop(now+dur)};
  const tone=(f1,f2,dur,v,type='square')=>{const o=AC.createOscillator();o.type=type;o.frequency.setValueAtTime(f1,now);o.frequency.exponentialRampToValueAtTime(f2,now+dur);o.connect(g);g.gain.setValueAtTime(v*vol,now);g.gain.exponentialRampToValueAtTime(.001,now+dur);o.start(now);o.stop(now+dur)};
- ({pistol:()=>nz(.18,2400,1,.9),smg:()=>nz(.09,2600,1,.6),shotgun:()=>nz(.4,1400,1,1.2),rifle:()=>nz(.35,3200,2,1.1),swing:()=>nz(.12,900,4,.35),hit:()=>tone(160,60,.12,.4,'triangle'),chop:()=>tone(220,90,.1,.35,'triangle'),pick:()=>tone(660,990,.12,.25),build:()=>tone(140,70,.15,.45,'square'),groan:()=>tone(120+Math.random()*40,70,.6,.18,'sawtooth'),alarm:()=>tone(330,220,1.2,.35,'sawtooth'),hurt:()=>tone(300,120,.2,.35,'sawtooth'),bow:()=>nz(.08,1800,3,.25),click:()=>tone(900,700,.05,.2),scream:()=>{tone(700,1500,.9,.3,'sawtooth');nz(.8,4000,2,.4)},roar:()=>{tone(90,38,1.3,.7,'sawtooth');nz(.9,500,1,.6)},turret:()=>nz(.08,3000,1,.45)}[t]||(()=>{}))()}catch(e){}}
+ ({pistol:()=>nz(.18,2400,1,.9),smg:()=>nz(.09,2600,1,.6),shotgun:()=>nz(.4,1400,1,1.2),rifle:()=>nz(.35,3200,2,1.1),swing:()=>nz(.12,900,4,.35),hit:()=>tone(160,60,.12,.4,'triangle'),chop:()=>tone(220,90,.1,.35,'triangle'),pick:()=>tone(660,990,.12,.25),build:()=>tone(140,70,.15,.45,'square'),groan:()=>tone(120+Math.random()*40,70,.6,.18,'sawtooth'),alarm:()=>tone(330,220,1.2,.35,'sawtooth'),hurt:()=>tone(300,120,.2,.35,'sawtooth'),bow:()=>nz(.08,1800,3,.25),click:()=>tone(900,700,.05,.2),boom:()=>{nz(.9,700,1,1.6);tone(90,30,.7,.6,'sine')},scream:()=>{tone(700,1500,.9,.3,'sawtooth');nz(.8,4000,2,.4)},roar:()=>{tone(90,38,1.3,.7,'sawtooth');nz(.9,500,1,.6)},turret:()=>nz(.08,3000,1,.45)}[t]||(()=>{}))()}catch(e){}}
 
 /* ================= HELPERS ================= */
 const isNight=()=>dayT>=.58&&dayT<.95;
@@ -647,7 +737,7 @@ function has(cost){for(const k in cost)if((res[k]||0)<cost[k])return false;retur
 function pay(cost){for(const k in cost)res[k]-=cost[k]}
 function costStr(cost){return Object.entries(cost).map(([k,v])=>`${v} ${STACK[k][0].toLowerCase()}`).join(', ')}
 const logEl=$('log');
-const LCOL={'#b8f0a0':'#2f7a1f','#ff9a8a':'#a3301c','#ffd0a0':'#a35a10','#ffe39a':'#7a5a00','#b8f0e8':'#1d6f68'};
+const LCOL={'#b8f0a0':'#2f7a1f','#ff9a8a':'#a3301c','#ffd0a0':'#a35a10','#ffe39a':'#7a5a00','#b8f0e8':'#1d6f68','#9ff0e8':'#1d6f68','#d8f08a':'#4f6a10'};
 let history=[];const clockStr=()=>{const h=(6+dayT*24)%24,hh=Math.floor(h),mm=Math.floor((h-hh)*6)*10;return`${hh}:${String(mm).padStart(2,'0')}`};
 function logAdd(t,col){history.push({d:typeof day==='number'?day:1,c:clockStr(),t,col:col||''});if(history.length>250)history.splice(0,history.length-250);if(!$('logbox').classList.contains('hide'))renderLogBox(true)}
 function renderLogBox(keep){const el=$('logitems'),atBottom=el.scrollHeight-el.scrollTop-el.clientHeight<30;let html='',last=0;
@@ -761,6 +851,7 @@ function ffNext(e,F=ff){const x=cellOf(e.x),z=cellOf(e.z),lx=x-ffo.x,lz=z-ffo.z;
  for(const[dx,dz]of N8){const nx=lx+dx,nz=lz+dz;if(nx<0||nz<0||nx>=FS||nz>=FS)continue;if(!diagOK(x,z,dx,dz))continue;const v=F[nz*FS+nx];if(v<best){best=v;bi=idx(x+dx,z+dz)}}return bi}
 function inFF(e){const lx=cellOf(e.x)-ffo.x,lz=cellOf(e.z)-ffo.z;return lx>=0&&lz>=0&&lx<FS&&lz<FS}
 function lineBlockedZ(ax,az,bx,bz){const d=Math.hypot(bx-ax,bz-az),n=Math.ceil(d/.8);for(let i=1;i<n;i++){const x=cellOf(lerp(ax,bx,i/n)),z=cellOf(lerp(az,bz,i/n));if(inG(x,z)&&zsAt(x,z))return true}return false}
+function lineBlockedShot(ax,az,bx,bz){const d=Math.hypot(bx-ax,bz-az),n=Math.ceil(d/.5);for(let i=1;i<n;i++){const x=cellOf(lerp(ax,bx,i/n)),z=cellOf(lerp(az,bz,i/n));if(!inG(x,z))return true;const c=idx(x,z);if(block[c]&&ground[c]!==GT.WATER&&!(nodeAt[c]>=0&&nodes[nodeAt[c]].t==='crop'))return true}return false}
 function lineBlockedStatic(ax,az,bx,bz){const d=Math.hypot(bx-ax,bz-az),n=Math.ceil(d/.7);for(let i=1;i<n;i++){const x=cellOf(lerp(ax,bx,i/n)),z=cellOf(lerp(az,bz,i/n));if(inG(x,z)&&block[idx(x,z)]&&nodeAt[idx(x,z)]<0)return true}return false}
 
 /* ================= ZOMBIES ================= */
@@ -768,14 +859,15 @@ function spawnZombie(x,z,type,horde){
  const T=ZT[type],h=makeHuman({skin:T.skin,shirt:pick([0x6a5a4a,0x4a5a6a,0x5a6a4a,0x7a4a4a,0x55506a]),pants:pick([0x3a3a44,0x4a3e30,0x2e3a4a]),hair:pick([0x2a2a22,0x4a3a2a,0x6a6a5a]),shoe:0x2a2a2a,eye:0xff3b2a,own:true});
  h.g.scale.setScalar(T.sc);h.armL.rotation.x=h.armR.rotation.x=-1.35;scene.add(h.g);
  if(type==='armored'){h.vest.visible=true;h.vest.material.color.setHex(0x1f2c48);h.hat.add(hatMesh('riothelm'));h.hair.visible=false}
+ if(T.boom){h.body.scale.x*=1.55;h.body.scale.z*=1.9;h.body.material.color.setHex(0x8fa04a);h.head.scale.x*=1.15}
  if(type==='screamer'){h.g.scale.set(T.sc*.82,T.sc*1.05,T.sc*.82);h.body.material.color.setHex(0xe8e0d0)}
  if(type==='tank'){h.body.material.color.setHex(0x7a2a22);h.sleeves.forEach(m=>m.material.color.setHex(0x56684a));h.hair.visible=false}
  const zz={x,z,type,T,hp:T.hp*(1+(day-1)*.04)*DIFF[SET.diff].hp,h,state:horde?'horde':'wander',horde:!!horde,night:isNight(),r:T.r,wt:0,dir:R()*6.28,idle:0,atk:0,think:R()*.3,flash:0,dead:0,stuck:0,side:0,sideT:0,px:x,pz:z,tgt:null};
  zombies.push(zz);return zz}
 function removeZombie(z){scene.remove(z.h.g);z.h.g.traverse(o=>{if(o.isMesh)o.material.dispose()});z.gone=true}
-function damageZombie(z,d,kx,kz,src){if(z.dead||z.gone)return;const ar=z.T.arm||0;z.hp-=d*(1-ar);z.flash=.12;const kb=z.boss?.03:.25;z.x+=kx*kb;z.z+=kz*kb;burst(z.x,1.2*z.T.sc,z.z,ar>=.5?0xd8d8d8:0x8a1a12,4,3.5);
+function damageZombie(z,d,kx,kz,src){if(z.dead||z.gone)return;const ar=z.T.arm||0;z.hp-=d*(1-ar);z.flash=Math.max(z.flash,.12);if(src==='p'&&d*(1-ar)>=1)dmgNum(z.x,z.z,Math.round(d*(1-ar)),z.hp<=0);const kb=z.boss?.03:.25;z.x+=kx*kb;z.z+=kz*kb;burst(z.x,1.2*z.T.sc,z.z,ar>=.5?0xd8d8d8:0x8a1a12,4,3.5);
  if(src==='p'&&z.state!=='chase'){z.state='chase';z.tgt=player}
- if(z.hp<=0){z.dead=1.4;kills++;sfx('hit');if(z.boss){banner('The Tank is down!');msg('You brought down The Tank! It dropped a pile of supplies.','#b8f0a0');for(const it of[['p9',25+bossWeek()*10],['scrap',15+bossWeek()*5],['stone',10],['medkit',1+Math.floor(bossWeek()/2)],R()<.5?['suppressor',0]:['armyhelm',0]])dropLoot(z.x+(R()-.5)*4,z.z+(R()-.5)*4,it)}if(R()<.09){const it=pick([['p9',rint(2,6)],['scrap',rint(1,2)],['cloth',rint(1,2)],['food',1],['p9',rint(2,4)]]);dropLoot(z.x,z.z,it)}}}
+ if(z.hp<=0){z.dead=1.4;kills++;sfx('hit');if(src==='p')hitStop=.06;if(z.T.boom)explode(z);if(z.boss){banner('The Tank is down!');msg('You brought down The Tank! It dropped a pile of supplies.','#b8f0a0');for(const it of[['p9',25+bossWeek()*10],['scrap',15+bossWeek()*5],['stone',10],['medkit',1+Math.floor(bossWeek()/2)],R()<.5?['suppressor',0]:['armyhelm',0]])dropLoot(z.x+(R()-.5)*4,z.z+(R()-.5)*4,it)}if(R()<.09){const it=pick([['p9',rint(2,6)],['scrap',rint(1,2)],['cloth',rint(1,2)],['food',1],['p9',rint(2,4)]]);dropLoot(z.x,z.z,it)}}}
 function zAggro(){const st=gearSum(state.eq,'stealth');return(isNight()?15:7.5)*(1-st)}
 function updateZombies(dt){
  const night=isNight(),cp=campC(),ag=zAggro();
@@ -808,7 +900,7 @@ function updateZombies(dt){
   collide(z,z.r,solidZ);
   const moved=Math.hypot(z.x-z.px,z.z-z.pz);if(spd>.5&&!attackS&&moved<spd*dt*.25){z.stuck+=dt;if(z.stuck>.7){z.side=R()<.5?-1:1;z.sideT=.9;z.stuck=0}}else z.stuck=Math.max(0,z.stuck-dt);z.px=z.x;z.pz=z.z;
   // anim
-  z.shriekCd=Math.max(0,(z.shriekCd||0)-dt);if(z.type==='screamer'&&z.state==='chase'&&z.shriekCd<=0)shriek(z);
+  z.shriekCd=Math.max(0,(z.shriekCd||0)-dt);if(z.T.boom&&!bloatWarned&&dP<24){bloatWarned=true;banner('Bloater!');msg('That swollen one explodes when it dies. Shoot it before it gets close.','#d8f08a')}if(z.type==='screamer'&&z.state==='chase'&&z.shriekCd<=0)shriek(z);
   const h=z.h;h.g.position.set(z.x,0,z.z);if(z.face!==undefined)h.g.rotation.y=lerpAng(h.g.rotation.y,z.face,dt*8);
   const mv=spd>0?1:0;h.phase+=dt*(2+spd*2.2)*mv;h.legL.rotation.x=Math.sin(h.phase)*.55*mv;h.legR.rotation.x=-Math.sin(h.phase)*.55*mv;
   z.swing=Math.max(0,(z.swing||0)-dt);const sw=z.swing>0?Math.sin(z.swing/.3*Math.PI)*.9:0;h.armL.rotation.x=-1.35+Math.sin(h.phase*.5)*.12-sw;h.armR.rotation.x=-1.35-Math.sin(h.phase*.5)*.12-sw;if(z.scream>0){z.scream-=dt;h.armL.rotation.x=h.armR.rotation.x=-2.9;h.head.rotation.x=-.4}else h.head.rotation.x=0;
@@ -825,14 +917,23 @@ function makeNoise(x,z,rad,pts){for(const zz of zombies){if(zz.dead||zz.state===
 function hurt(t,d,src){if(t===player){if(gameOver)return;const arm=(ITEMS[state.eq.head?.id]?.arm||0)+(ITEMS[state.eq.body?.id]?.arm||0);const dmg=d*(1-arm);player.hp-=dmg;player.hitT=.3;sfx('hurt');burst(player.x,1.2,player.z,0xa01a12,5,3);if(player.hp<=0)endGame('You were overrun.')}
  else{t.hp-=d*(1-gearSum(t.eq||{},'arm'));t.lastHit=elapsed;t.hitT=.2;burst(t.x,1.2,t.z,0xa01a12,4,3);if(t.hp<=0)npcDie(t)}}
 const DIRS=['north','north-east','east','south-east','south','south-west','west','north-west'];
-function pickType(kind){const tbl=kind==='horde'?[['armored',7,.1],['screamer',5,.06],['brute',4,.12],['runner',2,.28]]:kind==='night'?[['armored',7,.1],['screamer',5,.08],['brute',3,.1],['runner',2,.3]]:[['armored',7,.03],['screamer',5,.03],['brute',4,.05],['runner',2,.07]];let q=R();for(const[t,d,p]of tbl){if(day<d)continue;if(q<p)return t;q-=p}return'walker'}
+function pickType(kind){const tbl=kind==='horde'?[['armored',7,.1],['screamer',5,.06],['bloater',3,.08],['brute',4,.12],['runner',2,.28]]:kind==='night'?[['armored',7,.1],['screamer',5,.08],['bloater',3,.08],['brute',3,.1],['runner',2,.3]]:[['armored',7,.03],['screamer',5,.03],['bloater',3,.04],['brute',4,.05],['runner',2,.07]];let q=R();for(const[t,d,p]of tbl){if(day<d)continue;if(q<p)return t;q-=p}return'walker'}
 const isBossNight=d=>d>=7&&d%7===0,bossWeek=()=>Math.floor(day/7);let bossSpawned=false;
 function spawnBoss(x,z){const w=bossWeek(),b=spawnZombie(x,z,'tank',true);b.boss=true;b.hp=b.maxHp=1500*(1+.5*(w-1))*DIFF[SET.diff].hp;b.dmg=40*(1+.25*(w-1));b.spdMul=1+.08*(w-1);bossSpawned=true;banner(`The Tank is here!${w>1?` (Week ${w})`:''}`);sfx('roar');msg(`The Tank (week ${w}) is coming for your camp. It smashes walls. Focus fire!`,'#ff9a8a');return b}
-const sRings=[];function shriek(z){z.shriekCd=10;z.scream=1.1;sfx('scream');const r=new THREE.Mesh(new THREE.RingGeometry(.8,1.1,32),new THREE.MeshBasicMaterial({color:0xfff2a0,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false}));r.rotation.x=-Math.PI/2;r.position.set(z.x,.2,z.z);scene.add(r);sRings.push({r,t:0});
+const sRings=[];// bloaters burst when they die: hurts everything nearby, sets other bloaters off. Kill them from range.
+let bloatWarned=false;
+function explode(z){const x=z.x,zz=z.z,RAD=3.6,dm=DIFF[SET.diff].dmg;z.h.g.visible=false;z.dead=.05;
+ burst(x,1.2,zz,0x9bc24a,26,9,.24);burst(x,1,zz,0x5a6a2a,14,6,.18);sfx('boom');shake=Math.max(shake,dist(z,player)<30?.55:.15);muzzle.position.set(x,2,zz);muzzle.intensity=5;
+ for(const o of zombies){if(o===z||o.dead||o.gone)continue;const d=Math.hypot(o.x-x,o.z-zz);if(d<RAD)damageZombie(o,o.T.boom?999:90*(1-d/RAD*.3),(o.x-x)/(d||1),(o.z-zz)/(d||1),'boom')}
+ const dp=Math.hypot(player.x-x,player.z-zz);if(dp<RAD)hurt(player,34*dm*(1-dp/RAD*.5),z);
+ for(const n of npcs)if(n.rec&&!n.dead&&!n.away&&Math.hypot(n.x-x,n.z-zz)<RAD)hurt(n,30*dm,z);
+ for(const st of structs.slice())if(st.t!=='camp'&&!st.dead&&Math.hypot(st.mesh.position.x-x,st.mesh.position.z-zz)<RAD)damageStruct(st,70);
+ makeNoise(x,zz,18,8)}
+function shriek(z){z.shriekCd=10;z.scream=1.1;sfx('scream');const r=new THREE.Mesh(new THREE.RingGeometry(.8,1.1,32),new THREE.MeshBasicMaterial({color:0xfff2a0,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false}));r.rotation.x=-Math.PI/2;r.position.set(z.x,.2,z.z);scene.add(r);sRings.push({r,t:0});
  let pulled=0;for(const o of zombies){if(o===z||o.dead||o.gone||o.boss)continue;if(Math.hypot(o.x-z.x,o.z-z.z)<45){if(z.tgt&&!z.tgt.dead){o.state='chase';o.tgt=z.tgt;o.cool=0}else{o.state='inv';o.ix=z.x;o.iz=z.z}pulled++}}
  if(dist(z,player)<60&&(!shriek.t||elapsed-shriek.t>6)){shriek.t=elapsed;msg(`A screamer shrieked! ${pulled} zombies heard it.`,'#ff9a8a')}if(isNight()&&camp){const cp=campC();if(Math.hypot(z.x-cp.x,z.z-cp.z)<60)makeNoise(z.x,z.z,1,20)}}
 function updateRings(dt){for(let i=sRings.length-1;i>=0;i--){const o=sRings[i];o.t+=dt;const k=1+o.t*40;o.r.scale.set(k,k,k);o.r.material.opacity=Math.max(0,.8-o.t*.8);if(o.t>1){scene.remove(o.r);o.r.geometry.dispose();o.r.material.dispose();sRings.splice(i,1)}}}
-function spawnHorde(why){const cp=campC();const a=R()*6.28;const n=Math.round(Math.min(70,6+day*3+(why==='noise'?4:0))*SET.horde/100);const hx=cp.x+Math.sin(a)*72,hz=cp.z+Math.cos(a)*72;let made=0;
+function spawnHorde(why){const cp=campC();const a=R()*6.28;const n=Math.round(Math.min(70,6+day*3+(why==='noise'?4:0))*(why==='final'?1.5:1)*SET.horde/100);const hx=cp.x+Math.sin(a)*72,hz=cp.z+Math.cos(a)*72;let made=0;
  for(let k=0;k<n*6&&made<n;k++){const x=hx+(R()-.5)*18,z=hz+(R()-.5)*18,cx=cellOf(x),cz=cellOf(z);if(!inG(cx,cz)||block[idx(cx,cz)])continue;const type=pickType('horde');spawnZombie(x,z,type,true);made++}
  const ang=Math.atan2(hx-cp.x,-(hz-cp.z));const di=DIRS[((Math.round(ang/(Math.PI/4))%8)+8)%8];
  banner(why==='noise'?`They heard you! A horde comes from the ${di}`:`A horde approaches from the ${di}!`);sfx('alarm');if(isBossNight(day)&&!bossSpawned&&why!=='noise'){const bx=hx,bz=hz;setTimeout(()=>{if(running&&!gameOver&&!bossSpawned)spawnBoss(bx,bz)},2500)}msg(`${made} zombies are heading for your camp.`,'#ff9a8a')}
@@ -853,9 +954,10 @@ function perk(k){let v=0;for(const s of['head','outfit','feet']){const it=state.
 function curWeapon(){return player.mode==='gun'&&state.eq.gun?state.eq.gun:null}
 function updatePlayer(dt){
  const P=player;let mx=0,mz=0;const fx=-Math.sin(camYaw),fz=-Math.cos(camYaw),rx=Math.cos(camYaw),rz=-Math.sin(camYaw);
- if(!uiOpen){if(K.KeyW){mx+=fx;mz+=fz}if(K.KeyS){mx-=fx;mz-=fz}if(K.KeyD){mx+=rx;mz+=rz}if(K.KeyA){mx-=rx;mz-=rz}}
+ let jm=0;if(!uiOpen){if(K.KeyW){mx+=fx;mz+=fz}if(K.KeyS){mx-=fx;mz-=fz}if(K.KeyD){mx+=rx;mz+=rz}if(K.KeyA){mx-=rx;mz-=rz}
+  jm=Math.hypot(joy.x,joy.y);if(jm>.12){mx+=-fx*joy.y+rx*joy.x;mz+=-fz*joy.y+rz*joy.x}else jm=0}
  const ml=Math.hypot(mx,mz);let spd=0;const stMax=100*(1+perk('stam'));
- if(ml>0){mx/=ml;mz/=ml;spd=6.5*(1+perk('speed'));if(K.ShiftLeft||K.ShiftRight){if(P.stam>1){spd*=1.55;P.stam-=24*dt;P.sprint=true}}else P.sprint=false}else P.sprint=false;
+ if(ml>0){mx/=ml;mz/=ml;lastMove.x=mx;lastMove.z=mz;spd=6.5*(1+perk('speed'))*(jm&&!K.KeyW&&!K.KeyA&&!K.KeyS&&!K.KeyD?Math.max(.45,Math.min(1,jm)):1);if(K.ShiftLeft||K.ShiftRight||jm>.97){if(P.stam>1){spd*=1.55;P.stam-=24*dt;P.sprint=true}}else P.sprint=false}else P.sprint=false;
  if(!P.sprint)P.stam=Math.min(stMax,P.stam+16*dt);
  P.x+=mx*spd*dt;P.z+=mz*spd*dt;collide(P,.42,solidP);
  P.face=Math.atan2(aim.x-P.x,aim.z-P.z);
@@ -865,7 +967,7 @@ function updatePlayer(dt){
  if(curWeapon()){h.armR.rotation.x=-1.5+(P.recoil||0);h.armL.rotation.x=-1.3;h.armL.rotation.z=.35;P.recoil=Math.max(0,(P.recoil||0)-dt*1.5)}
  else{h.armL.rotation.z=0;const sw=P.swing>0?P.swing/.25:0;h.armR.rotation.x=P.swing>0?lerp(-.4,-2.6,sw):-.25-Math.sin(h.phase)*.5*mv;h.armL.rotation.x=Math.sin(h.phase)*.5*mv}
  if(P.reload>0){P.reload-=dt;h.armR.rotation.x=-.8;if(P.reload<=0)finishReload()}
- if(mouse.down&&!buildMode&&!uiOpen&&running)attack();
+ if((mouse.down||touchAtk)&&!buildMode&&!uiOpen&&running)attack();
  P.hunger-=dt*100/(cycleLen()*.9)*CAMPLV[campLv()-1].hun;if(P.hunger<=0){P.hunger=0;P.hp-=.6*dt;if(P.hp<=0)endGame('You starved.')}
  if(P.hunger>50&&P.hp<maxHP())P.hp=Math.min(maxHP(),P.hp+.22*dt);
  // auto pickup
@@ -874,14 +976,14 @@ function updatePlayer(dt){
 function attack(){const P=player;if(P.cd>0||P.reload>0)return;const w=curWeapon();
  if(w){const d=ITEMS[w.id];if(!d.auto&&P.fired)return;P.fired=true;if(w.mag<=0){sfx('click');P.cd=.3;startReload();return}
   w.mag--;P.cd=d.cd;P.recoil=.25;sfx(w.id==='smg'?'smg':w.id,w.sup?.18:1);muzzle.intensity=3;muzzle.position.set(P.x+Math.sin(P.face)*1.2,1.4,P.z+Math.cos(P.face)*1.2);
-  const ox=P.x+Math.sin(P.face)*.9,oz=P.z+Math.cos(P.face)*.9;for(let i=0;i<d.pel;i++){const a=P.face+(R()-.5)*2*d.spread*(P.sprint?1.8:1);hitscan(ox,oz,Math.sin(a),Math.cos(a),d.rng,d.dmg,d.pierce||0,0xfff2a0,'p')}
+  const ox=P.x+Math.sin(P.face)*.4,oz=P.z+Math.cos(P.face)*.4;for(let i=0;i<d.pel;i++){const a=P.face+(R()-.5)*2*d.spread*(P.sprint?1.8:1);hitscan(ox,oz,Math.sin(a),Math.cos(a),d.rng,d.dmg,d.pierce||0,0xfff2a0,'p')}
   shake=Math.max(shake,w.id==='shotgun'||w.id==='rifle'?.35:.12);if(!w.sup)makeNoise(P.x,P.z,d.noise,d.np)}
  else{const id=state.eq.melee?.id||'fists',d=ITEMS[id];P.cd=d.cd;P.swing=.25;sfx('swing');let hit=0;
   for(const z of zombies){if(z.dead||z.gone)continue;const dx=z.x-P.x,dz=z.z-P.z,dd=Math.hypot(dx,dz);if(dd>d.rng+z.r)continue;let da=Math.abs(lerpAng(P.face,Math.atan2(dx,dz),1)-P.face);if(da>d.arc/2+.2&&dd>.9)continue;damageZombie(z,d.dmg,dx/dd,dz/dd,'p');hit++}
-  if(hit)sfx('hit');makeNoise(P.x,P.z,5,0)}}
+  if(hit){sfx('hit');shake=Math.max(shake,.07)}makeNoise(P.x,P.z,5,0)}}
 function hitscan(ox,oz,dx,dz,range,dmg,pierce,col,src){
  let maxT=range;for(let t=.5;t<range;t+=.5){const x=cellOf(ox+dx*t),z=cellOf(oz+dz*t);if(!inG(x,z)){maxT=t;break}const c=idx(x,z);if(block[c]&&ground[c]!==GT.WATER&&!(nodeAt[c]>=0&&nodes[nodeAt[c]].t==='crop')){maxT=t;break}}
- const hits=[];for(const z of zombies){if(z.dead||z.gone)continue;const vx=z.x-ox,vz=z.z-oz,t=vx*dx+vz*dz;if(t<0||t>maxT)continue;if(Math.abs(vx*dz-vz*dx)<z.r+.15)hits.push([t,z])}
+ const hits=[];for(const z of zombies){if(z.dead||z.gone)continue;const vx=z.x-ox,vz=z.z-oz,t=vx*dx+vz*dz;if(t<-(z.r+.2)||t>maxT)continue;if(Math.abs(vx*dz-vz*dx)<z.r+.15)hits.push([Math.max(0,t),z])}
  hits.sort((a,b)=>a[0]-b[0]);let end=maxT;let n=0;for(const[t,z]of hits){damageZombie(z,dmg,dx,dz,src);end=t;if(++n>pierce)break}
  if(!hits.length&&maxT<range)burst(ox+dx*maxT,1.2,oz+dz*maxT,0xd8c8a0,3,2,.08);
  tracer(ox,oz,ox+dx*end,oz+dz*end,col)}
@@ -917,7 +1019,7 @@ function updateNPCs(dt){const cp=campC(),night=isNight(),curfew=dayT>=.5&&dayT<.
    else{n.onTower=false;let prey=null,pd=curfew?14:34;for(const z of zombies){if(z.dead||z.gone)continue;const dc=Math.hypot(z.x-cp.x,z.z-cp.z);if(dc<pd&&dc<zoneR()){pd=dc;prey=z}}
     if(prey&&dist(n,prey)>9){tx=prey.x;tz=prey.z;spd=4.3;act('hunting zombies')}else if(prey){tx=n.x;tz=n.z;act('fighting')}
     else{if(n.wt<=0){n.wt=4;const a=R()*6.28;n.tx=cp.x+Math.sin(a)*9;n.tz=cp.z+Math.cos(a)*9}n.wt-=dt;tx=n.tx;tz=n.tz;act('patrolling')}}
-   const rng=n.onTower?22:13;if(n.cd<=0){let best=null,bd=rng;for(const z of zombies){if(z.dead||z.gone)continue;const d=dist(n,z);if(d<bd&&!lineBlockedStatic(n.x,n.z,z.x,z.z)){bd=d;best=z}}
+   const rng=n.onTower?22:13;if(n.cd<=0){let best=null,bd=rng;for(const z of zombies){if(z.dead||z.gone)continue;const d=dist(n,z);if(d<bd&&!lineBlockedShot(n.x,n.z,z.x,z.z)){bd=d;best=z}}
     const g=n.eq.gun&&ITEMS[n.eq.gun.id];if(best&&g&&(res[g.ammo]||0)>0&&n.gcd<=0&&bd<g.rng*(n.onTower?1.2:1)){npcShoot(n,best,g);n.cd=.2;if(best.dead>0&&!best.counted){best.counted=1;ST('kills',1)}}
     else if(best){n.cd=n.onTower?2.5:1.25;const a=Math.atan2(best.x-n.x,best.z-n.z);n.face=a;hitscanFrom(n,a,rng,30);sfx('bow',.5);if(best.dead>0&&!best.counted){best.counted=1;ST('kills',1)}}}}
   else if(n.job==='farmer'){const plots=structs.filter(s=>s.t==='farm');
@@ -943,7 +1045,7 @@ function updateNPCs(dt){const cp=campC(),night=isNight(),curfew=dayT>=.5&&dayT<.
   // self defence
   // self defence with whatever they're carrying
   if(!n.onTower){const md=ITEMS[n.eq.melee?.id||'fists'],mr=Math.max(1.7,md.rng+.1);for(const z of zombies){if(z.dead||z.gone)continue;const dz2=dist(n,z);if(dz2<mr&&n.cd<=0){n.cd=n.eq.melee?md.cd*1.4:1;damageZombie(z,n.eq.melee?md.dmg:12,(z.x-n.x)/dz2,(z.z-n.z)/dz2);n.swing=.25;if(z.dead>0&&!z.counted){z.counted=1;ST('kills',1)}}}
-   const g=n.eq.gun&&ITEMS[n.eq.gun.id];if(g&&n.gcd<=0&&n.job!=='guard'&&(res[g.ammo]||0)>0){let best=null,bd=Math.min(12,g.rng);for(const z of zombies){if(z.dead||z.gone)continue;const d=dist(n,z);if(d<bd&&!lineBlockedStatic(n.x,n.z,z.x,z.z)){bd=d;best=z}}if(best)npcShoot(n,best,g)}}
+   const g=n.eq.gun&&ITEMS[n.eq.gun.id];if(g&&n.gcd<=0&&n.job!=='guard'&&(res[g.ammo]||0)>0){let best=null,bd=Math.min(12,g.rng);for(const z of zombies){if(z.dead||z.gone)continue;const d=dist(n,z);if(d<bd&&!lineBlockedShot(n.x,n.z,z.x,z.z)){bd=d;best=z}}if(best)npcShoot(n,best,g)}}
   if(elapsed-(n.noPathT??-99)<1.5&&!n.onTower)act('blocked: needs a gate');
   if(n.want!==undefined&&n.want!==n.act){n.act=n.want;setLabel(n)}
   n.gcd-=dt;if(elapsed-n.lastHit>8&&n.hp<npcMax(n))n.hp=Math.min(npcMax(n),n.hp+.5*dt);
@@ -1009,7 +1111,7 @@ function hitscanFrom(n,a,rng,dmg){const dx=Math.sin(a),dz=Math.cos(a);let best=n
 /* ================= STRUCT UPDATE ================= */
 function updateStructs(dt){const night=isNight();let tl=[];
  for(const s of structs.slice()){s.hitT=Math.max(0,(s.hitT||0)-dt);
-  if(s.t==='turret'){s.cd-=dt;const L=TLV[s.lv||1];let best=null,bd=s.base?L.r+4:L.r;for(const z of zombies){if(z.dead||z.gone)continue;const d=Math.hypot(z.x-s.mesh.position.x,z.z-s.mesh.position.z);if(d<bd){bd=d;best=z}}
+  if(s.t==='turret'){s.cd-=dt;const L=TLV[s.lv||1];let best=null,bd=s.base?L.r+4:L.r;for(const z of zombies){if(z.dead||z.gone)continue;const d=Math.hypot(z.x-s.mesh.position.x,z.z-s.mesh.position.z);if(d<bd&&!lineBlockedShot(s.mesh.position.x,s.mesh.position.z,z.x,z.z)){bd=d;best=z}}
    if(best){const a=Math.atan2(best.x-s.mesh.position.x,best.z-s.mesh.position.z);s.mesh.userData.head.rotation.y=lerpAng(s.mesh.userData.head.rotation.y,a,dt*10);
     if(s.cd<=0){s.cd=L.cd;const o={x:s.mesh.position.x,z:s.mesh.position.z};const dx=Math.sin(a),dz=Math.cos(a);damageZombie(best,L.dmg,dx,dz);tracer(o.x+dx*1,o.z+dz*1,best.x,best.z,0xffe080,s.mesh.position.y+1.35);sfx('turret',s.sup?.12:.6);if(!s.sup)makeNoise(o.x,o.z,22,2.5)}}}
   else if(s.t==='farm'){const k=s.tendT>0?1:.33;s.tendT=Math.max(0,s.tendT-dt);if(s.grow<1)s.grow=Math.min(1,s.grow+dt*k/(cycleLen()*.45));const g=s.grow;s.mesh.userData.crops.forEach(m=>{m.scale.y=.1+g*.9;m.position.y=.2+g*.3;m.material.color.setHex(g>=1?0xe8c33a:0x5aa53a)})}
@@ -1029,6 +1131,7 @@ function findFocus(){const P=player;let best=null,bd=1e9;const cand=(key,d,label
  for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++){const x=pcx+dx,z=pcz+dz;if(!inG(x,z))continue;const c=idx(x,z);const ni=nodeAt[c];
   if(ni>=0){const n=nodes[ni];if(n.amt>0){const d=Math.hypot(n.x-P.x,n.z-P.z)-.6;if(d<2.2){const axe=state.eq.melee?.id==='axe'?2:1;
    const pick=state.eq.melee?.id==='pickaxe'?2:1;if(n.t==='iron'&&!owned('pickaxe')){cand('r'+ni,d,'Iron ore: you need a pickaxe (craft one at a workbench)',false,()=>msg('You need a pickaxe to mine iron. Craft one at a workbench.','#ffd0a0'));continue}
+   if(n.t==='yard'){cand('r'+ni,d,`Scavenge ${YARD[n.k].n}`,true,()=>lootYard(n),1.6);continue}
    const L={iron:['Mine iron ore',2.4/pick],tree:['Chop tree',1.4/axe],rock:['Break rock',1.7/pick],wreck:['Strip wreck for scrap',1.9],bush:['Pick berries',.7],crop:['Harvest crops',.7]}[n.t];cand('r'+ni,d,L[0],true,()=>gather(n),L[1]/gat)}}}
   const s=sAt[c];if(s){const d=Math.hypot(s.mesh.position.x-P.x,s.mesh.position.z-P.z)-(s.t==='camp'?1.2:.4);if(d<2.4){
    if(WUP[s.t]&&(s.lv||1)<WUP[s.t].length)cand('w'+s.id,d+.3,`Reinforce ${BD[s.t].n.toLowerCase()} to level ${(s.lv||1)+1} (${costStr(wallUpCost(s))})`,false,()=>upgradeWall(s));
@@ -1043,9 +1146,10 @@ function gather(n){const g={iron:['iron',2,10,.14,0xc0703a],tree:['wood',3,6,.13
  if(n.t==='tree')tutChop=true;const q=g[1]+(n.t==='rock'&&R()<.4?1:0);addRes(g[0],q);const extra=n.t==='wreck'&&R()<.35?(addRes('cloth',1),', cloth ×1'):'';msg(`+${q} ${g[0]}${extra}`);n.amt--;burst(n.x,1,n.z,g[4],7,4);sfx(n.t==='tree'||n.t==='wreck'?'chop':'pick');makeNoise(n.x,n.z,g[2],g[3]*10);nodeVisual(n);
  if(n.amt<=0&&(n.t==='tree'||n.t==='rock'||n.t==='iron')){block[n.c]=0;ffDirty=true}}
 function owned(id){return state.bag.some(i=>i.id===id)||Object.values(state.eq).some(i=>i&&i.id===id)}
-function searchB(b){b.searched=true;searchedCount++;markerVisual(b);const loot=rollLoot(b.type,b.lootN-(R()<.35?1:0)).map(e=>ITEMS[e[0]]&&owned(e[0])&&R()<.75?rollLoot('ground',1)[0]:e).map(e=>STACK[e[0]]&&e[1]>1&&R()<.5?[e[0],Math.max(1,Math.ceil(e[1]*.6))]:e);giveLoot(loot,BLABEL[b.type]);makeNoise(b.door.x,b.door.z,8,3)}
+const PART_SRC=['police','hardware','clinic'];let partFrom=[],radioBuilt=false,rescueDay=-1,finalWave=-1,chopper=null;
+function searchB(b){b.searched=true;searchedCount++;markerVisual(b);if(PART_SRC.includes(b.type)&&!partFrom.includes(b.type)&&!radioBuilt){partFrom.push(b.type);addRes('part',1);sfx('pick');banner(`Radio part ${partFrom.length}/3`);msg(partFrom.length<3?`Found a radio part in the ${BLABEL[b.type]}. The ${PART_SRC.filter(t=>!partFrom.includes(t)).map(t=>BLABEL[t]).join(' and ')} still ${partFrom.length===2?'has':'have'} one.`:'All 3 radio parts! Build the radio at your workbench (Craft).','#9ff0e8')}const loot=rollLoot(b.type,b.lootN-(R()<.35?1:0)).map(e=>ITEMS[e[0]]&&owned(e[0])&&R()<.75?rollLoot('ground',1)[0]:e).map(e=>STACK[e[0]]&&e[1]>1&&R()<.5?[e[0],Math.max(1,Math.ceil(e[1]*.6))]:e);giveLoot(loot,BLABEL[b.type]);makeNoise(b.door.x,b.door.z,8,3)}
 function dropLoot(x,z,it){const m=lootMesh(it[0]);m.position.set(x,0,z);scene.add(m);groundLoot.push({x,z,it,m,dyn:true})}
-const LCAT={wood:[0xa8743f,'Wood'],stone:[0x9aa0a6,'Stone'],scrap:[0x7d8a96,'Scrap'],cloth:[0xc9a8f0,'Cloth'],food:[0xe0563b,'Food'],p9:[0xf2c94c,'Ammo'],shell:[0xf2c94c,'Ammo'],rifle:[0xf2c94c,'Ammo'],bandage:[0xffffff,'Medical'],medkit:[0xffffff,'Medical'],iron:[0xc0703a,'Iron'],melee:[0xff7a3c,'Weapon'],attach:[0x3fd1c4,'Attachment'],gun:[0xff7a3c,'Weapon'],head:[0x4fa3ff,'Armor'],body:[0x4fa3ff,'Armor'],outfit:[0xd36bff,'Clothing'],feet:[0xd36bff,'Clothing']};
+const LCAT={wood:[0xa8743f,'Wood'],stone:[0x9aa0a6,'Stone'],scrap:[0x7d8a96,'Scrap'],cloth:[0xc9a8f0,'Cloth'],food:[0xe0563b,'Food'],p9:[0xf2c94c,'Ammo'],shell:[0xf2c94c,'Ammo'],rifle:[0xf2c94c,'Ammo'],bandage:[0xffffff,'Medical'],medkit:[0xffffff,'Medical'],iron:[0xc0703a,'Iron'],part:[0x5fd0c8,'Radio part'],melee:[0xff7a3c,'Weapon'],attach:[0x3fd1c4,'Attachment'],gun:[0xff7a3c,'Weapon'],head:[0x4fa3ff,'Armor'],body:[0x4fa3ff,'Armor'],outfit:[0xd36bff,'Clothing'],feet:[0xd36bff,'Clothing']};
 const ringG=new THREE.RingGeometry(.55,.75,24),sphG=new THREE.SphereGeometry(1,10,8),dodG=new THREE.DodecahedronGeometry(1,0),torG=new THREE.TorusGeometry(.18,.06,6,10);
 function lootMesh(id){const root=new THREE.Group(),g=new THREE.Group();root.add(g);g.position.y=.45;const it=ITEMS[id],k=it?it.k:id,cat=LCAT[k]||LCAT[id]||[0xffffff,''];
  const P=(w,h,d,c,x,y,z)=>part(w,h,d,c,x,y,z,g);const M=(geo,c,sx,sy,sz,x,y,z,rx=0,rz=0)=>{const m=new THREE.Mesh(geo,cm(c));m.scale.set(sx,sy,sz);m.position.set(x,y,z);m.rotation.set(rx,0,rz);m.castShadow=true;g.add(m);return m};
@@ -1081,12 +1185,13 @@ function updateLight(){const f=dayFactor(dayT),sky=skyAt(dayT);scene.background=
  const cp=campC();fireLight.position.set(cp.x+1.1,2,cp.z+1.1);fireLight.intensity=.4+(1-f)*1.4+Math.sin(elapsed*13)*.08;
  muzzle.intensity=Math.max(0,muzzle.intensity-.4)}
 function advanceTime(dt){const prev=dayT;dayT+=dt*rateAt(dayT);
- if(prev<.55&&dayT>=.55){const[r]=riskCalc();hordeTonight=R()<r||isBossNight(day);bossSpawned=false;if(isBossNight(day)){banner('Boss night: something huge is coming');msg(`Boss night! The Tank${bossWeek()>1?` (week ${bossWeek()})`:''} arrives with tonight's horde. Prepare your walls and turrets.`,'#ff9a8a')}msg('Dusk is falling. Get back behind your walls.','#ffd0a0');banner('Night is coming');for(const n of npcs)if(n.scav&&n.away){n.away=false;n.h.g.visible=true;n.scav.phase='back';n.x=n.scav.x;n.z=n.scav.z;if(R()<.08){npcDie(n);msg(`${n.name} never came back from scavenging...`,'#ff9a8a')}}}
- if(prev<.62&&dayT>=.62){noisePts=0;if(hordeTonight)hordeAt=elapsed+12+R()*55;turretWarned=false}
- if(hordeAt>0&&elapsed>=hordeAt){hordeAt=-1;spawnHorde('roll')}
+ if(prev<.55&&dayT>=.55){const[r]=riskCalc();hordeTonight=R()<r||isBossNight(day)||rescueDay===day+1;if(rescueDay===day+1){banner('Final night. Hold out for the chopper!');msg('Final night. Every zombie for miles heard that radio. Hold out until dawn!','#9ff0e8')}bossSpawned=false;if(isBossNight(day)){banner('Boss night: something huge is coming');msg(`Boss night! The Tank${bossWeek()>1?` (week ${bossWeek()})`:''} arrives with tonight's horde. Prepare your walls and turrets.`,'#ff9a8a')}msg('Dusk is falling. Get back behind your walls.','#ffd0a0');banner('Night is coming');for(const n of npcs)if(n.scav&&n.away){n.away=false;n.h.g.visible=true;n.scav.phase='back';n.x=n.scav.x;n.z=n.scav.z;if(R()<.08){npcDie(n);msg(`${n.name} never came back from scavenging...`,'#ff9a8a')}}}
+ if(prev<.62&&dayT>=.62){noisePts=0;if(hordeTonight)hordeAt=elapsed+12+R()*55;turretWarned=false;if(rescueDay===day+1){hordeAt=elapsed+10;finalWave=elapsed+nightSec()*.5}}
+ if(hordeAt>0&&elapsed>=hordeAt){hordeAt=-1;spawnHorde(rescueDay===day+1?'final':'roll')}
+ if(finalWave>0&&elapsed>=finalWave){finalWave=-1;spawnHorde('final')}
  if(prev<.93&&dayT>=.93){msg('Dawn is breaking.','#ffe39a');for(const z of zombies)if(z.horde&&!z.boss){z.horde=false;z.night=true;if(z.state==='horde')z.state='wander'}noisePts=0}
  if(dayT>=1){dayT-=1;day++;newDay()}}
-function newDay(){banner(`Day ${day}`);const rec=recruited();
+function newDay(){if(rescueDay>0&&day>=rescueDay){winGame();return}banner(`Day ${day}`);const rec=recruited();
  for(const n of rec){const st=n.st||{},parts=[];if(st.wood)parts.push(`+${st.wood} wood`);if(st.stone)parts.push(`+${st.stone} stone`);if(st.food)parts.push(`+${st.food} food`);if(st.scrap)parts.push(`+${st.scrap} scrap`);if(st.cloth)parts.push(`+${st.cloth} cloth`);if(st.repairs)parts.push(`${st.repairs} repairs`);if(st.built)parts.push(`built ${st.built}`);if(st.kills)parts.push(`${st.kills} kills`);if(st.trips)parts.push('scavenging trip');if(parts.length)msg(`${n.name} (${n.job}): ${parts.join(', ')}`,'#b8f0a0');n.st={}}const need=rec.length;if((res.food||0)>=need){res.food-=need;if(need)msg(`Your survivors ate ${need} food.`)}else{res.food=0;const n=pick(rec);if(n){n.dead=true;scene.remove(n.h.g);msg(`${n.name} left camp. There wasn't enough food.`,'#ff9a8a')}}
  for(const n of rec){n.warned=false}if(day%2===0)for(const nd of nodes)if(nd.t==='bush'&&nd.amt<=0){nd.amt=1;nodeVisual(nd)}
  const cp=campC();for(const n of rec)if(n.job==='scavenger'&&!n.away&&!n.dead){const a=R()*6.28;n.scav={phase:'out',x:cp.x+Math.sin(a)*38,z:cp.z+Math.cos(a)*38}}
@@ -1111,9 +1216,32 @@ function tryPlace(x,z,quiet){const d=BD[buildSel];if(buildSel==='upgrade'){const
  pay(d.cost);addStruct(buildSel,x,z,undefined,mountBase(buildSel,x,z));sfx('build');burst(cc(x),.5,cc(z),0xc8a06a,5,3);makeNoise(cc(x),cc(z),14,isNight()?6:0);renderBuildBar()}
 function demolish(){const{x,z}=hoverCell();if(!inG(x,z))return;const bp=blueprints.find(b=>b.cx===x&&b.cz===z);if(bp){removeBlueprint(bp);sfx('click');return}let s=sAt[idx(x,z)];if(!s||s.t==='camp')return;if(s.top)s=s.top;const d=BD[s.t];for(const k in d.cost)addRes(k,Math.floor(d.cost[k]/2));removeStruct(s);sfx('chop');msg(`Demolished ${d.n} (half refunded).`);renderBuildBar()}
 $('qheal').addEventListener('click',()=>{heal();canvas.focus()});$('logtab').addEventListener('click',()=>toggleLog());$('qeat').addEventListener('click',()=>{eat();canvas.focus()});
-function renderBuildBar(){const bb=$('buildbar');bb.innerHTML=BORDER.map((t,i)=>{const d=BD[t];const ok=has(d.cost)&&(!d.req||structs.some(s=>s.t===d.req));return`<button data-b="${t}" class="${t===buildSel?'sel':''}" style="${ok?'':'opacity:.55'}"><b>${i<10?(i+1)%10+' · ':t==='upgrade'?'U · ':''}${d.n}</b><span>${t==='upgrade'?'cost varies by wall':costStr(d.cost)}</span></button>`}).join('')+`<button data-bp="1" class="${bpMode?'sel':''}" title="Plan structures for builders (X)"><b>X · Blueprint ${bpMode?'ON':'OFF'}</b><span>${bpMode?'free to plan, builders build it':'plan for your builders'}</span></button><div id="buildhint"><b>${BD[buildSel].n}:</b> ${BD[buildSel].desc||'Click and drag to draw a line'} · ${bpMode?'<b>Blueprint mode:</b> nothing is spent until a builder builds it':'place inside the gold ring'} · right click removes (half refund) · B to exit</div>`}
-$('buildbar').addEventListener('click',e=>{const p=e.target.closest('[data-bp]');if(p){bpMode=!bpMode;renderBuildBar();canvas.focus();return}const b=e.target.closest('[data-b]');if(b){buildSel=b.dataset.b;renderBuildBar();canvas.focus()}});
+function renderBuildBar(){const bb=$('buildbar');bb.innerHTML=BORDER.map((t,i)=>{const d=BD[t];const ok=has(d.cost)&&(!d.req||structs.some(s=>s.t===d.req));return`<button data-b="${t}" class="${t===buildSel?'sel':''}" style="${ok?'':'opacity:.55'}"><b>${touchMode?'':i<10?(i+1)%10+' · ':t==='upgrade'?'U · ':''}${d.n}</b><span>${t==='upgrade'?'cost varies by wall':costStr(d.cost)}</span></button>`}).join('')+`<button data-bp="1" class="${bpMode?'sel':''}" title="Plan structures for builders (X)"><b>${touchMode?'':'X · '}Blueprint ${bpMode?'ON':'OFF'}</b><span>${bpMode?'free to plan, builders build it':'plan for your builders'}</span></button>${touchMode?`<button data-rm="1" class="${rmMode?'sel':''}"><b>Remove ${rmMode?'ON':'OFF'}</b><span>tap a structure to remove it</span></button>`:''}<div id="buildhint"><b>${BD[buildSel].n}:</b> ${BD[buildSel].desc||'Click and drag to draw a line'} · ${bpMode?'<b>Blueprint mode:</b> nothing is spent until a builder builds it':'place inside the gold ring'} · right click removes (half refund) · B to exit</div>`}
+$('buildbar').addEventListener('click',e=>{const rm=e.target.closest('[data-rm]');if(rm){rmMode=!rmMode;renderBuildBar();return}const p=e.target.closest('[data-bp]');if(p){bpMode=!bpMode;renderBuildBar();canvas.focus();return}const b=e.target.closest('[data-b]');if(b){buildSel=b.dataset.b;rmMode=false;renderBuildBar();canvas.focus()}});
 
+/* ================= TOUCH (iPhone / iPad) ================= */
+let touchMode=false,touchAtk=false,rmMode=false,pendingRm=false,autoTgt=null;const joy={x:0,y:0,id:null};const lastMove={x:0,z:1};
+const COARSE=matchMedia('(pointer:coarse)').matches&&!matchMedia('(pointer:fine)').matches;
+function setTouch(on){if(on===touchMode)return;touchMode=on;document.body.classList.toggle('touch',on);if(!on){rmMode=false;touchAtk=false}if(buildMode)renderBuildBar();if(running&&typeof updateHUD==='function')updateHUD()}
+const TT=[['Press <b>B</b> to open build mode, pick the <b>Workbench</b>, and click to place it','Tap <b>Build</b>, pick the <b>Workbench</b>, and tap to place it'],['Move with <b>WASD</b>, aim with the mouse.','Move with the stick on the left. Attack aims itself at the nearest zombie.'],['Press B, pick 8 · Workbench, and click near your camp','Tap Build, pick Workbench, and tap near your camp'],['hold Space','hold Use'],['Hold Space','Hold Use'],['Press B','Tap Build'],['press B','tap Build'],['(Craft)','(Craft button)']];
+function tt(t){if(!touchMode||typeof t!=='string')return t;for(const[a,b]of TT)t=t.split(a).join(b);return t}
+function tkey(code,down){const ev=new KeyboardEvent(down?'keydown':'keyup',{code,bubbles:true});dispatchEvent(ev)}
+{const jz=$('joy'),kn=$('knob');
+ const setJ=e=>{const r=jz.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,mx=r.width*.39;let dx=e.clientX-cx,dy=e.clientY-cy;const d=Math.hypot(dx,dy);if(d>mx){dx*=mx/d;dy*=mx/d}joy.x=dx/mx;joy.y=dy/mx;kn.style.transform=`translate(${dx}px,${dy}px)`};
+ jz.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();setTouch(true);joy.id=e.pointerId;jz.setPointerCapture(e.pointerId);setJ(e)});
+ jz.addEventListener('pointermove',e=>{if(e.pointerId===joy.id)setJ(e)});
+ const endJ=e=>{if(e.pointerId!==joy.id)return;joy.id=null;joy.x=joy.y=0;kn.style.transform=''};jz.addEventListener('pointerup',endJ);jz.addEventListener('pointercancel',endJ);
+ for(const b of document.querySelectorAll('#tbtns button')){const k=b.dataset.k;
+  b.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();b.setPointerCapture(e.pointerId);b.classList.add('on');if(k==='atk'){touchAtk=true;if(player)player.fired=false}else tkey(k,true)});
+  const up=e=>{if(!b.classList.contains('on'))return;b.classList.remove('on');if(k==='atk'){touchAtk=false;if(player)player.fired=false}else tkey(k,false)};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('contextmenu',e=>e.preventDefault())}}
+// aim for touch: nearest zombie in reach with a clear line, otherwise the way you're walking
+function autoAim(){const P=player,w=curWeapon(),reach=w?Math.min(ITEMS[w.id].rng||20,20):4.5;let best=null,bd=1e9;
+ for(const z of zombies){if(z.dead||z.gone||!z.h.g.visible||(!w&&z.T.boom))continue;const d=dist(z,P);if(d<reach&&d<bd&&!lineBlockedShot(P.x,P.z,z.x,z.z)){bd=d;best=z}}
+ autoTgt=best;if(best)aim.set(best.x,1,best.z);else aim.set(P.x+lastMove.x*5,1,P.z+lastMove.z*5)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused&&!gameOver){for(const k in K)K[k]=false;touchAtk=false;mouse.down=false;togglePause()}});
+const upright=()=>touchMode&&innerHeight>innerWidth;
+
+if(COARSE)setTouch(true);
 /* ================= PANELS ================= */
 function openPanel(p){closePanels();uiOpen=p;$(p).classList.remove('hide');if(p==='inv')renderInv();if(p==='surv')renderSurv();if(p==='craft')renderCraft();mouse.down=false}
 function closePanels(){for(const p of['inv','surv','craft','tip'])$(p).classList.add('hide');uiOpen=null;canvas.focus()}
@@ -1154,27 +1282,27 @@ $('surv').addEventListener('click',e=>{const t=e.target;
  if(t.dataset.j){const n=npcs.find(x=>x.id==t.dataset.n);if(n.job==='scavenger'&&t.dataset.j!=='scavenger'&&n.away)return;n.job=t.dataset.j;setLabel(n);if(n.job==='scavenger'&&!n.away&&dayT<.45){const cp=campC(),a=R()*6.28;n.scav={phase:'out',x:cp.x+Math.sin(a)*38,z:cp.z+Math.cos(a)*38}}renderSurv()}});
 function nearBench(){return structs.some(s=>s.t==='workbench'&&dist(s.mesh.position,player)<4.5)}
 function renderCraft(){const wb=nearBench();$('craftinfo').textContent=wb?'You are at a workbench. Crafting is noisy, so it adds to the noise meter at night.':'Workbench recipes need you to stand next to a workbench.';
- $('craftlist').innerHTML=RECIPES.map((r,i)=>{const ok=has(r.cost)&&(!r.wb||wb);return`<div class="slot"><span class="nm"><b>${r.n}</b><small>${costStr(r.cost)}${r.wb?' · workbench':''}</small></span><button data-r="${i}" ${ok?'':'disabled'}>Make</button></div>`}).join('')}
-$('craft').addEventListener('click',e=>{const i=e.target.dataset.r;if(i===undefined)return;const r=RECIPES[i];if(!has(r.cost))return;pay(r.cost);if(r.item)state.bag.push({id:r.item});for(const k in r.out||{})addRes(k,r.out[k]);sfx('build');msg(`Crafted ${r.n}.`);makeNoise(player.x,player.z,12,r.wb?8:0);renderCraft()});
+ $('craftlist').innerHTML=RECIPES.map((r,i)=>{const ok=has(r.cost)&&(!r.wb||wb);if(r.radio&&radioBuilt)return`<div class="slot"><span class="nm"><b>Radio</b><small>Rescue lands at dawn on day ${rescueDay}</small></span></div>`;if(r.radio&&!(res.part>0))return'';return`<div class="slot"><span class="nm"><b>${r.n}</b><small>${costStr(r.cost)}${r.wb?' · workbench':''}</small></span><button data-r="${i}" ${ok?'':'disabled'}>Make</button></div>`}).join('')}
+$('craft').addEventListener('click',e=>{const i=e.target.dataset.r;if(i===undefined)return;const r=RECIPES[i];if(!has(r.cost)||(r.radio&&radioBuilt))return;pay(r.cost);if(r.radio){callRescue();renderCraft();return}if(r.item)state.bag.push({id:r.item});for(const k in r.out||{})addRes(k,r.out[k]);sfx('build');msg(`Crafted ${r.n}.`);makeNoise(player.x,player.z,12,r.wb?8:0);renderCraft()});
 
 /* ================= HUD ================= */
-let hudT=0;const GOALS=[[()=>structs.filter(s=>s.t==='wall'||s.t==='stonewall').length>=8,'Press B and build 8 walls around camp'],[()=>searchedCount>=1,'Search a house for loot (gold diamonds)'],[()=>structs.some(s=>s.t==='turret'),'Build an auto turret on a wall or platform'],[()=>recruited().length>=1,'Recruit a survivor (gold ! / green dot)'],[()=>day>=2,'Survive the first night']];
+let hudT=0;const GOALS=[[()=>structs.filter(s=>s.t==='wall'||s.t==='stonewall').length>=8,'Press B and build 8 walls around camp'],[()=>searchedCount>=1,'Search a house for loot (gold diamonds)'],[()=>structs.some(s=>s.t==='turret'),'Build an auto turret on a wall or platform'],[()=>recruited().length>=1,'Recruit a survivor (gold ! / green dot)'],[()=>day>=2,'Survive the first night'],[()=>radioBuilt||(res.part||0)>=3,()=>`Find 3 radio parts in town: police station, hardware store, clinic (${res.part||0}/3)${day<ZONE_DAYS[1]?`. Downtown opens on day ${ZONE_DAYS[1]}`:''}`],[()=>radioBuilt,'Build the radio at your workbench (Craft) to call for rescue'],[()=>false,()=>`Hold out! The chopper lands at dawn on day ${rescueDay}`]];
 function updateHUD(){const P=player;if((elapsed|0)!==updateHUD.t){updateHUD.t=elapsed|0;assignBeds()}MUS.want=musicMood();
  $('dayt').textContent=`Day ${day}`;const hrs=(6+dayT*24)%24,hh=Math.floor(hrs),mm=Math.floor((hrs-hh)*60/10)*10;$('time').textContent=`${isNight()?'Night':'Day'} · ${hh}:${String(mm).padStart(2,'0')}`;
  $('hpb').style.width=clamp(P.hp/maxHP()*100,0,100)+'%';{const b=res.bandage||0,m=res.medkit||0,q=$('qheal');q.textContent=`H · Heal (${b}${m?` + ${m} kit`:''})`;q.title=`Heal: ${b} bandage${b===1?'':'s'}, ${m} medkit${m===1?'':'s'} (H)`;q.disabled=!(b||m);q.classList.toggle('need',P.hp<45&&(b||m)>0);const e=$('qeat');e.textContent=`F · Eat (${res.food||0})`;e.disabled=!res.food;e.classList.toggle('need',P.hunger<30&&res.food>0)}$('hpt').textContent=`Health ${Math.ceil(P.hp)}/${maxHP()}`;$('hgb').style.width=P.hunger+'%';$('stb').style.width=clamp(P.stam/(100*(1+perk('stam')))*100,0,100)+'%';
  const arm=(ITEMS[state.eq.head?.id]?.arm||0)+(ITEMS[state.eq.body?.id]?.arm||0);$('armt').textContent=`Armor ${Math.round(arm*100)}% · Kills ${kills} · Survivors ${recruited().length}/${capacity()}`;
- const g=tut<3?null:GOALS.find(g=>!g[0]());$('goal').innerHTML=tut<3?`<b>Tutorial:</b> ${TUT_STEPS[tut]()}`:g?`<b>Goal:</b> ${g[1]}`:'';$('goal').classList.toggle('hide',tut>=3&&!g);
+ const g=tut<3?null:radioBuilt?GOALS[GOALS.length-1]:GOALS.find(g=>!g[0]());$('goal').innerHTML=tut<3?`<b>Tutorial:</b> ${tt(TUT_STEPS[tut]())}`:g?`<b>Goal:</b> ${tt(typeof g[1]==='function'?g[1]():g[1])}`:'';$('goal').classList.toggle('hide',tut>=3&&!g);
  const[r,near]=riskCalc();riskCache=r;$('risk').textContent=isBossNight(day)?'BOSS':dayT<.55?Math.round(r*100)+'%':(hordeTonight?'Incoming':'Rolled');$('risk').style.color=isBossNight(day)?'#c9442f':'';
  {const b=zombies.find(z=>z.boss&&!z.dead&&!z.gone);$('bossbar').classList.toggle('hide',!b);if(b){$('bossname').textContent=`The Tank · Week ${bossWeek()||1}`;$('bossb').style.width=clamp(b.hp/b.maxHp*100,0,100)+'%'}}$('risk').style.color=dayT>=.55&&hordeTonight?'#c9442f':'';$('nearz').textContent=near;
  $('nzb').style.width=clamp(noisePts,0,100)+'%';$('nzt').textContent=isNight()?Math.round(noisePts)+'/100':'quiet by day';
  const w=curWeapon();if(w){const d=ITEMS[w.id];$('wname').textContent=d.n;$('wammo').textContent=player.reload>0?'Reloading…':`${w.mag}/${d.mag} · ${res[d.ammo]||0} spare${w.sup?' · silent':''}`}else{$('wname').textContent=ITEMS[state.eq.melee?.id||'fists'].n;$('wammo').textContent=state.eq.gun?`Q: draw ${ITEMS[state.eq.gun.id].n}`:'No gun'}
- $('res').innerHTML=['wood','stone','scrap','iron','cloth','food','p9','bandage','medkit'].map(k=>`<span><i style="background:${STACK[k][1]}"></i>${STACK[k][0]} <b>${res[k]||0}</b></span>`).join('');
+ $('res').innerHTML=['wood','stone','scrap','iron','cloth','food','p9','bandage','medkit',...((res.part||0)>0||day>=ZONE_DAYS[0]?['part']:[])].map(k=>`<span><i style="background:${STACK[k][1]}"></i>${STACK[k][0]} <b>${res[k]||0}</b></span>`).join('');
  drawDial();drawMap($('mini'),false);if(!$('bigmap').classList.contains('hide'))drawMap($('bigmap'),true)}
 function drawMap(cv,full){const x=cv.getContext('2d'),W=cv.width;x.imageSmoothingEnabled=false;
  let s,ox,oz;if(full){s=W/G;ox=0;oz=0}else{s=3;const span=W/s;ox=clamp(cellOf(player.x)-span/2,0,G-span);oz=clamp(cellOf(player.z)-span/2,0,G-span)}
  x.drawImage(mapImg,ox,oz,W/s,W/s,0,0,W,W);const p=(wx,wz)=>[(wx/CELL-ox)*s,(wz/CELL-oz)*s];
  {const zr=zoneR();if(zr<1e6&&camp){const cp=campC(),[a,c]=p(cp.x,cp.z);x.save();x.fillStyle='rgba(20,12,4,.55)';x.beginPath();x.rect(0,0,W,W);x.arc(a,c,zr/CELL*s,0,Math.PI*2,true);x.fill('evenodd');x.strokeStyle='#ffcf6a';x.lineWidth=2;x.beginPath();x.arc(a,c,zr/CELL*s,0,Math.PI*2);x.stroke();x.restore()}}
- if(full)for(const b of buildings)if(b.search&&!b.searched){const[a,c]=p(b.door.x,b.door.z);x.fillStyle='#ffd23f';x.fillRect(a-1,c-1,2.5,2.5)}
+ if(full)for(const b of buildings)if(b.search&&!b.searched){const[a,c]=p(b.door.x,b.door.z);const pt=PART_SRC.includes(b.type)&&!partFrom.includes(b.type)&&!radioBuilt;x.fillStyle=pt?'#5fd0c8':'#ffd23f';x.fillRect(a-(pt?2:1),c-(pt?2:1),pt?5:2.5,pt?5:2.5)}
  for(const st of structs){const[a,c]=p(st.cx*CELL,st.cz*CELL);x.fillStyle=st.t==='camp'?'#ffe066':'#ff9a3c';const w=(st.t==='camp'?2:1)*s;x.fillRect(a,c,Math.max(2,w),Math.max(2,w))}
  for(const n of npcs){if(n.dead||n.away)continue;if(!n.rec&&!n.seen&&!full)continue;const[a,c]=p(n.x,n.z);x.fillStyle=n.rec?'#b8f0a0':'#3ce06a';x.beginPath();x.arc(a,c,full?3:3.2,0,7);x.fill()}
  for(const z of zombies){if(z.dead||z.gone)continue;if(!z.horde&&dist(z,player)>55)continue;const[a,c]=p(z.x,z.z);x.fillStyle=z.horde?'#ff2a1a':'#d9453a';x.fillRect(a-1.2,c-1.2,2.5,2.5)}
@@ -1182,10 +1310,10 @@ function drawMap(cv,full){const x=cv.getContext('2d'),W=cv.width;x.imageSmoothin
  if(full){x.fillStyle='#3b2210';x.font='700 15px Nunito,sans-serif';x.fillText('N',W/2-5,16);x.fillText('City',(CITY.x+8)*s,(CITY.z-10)*s)}}
 
 /* ================= SAVE / LOAD ================= */
-const SAVE_KEY='deadacres_save_v2';
+const SAVE_KEY='deadacres_save_v3';
 function serialize(){return JSON.stringify({v:1,log:history.slice(-120),tut,tutNight,day,t:dayT,kills,searchedCount,p:{x:player.x,z:player.z,hp:player.hp,hunger:player.hunger,mode:player.mode},res,bag:state.bag,eq:state.eq,
  st:structs.map(s=>[s.t,s.cx,s.cz,Math.round(s.hp),+s.grow.toFixed(3),s.base?1:0,s.sup?1:0,s.lv||1]),bp:blueprints.map(b=>[b.t,b.cx,b.cz]),npcs:npcs.filter(n=>!n.dead).map(n=>({name:n.name,x:+n.x.toFixed(1),z:+n.z.toFixed(1),hp:n.hp,job:n.job,rec:n.rec,look:n.look,away:n.away,scav:n.scav,eq:n.eq,sup:n.sup})),
- nd:nodes.map((n,i)=>n.amt!==n.amt0?[i,n.amt]:null).filter(Boolean),bs:buildings.filter(b=>b.searched).map(b=>b.id),gl:groundLoot.filter(l=>!l.dyn&&l.taken).map(l=>l.i)})}
+ nd:nodes.map((n,i)=>n.amt!==n.amt0?[i,n.amt]:null).filter(Boolean),bs:buildings.filter(b=>b.searched).map(b=>b.id),pf:partFrom,rb:radioBuilt,rd:rescueDay,gl:groundLoot.filter(l=>!l.dyn&&l.taken).map(l=>l.i)})}
 function saveGame(auto){if(isNight()&&!auto){$('saveinfo').textContent="You can't save while it's dark. Make it to morning.";return}try{lastSave=serialize();localStorage.setItem(SAVE_KEY,lastSave);if(!auto)$('saveinfo').textContent='Game saved.';else msg('Progress saved.')}catch(e){if(!auto)$('saveinfo').textContent='Saving is not available in this browser.'}}
 function readSave(){try{return localStorage.getItem(SAVE_KEY)}catch(e){return null}}
 function clearSave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}lastSave=null}
@@ -1195,9 +1323,9 @@ function clearDynamic(){for(const b of blueprints.slice())removeBlueprint(b);for
 function resetWorld(){for(const n of nodes){n.amt=n.amt0;if((n.t==='tree'||n.t==='rock'||n.t==='wreck'||n.t==='bush'||n.t==='iron'))block[n.c]=1;nodeVisual(n)}for(const b of buildings){b.searched=false;markerVisual(b)}
  lootDefs.forEach((d,i)=>{const m=lootMesh(d.it[0]);m.position.set(d.x,0,d.z);scene.add(m);groundLoot.push({x:d.x,z:d.z,it:d.it,m,i})})}
 function newGame(data){clearDynamic();resetWorld();state={bag:[],eq:{melee:{id:'knife'},gun:{id:'pistol',mag:12},head:null,body:null,outfit:{id:'plaid'},feet:null}};
- history=[];logEl.classList.remove('hide');res={wood:2,stone:0,scrap:3,cloth:2,food:4,p9:12,bandage:1,medkit:0};tut=0;tutNight=false;tutChop=false;day=1;dayT=.08;kills=0;noisePts=0;hordeTonight=false;hordeAt=-1;searchedCount=0;elapsed=0;
+ history=[];logEl.classList.remove('hide');res={wood:2,stone:0,scrap:3,cloth:2,food:4,p9:12,bandage:1,medkit:0};partFrom=[];radioBuilt=false;rescueDay=-1;finalWave=-1;removeChopper();tut=0;tutNight=false;tutChop=false;day=1;dayT=.08;kills=0;noisePts=0;hordeTonight=false;hordeAt=-1;searchedCount=0;elapsed=0;
  addStruct('camp',START.x,START.z);player=newPlayer();
- if(data){history=data.log||[];tut=data.tut??3;tutNight=data.tutNight??true;day=data.day;dayT=data.t;kills=data.kills;searchedCount=data.searchedCount||0;res=data.res;res.p9=(res.p9||0)+(res.shell||0)+(res.rifle||0);delete res.shell;delete res.rifle;state.bag=data.bag;state.eq=data.eq;Object.assign(player,{x:data.p.x,z:data.p.z,hp:data.p.hp,hunger:data.p.hunger,mode:data.p.mode});
+ if(data){history=data.log||[];tut=data.tut??3;tutNight=data.tutNight??true;day=data.day;dayT=data.t;kills=data.kills;searchedCount=data.searchedCount||0;partFrom=data.pf||[];radioBuilt=!!data.rb;rescueDay=data.rd??-1;res=data.res;res.p9=(res.p9||0)+(res.shell||0)+(res.rifle||0);delete res.shell;delete res.rifle;state.bag=data.bag;state.eq=data.eq;Object.assign(player,{x:data.p.x,z:data.p.z,hp:data.p.hp,hunger:data.p.hunger,mode:data.p.mode});
   for(const[t,cx,cz]of data.bp||[])addBlueprint(t,cx,cz);
   for(const[t,cx,cz,hp,gr,mt,sp,lv]of data.st){if(t==='camp'){if(lv>1)setHomeLv(camp,lv);camp.hp=Math.min(hp,camp.max);continue}const base=mt?sAt[idx(cx,cz)]:null;if(mt&&!base)continue;const s=addStruct(t,cx,cz,hp,base);s.grow=gr;if(sp)supTurret(s);if(t==='turret'){setTurretLv(s,lv||4);s.hp=Math.min(hp,s.max)}if(WUP[t]&&lv>1){setWallLv(s,lv);s.hp=Math.min(hp,s.max)}if(t==='shelter'&&lv>1){setHomeLv(s,lv);s.hp=Math.min(hp,s.max)}}
   for(const n of data.npcs){const m=newNPC(n.x,n.z,n.rec,n);if(n.rec)m.seen=true}
@@ -1207,7 +1335,16 @@ function newGame(data){clearDynamic();resetWorld();state={bag:[],eq:{melee:{id:'
  zoneShown=day>=ZONE_DAYS[1]?2:day>=ZONE_DAYS[0]?1:0;updateLook();computeFF();for(let k=0;k<8;k++)popManage();running=true;gameOver=false;paused=false;
  ['start','over','pause'].forEach(i=>$(i).classList.add('hide'));$('hud').classList.remove('hide');$('menubar').classList.remove('hide');$('logtab').classList.remove('hide');canvas.focus();updateHUD();
  if(!data){updateHUD();tip('Welcome to Dead Acres',WELCOME,true)}else msg(`Welcome back. Day ${day}.`)}
-function endGame(why){if(gameOver)return;gameOver=true;MUS.want='title';running=false;clearSave();$('overt').textContent=why.includes('camp')?'Camp lost':'You died';$('overs').textContent=`${why} You survived ${day} day${day>1?'s':''}, killed ${kills} zombies and kept ${recruited().length} survivor${recruited().length===1?'':'s'} alive.`;setTimeout(()=>$('over').classList.remove('hide'),900);$('hud').classList.add('hide');$('menubar').classList.add('hide');$('logtab').classList.add('hide');$('logbox').classList.add('hide');buildMode=false;$('buildbar').classList.add('hide')}
+function callRescue(){radioBuilt=true;rescueDay=dayT>=.5?day+2:day+1;banner('A pilot answered!');sfx('alarm');msg(`The rescue chopper lands at dawn on day ${rescueDay}. That night every zombie around will come for you. Get ready.`,'#9ff0e8');makeNoise(player.x,player.z,30,20)}
+function removeChopper(){if(chopper){scene.remove(chopper.g);chopper=null}}
+function winGame(){if(gameOver)return;const g=new THREE.Group();part(1.8,1.5,3.6,0x2f4a2a,0,0,0,g,true);part(.5,.5,3.2,0x2f4a2a,0,.25,-3,g,true);part(1.4,.8,1.2,0x9fd3ea,0,.2,1.5,g,true);for(const x of[-.9,.9])part(.12,.12,3,0x222222,x,-1,0,g,true);const rot=new THREE.Group();rot.position.y=1;part(9,.08,.3,0x222222,0,0,0,rot,true);part(.3,.08,9,0x222222,0,0,0,rot,true);g.add(rot);
+ g.position.set(player.x+4,40,player.z+3);scene.add(g);chopper={g,rot,t:0,riders:recruited().filter(n=>!n.dead)};
+ banner('The chopper is here!');sfx('alarm');for(const z of zombies)if(!z.dead&&!z.gone&&dist(z,player)<14)damageZombie(z,999,0,0);endGame('won')}
+function updateChopper(dt){if(!chopper)return;chopper.t+=dt;chopper.rot.rotation.y+=dt*22;const c=chopper.g.position;c.y=Math.max(1.6,40-chopper.t*11);
+ if(chopper.t>2.6&&chopper.t<4.5)for(const n of chopper.riders){const dx=c.x-n.x,dz=c.z-n.z,d=Math.hypot(dx,dz);if(d>.8){n.x+=dx/d*Math.min(d,dt*9);n.z+=dz/d*Math.min(d,dt*9);n.h.g.position.set(n.x,0,n.z);n.h.g.rotation.y=Math.atan2(dx,dz)}else n.h.g.visible=false}
+ if(chopper.t>4.5){c.y=1.6+(chopper.t-4.5)*6;player.h.g.visible=false;for(const n of chopper.riders)n.h.g.visible=false}}
+function finishScore(won){const sc=day*100+kills*5+recruited().length*50+searchedCount*10+(won?2000:0);let best=0;try{best=+localStorage.getItem('deadacres_best')||0;if(sc>best)localStorage.setItem('deadacres_best',sc)}catch(e){}return`Score ${sc}${sc>best?' · new best!':` · best ${best}`}`}
+function endGame(why){if(gameOver)return;gameOver=true;MUS.want='title';running=false;clearSave();const won=why==='won',rc=recruited().length;$('overt').textContent=won?'Rescued!':why.includes('camp')?'Camp lost':'You died';$('overs').textContent=won?`The chopper got you out at dawn on day ${day}. You killed ${kills} zombies and brought ${rc} survivor${rc===1?'':'s'} out with you. ${finishScore(true)}`:`${why} You survived ${day} day${day>1?'s':''}, killed ${kills} zombies and kept ${rc} survivor${rc===1?'':'s'} alive. ${finishScore(false)}`;setTimeout(()=>$('over').classList.remove('hide'),won?6500:900);if(typeof touchAtk!=='undefined'){touchAtk=false;$('touch').classList.add('hide')}$('hud').classList.add('hide');$('menubar').classList.add('hide');$('logtab').classList.add('hide');$('logbox').classList.add('hide');buildMode=false;document.body.classList.remove('building');$('buildbar').classList.add('hide')}
 
 /* ================= INPUT ================= */
 addEventListener('keydown',e=>{if(e.code==='Tab'||e.code==='Space')e.preventDefault();if(e.code==='Escape'&&!$('settings').classList.contains('hide')){$('settings').classList.add('hide');return}if(e.repeat&&e.code!=='Space')return;K[e.code]=true;if(!running)return;
@@ -1235,13 +1372,15 @@ function heal(kind){if(player.hp>=maxHP()){msg('You are at full health.');return
  else if(res.medkit>0){res.medkit--;player.hp=Math.min(maxHP(),player.hp+70);sfx('pick');msg('Used a medkit (+70 health).','#b8f0a0')}
  else msg('No bandages or medkits. Craft bandages from 2 cloth (C).');if(uiOpen==='inv')renderInv();updateHUD()}
 function eat(){if(player.hunger>95){msg("You're not hungry.");return}if(res.food>0){res.food--;player.hunger=Math.min(100,player.hunger+30);sfx('pick');msg('You eat some food.')}else msg('No food. Pick berries or search houses.');if(uiOpen==='inv')renderInv();updateHUD()}
-function toggleBuild(){buildMode=!buildMode;$('buildbar').classList.toggle('hide',!buildMode);if(buildMode)renderBuildBar()}
+function toggleBuild(){buildMode=!buildMode;document.body.classList.toggle('building',buildMode);if(!buildMode)rmMode=false;$('buildbar').classList.toggle('hide',!buildMode);if(buildMode)renderBuildBar()}
 function togglePause(){paused=!paused;$('pause').classList.toggle('hide',!paused);$('saveinfo').textContent=isNight()?"Saving is only possible in daylight.":'';$('bsave').disabled=isNight()}
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 let rdrag=0;
-canvas.addEventListener('pointerdown',e=>{initAudio();canvas.focus();if(e.button===0){mouse.down=true;dragFrom=null}if(e.button===2){mouse.rdown=true;rdrag=0;mouse.lx=e.clientX}});
-addEventListener('pointerup',e=>{if(e.button===0){mouse.down=false;if(player)player.fired=false;dragFrom=null}if(e.button===2){if(buildMode&&rdrag<6&&running)demolish();mouse.rdown=false}});
-addEventListener('pointermove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;mouse.ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);if(mouse.rdown){const dx=e.clientX-mouse.lx;rdrag+=Math.abs(dx);camYaw-=dx*.006;mouse.lx=e.clientX}
+canvas.addEventListener('pointerdown',e=>{initAudio();canvas.focus();setTouch(e.pointerType==='touch'||(e.pointerType==='pen'&&touchMode));mouse.x=e.clientX;mouse.y=e.clientY;mouse.ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);
+ if(touchMode){if(!buildMode||!running||paused||uiOpen)return;if(rmMode){pendingRm=true;return}}
+ if(e.button===0){mouse.down=true;dragFrom=null}if(e.button===2){mouse.rdown=true;rdrag=0;mouse.lx=e.clientX}});
+addEventListener('pointerup',e=>{if(e.pointerType!=='mouse'&&e.target!==canvas)return;if(e.button===0){mouse.down=false;if(player)player.fired=false;dragFrom=null}if(e.button===2){if(buildMode&&rdrag<6&&running)demolish();mouse.rdown=false}});
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&(e.movementX||e.movementY)&&!COARSE)setTouch(false);if(e.pointerType!=='mouse'&&e.target!==canvas)return;mouse.x=e.clientX;mouse.y=e.clientY;mouse.ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);if(mouse.rdown){const dx=e.clientX-mouse.lx;rdrag+=Math.abs(dx);camYaw-=dx*.006;mouse.lx=e.clientX}
  const xh=$('xhair');xh.style.left=e.clientX+'px';xh.style.top=e.clientY+'px'});
 canvas.addEventListener('wheel',e=>{e.preventDefault();camDist=clamp(camDist+e.deltaY*.02,16,48)},{passive:false});
 $('bres').onclick=togglePause;$('bsave').onclick=()=>saveGame(false);$('bquit').onclick=()=>{paused=false;running=false;$('pause').classList.add('hide');$('hud').classList.add('hide');$('menubar').classList.add('hide');$('logtab').classList.add('hide');$('logbox').classList.add('hide');$('buildbar').classList.add('hide');buildMode=false;showStart()};
@@ -1264,9 +1403,9 @@ function updateZone(dt){const r=zoneR(),cp=campC();zWall.visible=zRing.visible=r
 let tut=0,tutNight=false,tutChop=false,tutScan=0,tutTarget=null;
 const tArrow=new THREE.Mesh(new THREE.ConeGeometry(.55,1.1,4),new THREE.MeshBasicMaterial({color:0xffd23f,depthTest:false,transparent:true}));tArrow.rotation.x=Math.PI;tArrow.renderOrder=12;tArrow.visible=false;scene.add(tArrow);
 const TUT_STEPS=[()=>'Walk to a tree (follow the gold arrow) and hold Space to chop it',()=>`Keep chopping until you have 8 wood (${res.wood||0}/8)`,()=>'Press B, pick 8 · Workbench, and click near your camp'];
-function tip(title,html,skip){closePanels();$('tipt').textContent=title;$('tipb').innerHTML=html;$('tipskip').classList.toggle('hide',!skip);uiOpen='tip';$('tip').classList.remove('hide');mouse.down=false;for(const k in K)K[k]=false}
+function tip(title,html,skip){closePanels();$('tipt').textContent=title;$('tipb').innerHTML=tt(html);$('tipskip').classList.toggle('hide',!skip);uiOpen='tip';$('tip').classList.remove('hide');mouse.down=false;for(const k in K)K[k]=false}
 $('tipok').addEventListener('click',closePanels);$('tipskip').addEventListener('click',()=>{tut=3;tutNight=true;closePanels()});
-const WELCOME=`<p>You've made camp on the edge of a dead town: a torn tent, a campfire and not much else. Food is scarce and the nights are long. Everything you build will have to come from what you can find.</p><p>Your first job is to build a <b>workbench</b>:</p><ul><li>Walk up to a tree and <b>hold Space</b> to chop it. A gold arrow points to the nearest one.</li><li>Collect <b>8 wood</b>. You already carry 3 scrap.</li><li>Press <b>B</b> to open build mode, pick the <b>Workbench</b>, and click to place it near camp.</li></ul><p>Move with <b>WASD</b>, aim with the mouse. The clock in the top left shows how long until nightfall.</p><p>For now you can only explore the outskirts inside the golden haze: a few houses and one farm. More of the map opens on <b>day 3</b>, and all of it on <b>day 6</b>.</p>`;
+const WELCOME=`<p>You've made camp on the edge of a dead town: a torn tent, a campfire and not much else. Food is scarce and the nights are long. Everything you build will have to come from what you can find.</p><p>Your first job is to build a <b>workbench</b>:</p><ul><li>Walk up to a tree and <b>hold Space</b> to chop it. A gold arrow points to the nearest one.</li><li>Collect <b>8 wood</b>. You already carry 3 scrap.</li><li>Press <b>B</b> to open build mode, pick the <b>Workbench</b>, and click to place it near camp.</li></ul><p>Move with <b>WASD</b>, aim with the mouse. The clock in the top left shows how long until nightfall.</p><p>For now you can only explore the outskirts inside the golden haze: a few houses and one farm. More of the map opens on <b>day 3</b>, and all of it on <b>day 6</b>.</p><p><b>The way out:</b> find 3 radio parts in town (police station, hardware store, clinic), build a radio and hold out until the rescue chopper lands.</p>`;
 const WB_TEXT=`<p>Nice work! The workbench is where your camp starts to get serious.</p><ul><li><b>Crafting (C):</b> stand next to the workbench to turn scrap into ammo, and bandages into medkits. You can make bandages from cloth anywhere.</li><li><b>Auto turrets</b> are now unlocked and never run out of ammo. Place them on a wall or a platform so they shoot over your fences.</li><li><b>Walls:</b> in build mode, click and drag to draw fence lines. Leave a <b>gate</b> so you and your survivors can get in and out. Zombies can't use it.</li><li><b>Materials:</b> trees give wood, rocks give stone, and wrecked cars give scrap. Hold Space on them.</li><li><b>Loot:</b> gold diamonds mark houses you haven't searched yet. Farms have shotguns and work clothes. The city has the best gear, and the most zombies.</li><li><b>Survivors</b> with a gold ! join you for 3 food. Assign them jobs from the Survivors menu (N).</li><li><b>Stay alive:</b> F eats food, H uses a bandage or medkit. Your gear and clothes are in the Character menu (Tab).</li></ul><p>Watch the clock. Be behind your walls before nightfall.</p>`;
 const NIGHT_TEXT=`<p>The dead behave differently after dark.</p><ul><li><b>By day</b> there are only a few zombies. They are slow and sleepy and only chase you if you get close.</li><li><b>At night</b> many more come out. They move faster, spot you from about twice as far away, and drift toward your campfire. Their eyes glow red.</li><li><b>Noise:</b> gunfire, crafting and building near camp fill the <b>Base noise</b> meter. If it fills, a horde comes straight for you. Melee weapons are quiet.</li><li><b>Assaults:</b> every dusk the game rolls the <b>Assault risk</b> shown at the top right. Clearing zombies around your base during the day lowers it.</li><li><b>Escaping:</b> put enough distance between you and the dead and they give up the chase. Hold Shift to sprint.</li></ul><p>Hold out until sunrise and they'll slow down again.</p>`;
 function updateTutorial(dt){
@@ -1300,13 +1439,19 @@ function renderPortrait(){if(!r2){try{r2=new THREE.WebGLRenderer({canvas:$('pvie
 /* ================= LOOP ================= */
 let last=performance.now(),shake=0,popT=0,orbit=0;
 function updateSmoke(){const t=performance.now()/1000;for(const s of smokes){s.puffs.forEach((p,k)=>{const f=(t*s.sp+k/s.puffs.length)%1;p.position.set(s.x+f*7+Math.sin(t*.3+k)*.6,s.y+f*24,s.z+f*2.5);const sc=2+f*9;p.scale.set(sc,sc,1);p.material.opacity=Math.min(f*6,1)*(1-f)*.55});s.em.material.color.setHSL(.06,1,.45+Math.sin(t*9+s.x)*.08)}}
-function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000);last=now;updateSmoke();
- if(running&&!paused&&!uiOpen&&!gameOver){elapsed+=dt;advanceTime(dt);
-  ray.setFromCamera(mouse.ndc,camera);ray.ray.intersectPlane(plane,aim);plane.constant=0;ray.ray.intersectPlane(plane,aim0);plane.constant=-1;
+const dmgNums=[];let hitStop=0;const indCv=$('ind'),indX=indCv.getContext('2d'),PV=new THREE.Vector3();
+function dmgNum(x,z,v,kill){dmgNums.push({x,z,v,t:.8,kill});if(dmgNums.length>14)dmgNums.shift()}
+function drawInd(dt){const W=innerWidth,H=innerHeight;if(indCv.width!==W||indCv.height!==H){indCv.width=W;indCv.height=H}indX.clearRect(0,0,W,H);if(!running)return;
+ indX.save();indX.textAlign='center';for(let i=dmgNums.length-1;i>=0;i--){const n=dmgNums[i];n.t-=dt||.016;if(n.t<=0){dmgNums.splice(i,1);continue}PV.set(n.x,1.8+(.8-n.t)*1.6,n.z).project(camera);if(PV.z>1)continue;
+  const sx=(PV.x+1)/2*W,sy=(1-PV.y)/2*H;indX.globalAlpha=Math.min(1,n.t*2.5);indX.font=`800 ${n.kill?30:22}px Nunito,sans-serif`;indX.lineWidth=4;indX.strokeStyle='#3b2210';indX.strokeText(n.v,sx,sy);indX.fillStyle=n.kill?'#ffd23f':'#fff8e6';indX.fillText(n.v,sx,sy)}indX.restore()}
+function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000);last=now;const rdt=dt;if(hitStop>0){hitStop-=dt;dt*=.15}updateSmoke();
+ $('touch').classList.toggle('hide',!running||gameOver||paused||!!uiOpen);
+ if(running&&!paused&&!uiOpen&&!gameOver&&!upright()){elapsed+=dt;advanceTime(dt);
+  ray.setFromCamera(mouse.ndc,camera);ray.ray.intersectPlane(plane,aim);plane.constant=0;ray.ray.intersectPlane(plane,aim0);plane.constant=-1;if(pendingRm){pendingRm=false;demolish();renderBuildBar()}if(touchMode&&!buildMode)autoAim();
   updatePlayer(dt);updateZone(dt);updateZombies(dt);updateTutorial(dt);updateNPCs(dt);updateStructs(dt);updateBuild();
   focus=buildMode?null:findFocus();
   if(focus&&focus.hold&&K.Space){holdT+=dt;if(holdT>=focus.time){focus.act();holdT=0}}else holdT=0;
-  const pr=$('prompt');if(focus){pr.classList.remove('hide');$('ptxt').textContent=`[Space] ${focus.hold?'Hold to ':''}${focus.label}`;$('pbar').classList.toggle('hide',!focus.hold||holdT<=0);$('pbi').style.width=(holdT/(focus.time||1)*100)+'%'}else pr.classList.add('hide');
+  const pr=$('prompt');if(focus){pr.classList.remove('hide');$('ptxt').textContent=touchMode?`${focus.hold?'Hold Use to ':'Tap Use: '}${focus.label}`:`[Space] ${focus.hold?'Hold to ':''}${focus.label}`;$('pbar').classList.toggle('hide',!focus.hold||holdT<=0);$('pbi').style.width=(holdT/(focus.time||1)*100)+'%'}else pr.classList.add('hide');
   ffTimer-=dt;if(ffDirty||ffTimer<=0){computeFF();ffTimer=2;ffPT=0}ffPT-=dt;if(ffPT<=0){ffPT=.4;if(inFF(player))computeFFP()}
   hordeCooldown-=dt;popT-=dt;if(popT<=0){popT=2.5;popManage()}
   updateFx(dt);updateRings(dt);
@@ -1317,10 +1462,10 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/
   camTarget.lerp(V3.set(player.x,0,player.z),Math.min(1,dt*8))}
  else if(!running&&player){camTarget.set(player.x,0,player.z)}
  else if(!running){orbit+=dt*.05;const cp=campC();camTarget.set(cp.x,0,cp.z);camYaw=.55+Math.sin(orbit)*.6}
- if(running||camp)updateLight();
+ if(running||camp)updateLight();updateChopper(dt);
  shake=Math.max(0,shake-dt*2.5);const sx=(R()-.5)*shake,sz=(R()-.5)*shake;
  camera.position.set(camTarget.x+Math.sin(camYaw)*Math.cos(camPitch)*camDist+sx,Math.sin(camPitch)*camDist,camTarget.z+Math.cos(camYaw)*Math.cos(camPitch)*camDist+sz);camera.lookAt(camTarget.x,1,camTarget.z);
- renderer.render(scene,camera);if(uiOpen==='inv'&&player)renderPortrait()}
+ renderer.render(scene,camera);if(uiOpen==='inv'&&player)renderPortrait();drawInd(paused||uiOpen?0:rdt)}
 
 /* ================= BOOT ================= */
 function boot(hot){
@@ -1329,7 +1474,7 @@ function boot(hot){
  if(hot&&hot.save){lastSave=hot.save}
  $('bnew').disabled=false;$('loading').textContent='';showStart();requestAnimationFrame(frame);
  window.claude?.hot?.snapshot?.(()=>({save:running&&!isNight()?serialize():lastSave}));
- window.__dead={get state(){return{day,dayT,zombies:zombies.length,structs:structs.length,npcs:npcs.length,res,player,eq:state?.eq,look:updateLook}},newGame,addStruct,spawnHorde,spawnZombie,dropLoot,aim,spawnBoss,nodes,setDay:d=>{day=d},get mus(){return{mode:MUS.mode,want:MUS.want,step:MUS.step,on:MUS.on,t:AC&&AC.currentTime}},buildings,newNPC,dbg:()=>({ffP,ff,ffo,FS,inP:inFF(player),ffNext,lineBlockedZ,sAt,blk:block,dijk,G}),get kills(){return kills},setT:t=>{dayT=t}};
+ window.__dead={get state(){return{day,dayT,zombies:zombies.length,structs:structs.length,npcs:npcs.length,res,player,eq:state?.eq,look:updateLook}},newGame,addStruct,spawnHorde,spawnZombie,dropLoot,aim,spawnBoss,nodes,setDay:d=>{day=d},get mus(){return{mode:MUS.mode,want:MUS.want,step:MUS.step,on:MUS.on,t:AC&&AC.currentTime}},buildings,newNPC,dbg:()=>({ffP,ff,ffo,FS,inP:inFF(player),ffNext,lineBlockedZ,sAt,blk:block,dijk,G}),get kills(){return kills},setT:t=>{dayT=t},searchB,get radio(){return{partFrom,radioBuilt,rescueDay,gameOver,chopper:!!chopper,dmgNums:dmgNums.length,touchMode}},zlist:()=>zombies,setTouch,get autoTgt(){return autoTgt},winGame};
 }
 try{if(!window.THREE)throw new Error('3D engine failed to load');const go=()=>{const h=window.claude?.hot;if(h&&h.ready)h.ready(d=>boot(d||{}));else boot(h?.data??{})};const fl=document.fonts?Promise.all(['700 30px Nunito','600 26px Nunito','600 20px Fredoka'].map(f=>document.fonts.load(f))):Promise.resolve();Promise.race([fl,new Promise(r=>setTimeout(r,2500))]).then(go,go)}
 catch(err){$('loading').textContent='Could not start the game: '+err.message}
