@@ -58,6 +58,7 @@ button:disabled{opacity:.45;cursor:default}
 #prompt{position:absolute;left:50%;top:62%;transform:translateX(-50%);padding:6px 14px;font-weight:600;font-size:16px;text-align:center;min-width:200px}
 #prompt .bar{height:8px;margin-top:5px}
 #banner{font-family:Fredoka,Nunito,sans-serif;position:absolute;left:50%;top:20%;transform:translateX(-50%);font-size:clamp(22px,4vw,40px);font-weight:700;color:#ffe3c0;text-shadow:0 3px 0 #6b1d10,0 0 18px #c9442f;text-align:center;transition:opacity .8s;opacity:0;white-space:nowrap}
+#bossbar{position:absolute;left:50%;top:62px;transform:translateX(-50%);width:min(420px,70vw);padding:6px 12px;text-align:center;font-size:15px}
 #xhair{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border:2px solid rgba(255,245,220,.85);border-radius:50%;box-shadow:0 0 0 1px #0006}
 #vign{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(170,20,10,.55));opacity:0;transition:opacity .25s}
 </style>
@@ -89,6 +90,7 @@ button:disabled{opacity:.45;cursor:default}
   </div>
   <div id="prompt" class="panel hide"><span id="ptxt"></span><div class="bar hide" id="pbar"><i id="pbi" style="background:#4f9a35"></i></div></div>
   <div id="banner"></div>
+  <div id="bossbar" class="panel hide"><b id="bossname"></b><div class="bar" style="height:14px"><i id="bossb" style="background:#c9442f;width:100%"></i></div></div>
 </div>
 
 <style>
@@ -186,7 +188,7 @@ button:disabled{opacity:.45;cursor:default}
 <label for="s_transMin">Dusk and dawn length <b id="v_transMin"></b><input type="range" id="s_transMin" min=".5" max="3" step=".5"></label>
 <label for="s_music">Music volume <b id="v_music"></b><input type="range" id="s_music" min="0" max="100" step="5"></label>
 <label for="s_sfx">Sound effects volume <b id="v_sfx"></b><input type="range" id="s_sfx" min="0" max="100" step="5"></label>
-</div><p style="font-size:14px">Difficulty changes how hard zombies hit, how tough they are, and the odds of a nightly assault. Daytime lasts 5 minutes on days 1–2, 6 minutes on days 3–5 and 7 minutes from day 6, scaled by the daytime slider. Nights get 30 seconds longer every 5 days, up to 5 minutes. Changes apply right away and are remembered in this browser.</p></div>
+</div><p style="font-size:14px">Difficulty changes how hard zombies hit, how tough they are, and the odds of a nightly assault. Daytime lasts 5 minutes on days 1–2, 6 minutes on days 3–5 and 7 minutes from day 6, scaled by the daytime slider. Nights get 30 seconds longer every night, up to 5 minutes. Changes apply right away and are remembered in this browser.</p></div>
 <canvas id="bigmap" class="panel hide" width="520" height="520" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,90vmin);height:min(520px,90vmin);image-rendering:pixelated"></canvas>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -196,7 +198,7 @@ const $=id=>document.getElementById(id);
 const CELL=2,G=220,WS=G*CELL,SEED=20261217;
 const SET={diff:1,dens:100,horde:100,dayScale:100,nightMin:2,transMin:1,music:45,sfx:70};try{Object.assign(SET,JSON.parse(localStorage.getItem('deadacres_settings')||'{}'))}catch(e){}
 const SEGS=[[0,.55,'day'],[.55,.62,'trans'],[.62,.93,'night'],[.93,1,'trans']];
-function nightSec(){const cap=Math.max(5,SET.nightMin);return Math.min(cap,SET.nightMin+.5*Math.floor((Math.max(1,day)-1)/5))*60}
+function nightSec(){const cap=Math.max(5,SET.nightMin);return Math.min(cap,SET.nightMin+.5*(Math.max(1,day)-1))*60}
 function dayMinutes(){return(day<ZONE_DAYS[0]?5:day<ZONE_DAYS[1]?6:7)*SET.dayScale/100}
 function segDur(k){return k==='day'?dayMinutes()*60:k==='trans'?SET.transMin*60:nightSec()}
 function cycleLen(){return segDur('day')+2*segDur('trans')+segDur('night')}
@@ -277,7 +279,8 @@ const RECIPES=[
  {n:'Medkit',out:{medkit:1},cost:{bandage:2,scrap:1},wb:1},
  {n:'Ammo ×12',out:{p9:12},cost:{scrap:3},wb:1},
   ];
-const ZT={walker:{hp:60,spd:2.2,dspd:.7,dmg:10,r:.45,sc:1,skin:0x8fae74,wall:1},runner:{hp:40,spd:4.3,dspd:1,dmg:7,r:.4,sc:.92,skin:0xa7b98a,wall:.8},brute:{hp:260,spd:1.7,dspd:.5,dmg:24,r:.75,sc:1.5,skin:0x6d8560,wall:2.6}};
+const ZT={walker:{hp:60,spd:2.2,dspd:.7,dmg:10,r:.45,sc:1,skin:0x8fae74,wall:1},runner:{hp:40,spd:4.3,dspd:1,dmg:7,r:.4,sc:.92,skin:0xa7b98a,wall:.8},brute:{hp:260,spd:1.7,dspd:.5,dmg:24,r:.75,sc:1.5,skin:0x6d8560,wall:2.6},
+ screamer:{hp:45,spd:3.2,dspd:.9,dmg:6,r:.4,sc:.95,skin:0xcfcba2,wall:.5},armored:{hp:140,spd:1.9,dspd:.6,dmg:14,r:.5,sc:1.08,skin:0x7f9a6a,wall:1.2,arm:.6},tank:{hp:1500,spd:1.6,dspd:1,dmg:40,r:.95,sc:2.6,skin:0x56684a,wall:6,arm:.2}};
 const NAMES=['Maya','Hank','Rosa','Eli','June','Otis','Priya','Walt','Nadia','Gus','Ivy','Theo','Bea','Cal','Lena','Moe','Ruth','Abe','Dot','Finn'];
 const SKINS=[0xf2c9a0,0xe0a87a,0xb97a52,0x8a5634,0xf6d7b8],HAIRS=[0x3b2414,0x6b3e1f,0xd9a54a,0x1e1a18,0xa63e22,0x8a8a8a],SHIRTS=[0x4a8fd6,0xd6694a,0x6aa84f,0xe0b84a,0x8a5fb8,0x3fa39a,0xd65a8a],PANTS=[0x3a4a6a,0x5a4632,0x2e2e36,0x4a5a3a];
 
@@ -545,14 +548,14 @@ function musicTick(){if(!AC||!MUS.on||!MUS.bus)return;const now=AC.currentTime;i
   try{playStep(MUS.step%16,MUS.next)}catch(e){}
   MUS.next+=60/MUS.tempo/4;MUS.step++;if(MUS.step%16===0){MUS.bar++;if(MUS.bar%8===0)MUS.phrase=mkPhrase(MUS.mode)}}}
 setInterval(musicTick,60);
-function musicMood(){if(!running||gameOver)return'title';let chase=0,horde=false;const cp=campC();for(const z of zombies){if(z.dead||z.gone)continue;if(z.horde&&(dist(z,player)<110||Math.hypot(z.x-cp.x,z.z-cp.z)<110))horde=true;if(z.state==='chase'&&z.tgt===player&&dist(z,player)<25)chase++}
+function musicMood(){if(!running||gameOver)return'title';let chase=0,horde=false;const cp=campC();for(const z of zombies){if(z.dead||z.gone)continue;if(z.horde&&(dist(z,player)<110||Math.hypot(z.x-cp.x,z.z-cp.z)<110))horde=true;if(z.boss)horde=true;if(z.state==='chase'&&z.tgt===player&&dist(z,player)<25)chase++}
  return horde||chase>=4?'danger':isNight()?'night':'day'}
 const wakeAudio=()=>{initAudio();removeEventListener('pointerdown',wakeAudio);removeEventListener('keydown',wakeAudio)};addEventListener('pointerdown',wakeAudio);addEventListener('keydown',wakeAudio);
 function noiseBuf(){if(noiseBuf.b)return noiseBuf.b;const b=AC.createBuffer(1,AC.sampleRate*.6,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return noiseBuf.b=b}
 function sfx(t,vol=1){if(!AC)return;try{const now=AC.currentTime,g=AC.createGain();g.connect(master);
  const nz=(dur,f,q,v)=>{const s=AC.createBufferSource();s.buffer=noiseBuf();const fl=AC.createBiquadFilter();fl.type='lowpass';fl.frequency.value=f;fl.Q.value=q||1;s.connect(fl);fl.connect(g);g.gain.setValueAtTime(v*vol,now);g.gain.exponentialRampToValueAtTime(.001,now+dur);s.start(now);s.stop(now+dur)};
  const tone=(f1,f2,dur,v,type='square')=>{const o=AC.createOscillator();o.type=type;o.frequency.setValueAtTime(f1,now);o.frequency.exponentialRampToValueAtTime(f2,now+dur);o.connect(g);g.gain.setValueAtTime(v*vol,now);g.gain.exponentialRampToValueAtTime(.001,now+dur);o.start(now);o.stop(now+dur)};
- ({pistol:()=>nz(.18,2400,1,.9),smg:()=>nz(.09,2600,1,.6),shotgun:()=>nz(.4,1400,1,1.2),rifle:()=>nz(.35,3200,2,1.1),swing:()=>nz(.12,900,4,.35),hit:()=>tone(160,60,.12,.4,'triangle'),chop:()=>tone(220,90,.1,.35,'triangle'),pick:()=>tone(660,990,.12,.25),build:()=>tone(140,70,.15,.45,'square'),groan:()=>tone(120+Math.random()*40,70,.6,.18,'sawtooth'),alarm:()=>tone(330,220,1.2,.35,'sawtooth'),hurt:()=>tone(300,120,.2,.35,'sawtooth'),bow:()=>nz(.08,1800,3,.25),click:()=>tone(900,700,.05,.2),turret:()=>nz(.08,3000,1,.45)}[t]||(()=>{}))()}catch(e){}}
+ ({pistol:()=>nz(.18,2400,1,.9),smg:()=>nz(.09,2600,1,.6),shotgun:()=>nz(.4,1400,1,1.2),rifle:()=>nz(.35,3200,2,1.1),swing:()=>nz(.12,900,4,.35),hit:()=>tone(160,60,.12,.4,'triangle'),chop:()=>tone(220,90,.1,.35,'triangle'),pick:()=>tone(660,990,.12,.25),build:()=>tone(140,70,.15,.45,'square'),groan:()=>tone(120+Math.random()*40,70,.6,.18,'sawtooth'),alarm:()=>tone(330,220,1.2,.35,'sawtooth'),hurt:()=>tone(300,120,.2,.35,'sawtooth'),bow:()=>nz(.08,1800,3,.25),click:()=>tone(900,700,.05,.2),scream:()=>{tone(700,1500,.9,.3,'sawtooth');nz(.8,4000,2,.4)},roar:()=>{tone(90,38,1.3,.7,'sawtooth');nz(.9,500,1,.6)},turret:()=>nz(.08,3000,1,.45)}[t]||(()=>{}))()}catch(e){}}
 
 /* ================= HELPERS ================= */
 const isNight=()=>dayT>=.58&&dayT<.95;
@@ -667,12 +670,15 @@ function lineBlockedStatic(ax,az,bx,bz){const d=Math.hypot(bx-ax,bz-az),n=Math.c
 function spawnZombie(x,z,type,horde){
  const T=ZT[type],h=makeHuman({skin:T.skin,shirt:pick([0x6a5a4a,0x4a5a6a,0x5a6a4a,0x7a4a4a,0x55506a]),pants:pick([0x3a3a44,0x4a3e30,0x2e3a4a]),hair:pick([0x2a2a22,0x4a3a2a,0x6a6a5a]),shoe:0x2a2a2a,eye:0xff3b2a,own:true});
  h.g.scale.setScalar(T.sc);h.armL.rotation.x=h.armR.rotation.x=-1.35;scene.add(h.g);
+ if(type==='armored'){h.vest.visible=true;h.vest.material.color.setHex(0x1f2c48);h.hat.add(hatMesh('riothelm'));h.hair.visible=false}
+ if(type==='screamer'){h.g.scale.set(T.sc*.82,T.sc*1.05,T.sc*.82);h.body.material.color.setHex(0xe8e0d0)}
+ if(type==='tank'){h.body.material.color.setHex(0x7a2a22);h.sleeves.forEach(m=>m.material.color.setHex(0x56684a));h.hair.visible=false}
  const zz={x,z,type,T,hp:T.hp*(1+(day-1)*.04)*DIFF[SET.diff].hp,h,state:horde?'horde':'wander',horde:!!horde,night:isNight(),r:T.r,wt:0,dir:R()*6.28,idle:0,atk:0,think:R()*.3,flash:0,dead:0,stuck:0,side:0,sideT:0,px:x,pz:z,tgt:null};
  zombies.push(zz);return zz}
 function removeZombie(z){scene.remove(z.h.g);z.h.g.traverse(o=>{if(o.isMesh)o.material.dispose()});z.gone=true}
-function damageZombie(z,d,kx,kz,src){if(z.dead||z.gone)return;z.hp-=d;z.flash=.12;z.x+=kx*.25;z.z+=kz*.25;burst(z.x,1.2,z.z,0x8a1a12,4,3.5);
+function damageZombie(z,d,kx,kz,src){if(z.dead||z.gone)return;const ar=z.T.arm||0;z.hp-=d*(1-ar);z.flash=.12;const kb=z.boss?.03:.25;z.x+=kx*kb;z.z+=kz*kb;burst(z.x,1.2*z.T.sc,z.z,ar>=.5?0xd8d8d8:0x8a1a12,4,3.5);
  if(src==='p'&&z.state!=='chase'){z.state='chase';z.tgt=player}
- if(z.hp<=0){z.dead=1.4;kills++;sfx('hit');if(R()<.09){const it=pick([['p9',rint(2,6)],['scrap',rint(1,2)],['cloth',rint(1,2)],['food',1],['p9',rint(2,4)]]);dropLoot(z.x,z.z,it)}}}
+ if(z.hp<=0){z.dead=1.4;kills++;sfx('hit');if(z.boss){banner('The Tank is down!');msg('You brought down The Tank! It dropped a pile of supplies.','#b8f0a0');for(const it of[['p9',25+bossWeek()*10],['scrap',15+bossWeek()*5],['stone',10],['medkit',1+Math.floor(bossWeek()/2)],R()<.5?['suppressor',0]:['armyhelm',0]])dropLoot(z.x+(R()-.5)*4,z.z+(R()-.5)*4,it)}if(R()<.09){const it=pick([['p9',rint(2,6)],['scrap',rint(1,2)],['cloth',rint(1,2)],['food',1],['p9',rint(2,4)]]);dropLoot(z.x,z.z,it)}}}
 function zAggro(){const st=gearSum(state.eq,'stealth');return(isNight()?15:7.5)*(1-st)}
 function updateZombies(dt){
  const night=isNight(),cp=campC(),ag=zAggro();
@@ -684,8 +690,8 @@ function updateZombies(dt){
    else if(z.cool<=0){if(dP<(z.horde?Math.max(ag,18):ag)&&!lineBlockedStatic(z.x,z.z,player.x,player.z)){z.state='chase';z.tgt=player;if(dP<30&&R()<.5)sfx('groan',.6)}
     else for(const n of npcs){if(!n.rec||n.away||n.onTower||n.dead)continue;if(dist(z,n)<(z.horde?16:night?12:5.5)*(1-gearSum(n.eq,'stealth'))){z.state='chase';z.tgt=n;break}}}}
   let tx=z.x,tz=z.z,spd=0;const T=z.T;
-  if(z.state==='chase'){tx=z.tgt.x;tz=z.tgt.z;spd=T.spd*(night?1.15:1)}
-  else if(z.state==='horde'){tx=cp.x;tz=cp.z;spd=T.spd*.95}
+  if(z.state==='chase'){tx=z.tgt.x;tz=z.tgt.z;spd=T.spd*(night?1.15:1)*(z.spdMul||1)}
+  else if(z.state==='horde'){tx=cp.x;tz=cp.z;spd=T.spd*.95*(z.spdMul||1)}
   else if(z.state==='inv'){tx=z.ix;tz=z.iz;spd=T.spd*.8;if(Math.hypot(tx-z.x,tz-z.z)<2)z.state=z.horde?'horde':'wander'}
   else{z.wt-=dt;if(z.wt<=0){z.wt=2+R()*4;z.idle=R()<(night?.3:.55);z.dir=R()*6.28;if(night&&Math.hypot(cp.x-z.x,cp.z-z.z)<70&&R()<.6)z.dir=Math.atan2(cp.x-z.x,cp.z-z.z)+(R()-.5)}
    if(!z.idle){tx=z.x+Math.sin(z.dir)*5;tz=z.z+Math.cos(z.dir)*5;spd=T.dspd*(night?1.6:1)}}
@@ -694,20 +700,21 @@ function updateZombies(dt){
   if(spd>0&&!gameOver){let near=null;if(dP<z.r+.85)near=player;else for(const n of npcs){if(n.rec&&!n.away&&!n.dead&&!n.onTower&&dist(z,n)<z.r+.85){near=n;break}}if(near&&z.tgt!==near){z.state='chase';z.tgt=near;tx=near.x;tz=near.z;dx=tx-z.x;dz=tz-z.z;dl=Math.hypot(dx,dz)}}
   const blocked=z.state==='chase'&&lineBlockedZ(z.x,z.z,tx,tz),useP=blocked&&z.tgt===player&&inFF(player);
   const useFF=inFF(z)&&(z.state==='horde'||blocked);
-  if(useFF&&spd>0){const n=ffNext(z,useP?ffP:ff);if(n>=0){const s=sAt[n],ncx=cc(n%G),ncz=cc(Math.floor(n/G));if(s&&BD[s.t].zs&&Math.hypot(ncx-z.x,ncz-z.z)<1.95){attackS=s}else{dx=ncx-z.x;dz=ncz-z.z;dl=Math.hypot(dx,dz)}}}
+  if(useFF&&spd>0){const n=ffNext(z,useP?ffP:ff);if(n>=0){const s=sAt[n],ncx=cc(n%G),ncz=cc(Math.floor(n/G));if(s&&BD[s.t].zs&&Math.hypot(ncx-z.x,ncz-z.z)<1.5+z.r){attackS=s}else{dx=ncx-z.x;dz=ncz-z.z;dl=Math.hypot(dx,dz)}}}
   if(dl>.01&&spd>0&&!attackS){dx/=dl;dz/=dl;if(!useFF){const ax=cellOf(z.x+dx*(z.r+.5)),az=cellOf(z.z+dz*(z.r+.5));if(inG(ax,az)){const s=sAt[idx(ax,az)];if(s&&BD[s.t].zs&&z.state!=='wander')attackS=s}}}
   let slow=1;const sc=sAt[idx(clamp(cellOf(z.x),0,G-1),clamp(cellOf(z.z),0,G-1))];if(sc&&sc.t==='spikes'){slow=.45;damageZombie(z,16*dt,0,0);damageStruct(sc,3*dt)}
   z.atk-=dt;
-  if(attackS){if(z.atk<=0){z.atk=1.1;damageStruct(attackS,T.dmg*T.wall*DIFF[SET.diff].dmg);z.swing=.3;sfx('chop',.3)}spd=0;const s=attackS.mesh.position;z.face=Math.atan2(s.x-z.x,s.z-z.z)}
-  if(z.state==='chase'){const d2=dist(z,z.tgt);if(d2<z.r+.75){spd=0;if(z.atk<=0){z.atk=1.05;z.swing=.3;hurt(z.tgt,T.dmg*DIFF[SET.diff].dmg,z)}}}
+  if(attackS){if(z.atk<=0){z.atk=1.1;damageStruct(attackS,(z.dmg||T.dmg)*T.wall*DIFF[SET.diff].dmg);if(z.boss){shake=Math.max(shake,dist(z,player)<30?.3:0);sfx('roar',.25)};z.swing=.3;sfx('chop',.3)}spd=0;const s=attackS.mesh.position;z.face=Math.atan2(s.x-z.x,s.z-z.z)}
+  if(z.state==='chase'){const d2=dist(z,z.tgt);if(d2<z.r+.75){spd=0;if(z.atk<=0){z.atk=1.05;z.swing=.3;hurt(z.tgt,(z.dmg||T.dmg)*DIFF[SET.diff].dmg,z)}}}
   if(spd>0&&dl>.01){if(z.sideT>0){z.sideT-=dt;const a=Math.atan2(dx,dz)+z.side*1.3;dx=Math.sin(a);dz=Math.cos(a)}
    z.x+=dx*spd*slow*dt;z.z+=dz*spd*slow*dt;z.face=Math.atan2(dx,dz)}
   collide(z,z.r,solidZ);
   const moved=Math.hypot(z.x-z.px,z.z-z.pz);if(spd>.5&&!attackS&&moved<spd*dt*.25){z.stuck+=dt;if(z.stuck>.7){z.side=R()<.5?-1:1;z.sideT=.9;z.stuck=0}}else z.stuck=Math.max(0,z.stuck-dt);z.px=z.x;z.pz=z.z;
   // anim
+  z.shriekCd=Math.max(0,(z.shriekCd||0)-dt);if(z.type==='screamer'&&z.state==='chase'&&z.shriekCd<=0)shriek(z);
   const h=z.h;h.g.position.set(z.x,0,z.z);if(z.face!==undefined)h.g.rotation.y=lerpAng(h.g.rotation.y,z.face,dt*8);
   const mv=spd>0?1:0;h.phase+=dt*(2+spd*2.2)*mv;h.legL.rotation.x=Math.sin(h.phase)*.55*mv;h.legR.rotation.x=-Math.sin(h.phase)*.55*mv;
-  z.swing=Math.max(0,(z.swing||0)-dt);const sw=z.swing>0?Math.sin(z.swing/.3*Math.PI)*.9:0;h.armL.rotation.x=-1.35+Math.sin(h.phase*.5)*.12-sw;h.armR.rotation.x=-1.35-Math.sin(h.phase*.5)*.12-sw;
+  z.swing=Math.max(0,(z.swing||0)-dt);const sw=z.swing>0?Math.sin(z.swing/.3*Math.PI)*.9:0;h.armL.rotation.x=-1.35+Math.sin(h.phase*.5)*.12-sw;h.armR.rotation.x=-1.35-Math.sin(h.phase*.5)*.12-sw;if(z.scream>0){z.scream-=dt;h.armL.rotation.x=h.armR.rotation.x=-2.9;h.head.rotation.x=-.4}else h.head.rotation.x=0;
   h.body.rotation.z=Math.sin(h.phase*.5)*.06;
   z.flash=Math.max(0,z.flash-dt);const em=z.flash>0?.8:0;h.body.material.emissive.setRGB(em,em,em);h.head.material.emissive.setRGB(em,em*.6,em*.6);
   for(const e of h.eyes)e.material.emissiveIntensity=night?1:0;}
@@ -721,17 +728,24 @@ function makeNoise(x,z,rad,pts){for(const zz of zombies){if(zz.dead||zz.state===
 function hurt(t,d,src){if(t===player){if(gameOver)return;const arm=(ITEMS[state.eq.head?.id]?.arm||0)+(ITEMS[state.eq.body?.id]?.arm||0);const dmg=d*(1-arm);player.hp-=dmg;player.hitT=.3;sfx('hurt');burst(player.x,1.2,player.z,0xa01a12,5,3);if(player.hp<=0)endGame('You were overrun.')}
  else{t.hp-=d*(1-gearSum(t.eq||{},'arm'));t.lastHit=elapsed;t.hitT=.2;burst(t.x,1.2,t.z,0xa01a12,4,3);if(t.hp<=0)npcDie(t)}}
 const DIRS=['north','north-east','east','south-east','south','south-west','west','north-west'];
+function pickType(kind){const tbl=kind==='horde'?[['armored',7,.1],['screamer',5,.06],['brute',4,.12],['runner',2,.28]]:kind==='night'?[['armored',7,.1],['screamer',5,.08],['brute',3,.1],['runner',2,.3]]:[['armored',7,.03],['screamer',5,.03],['brute',4,.05],['runner',2,.07]];let q=R();for(const[t,d,p]of tbl){if(day<d)continue;if(q<p)return t;q-=p}return'walker'}
+const isBossNight=d=>d>=7&&d%7===0,bossWeek=()=>Math.floor(day/7);let bossSpawned=false;
+function spawnBoss(x,z){const w=bossWeek(),b=spawnZombie(x,z,'tank',true);b.boss=true;b.hp=b.maxHp=1500*(1+.5*(w-1))*DIFF[SET.diff].hp;b.dmg=40*(1+.25*(w-1));b.spdMul=1+.08*(w-1);bossSpawned=true;banner(`The Tank is here!${w>1?` (Week ${w})`:''}`);sfx('roar');msg(`The Tank (week ${w}) is coming for your camp. It smashes walls. Focus fire!`,'#ff9a8a');return b}
+const sRings=[];function shriek(z){z.shriekCd=10;z.scream=1.1;sfx('scream');const r=new THREE.Mesh(new THREE.RingGeometry(.8,1.1,32),new THREE.MeshBasicMaterial({color:0xfff2a0,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false}));r.rotation.x=-Math.PI/2;r.position.set(z.x,.2,z.z);scene.add(r);sRings.push({r,t:0});
+ let pulled=0;for(const o of zombies){if(o===z||o.dead||o.gone||o.boss)continue;if(Math.hypot(o.x-z.x,o.z-z.z)<45){if(z.tgt&&!z.tgt.dead){o.state='chase';o.tgt=z.tgt;o.cool=0}else{o.state='inv';o.ix=z.x;o.iz=z.z}pulled++}}
+ if(dist(z,player)<60&&(!shriek.t||elapsed-shriek.t>6)){shriek.t=elapsed;msg(`A screamer shrieked! ${pulled} zombies heard it.`,'#ff9a8a')}if(isNight()&&camp){const cp=campC();if(Math.hypot(z.x-cp.x,z.z-cp.z)<60)makeNoise(z.x,z.z,1,20)}}
+function updateRings(dt){for(let i=sRings.length-1;i>=0;i--){const o=sRings[i];o.t+=dt;const k=1+o.t*40;o.r.scale.set(k,k,k);o.r.material.opacity=Math.max(0,.8-o.t*.8);if(o.t>1){scene.remove(o.r);o.r.geometry.dispose();o.r.material.dispose();sRings.splice(i,1)}}}
 function spawnHorde(why){const cp=campC();const a=R()*6.28;const n=Math.round(Math.min(70,6+day*3+(why==='noise'?4:0))*SET.horde/100);const hx=cp.x+Math.sin(a)*72,hz=cp.z+Math.cos(a)*72;let made=0;
- for(let k=0;k<n*6&&made<n;k++){const x=hx+(R()-.5)*18,z=hz+(R()-.5)*18,cx=cellOf(x),cz=cellOf(z);if(!inG(cx,cz)||block[idx(cx,cz)])continue;const q=R();const type=day>=4&&q<.12?'brute':day>=2&&q<.4?'runner':'walker';spawnZombie(x,z,type,true);made++}
+ for(let k=0;k<n*6&&made<n;k++){const x=hx+(R()-.5)*18,z=hz+(R()-.5)*18,cx=cellOf(x),cz=cellOf(z);if(!inG(cx,cz)||block[idx(cx,cz)])continue;const type=pickType('horde');spawnZombie(x,z,type,true);made++}
  const ang=Math.atan2(hx-cp.x,-(hz-cp.z));const di=DIRS[((Math.round(ang/(Math.PI/4))%8)+8)%8];
- banner(why==='noise'?`They heard you! A horde comes from the ${di}`:`A horde approaches from the ${di}!`);sfx('alarm');msg(`${made} zombies are heading for your camp.`,'#ff9a8a')}
+ banner(why==='noise'?`They heard you! A horde comes from the ${di}`:`A horde approaches from the ${di}!`);sfx('alarm');if(isBossNight(day)&&!bossSpawned&&why!=='noise'){const bx=hx,bz=hz;setTimeout(()=>{if(running&&!gameOver&&!bossSpawned)spawnBoss(bx,bz)},2500)}msg(`${made} zombies are heading for your camp.`,'#ff9a8a')}
 function riskCalc(){if(!camp)return[0,0];const cp=campC();let near=0;for(const z of zombies)if(!z.dead&&!z.gone&&Math.hypot(z.x-cp.x,z.z-cp.z)<70)near++;const torches=structs.filter(s=>s.t==='torch').length;
  let r=.06+day*.035+near*.03+torches*.012+Math.min(.1,structs.length*.003);if(day===1)r*=.5;r*=DIFF[SET.diff].risk;return[clamp(r,0,.9),near]}
 function popManage(){const night=isNight();let near=0;for(const z of zombies)if(!z.gone&&!z.horde&&dist(z,player)<95)near++;
  const inCity=Math.hypot(cellOf(player.x)-CITY.x,cellOf(player.z)-CITY.z)<60;let target=Math.round((night?Math.min(60,22+day*3):(inCity?24:12))*SET.dens/100);
  const cp=campC();
  for(let k=0;k<3&&near<target;k++){const a=R()*6.28,d=50+R()*35,x=player.x+Math.sin(a)*d,z=player.z+Math.cos(a)*d,cx=cellOf(x),cz=cellOf(z);if(!inG(cx,cz)||block[idx(cx,cz)])continue;if(Math.hypot(x-cp.x,z-cp.z)<(night?32:46))continue;
-  const q=R();const type=night?(day>=3&&q<.1?'brute':day>=2&&q<.4?'runner':'walker'):(day>=4&&q<.05?'brute':day>=2&&q<.12?'runner':'walker');spawnZombie(x,z,type,false);near++}
+  const type=pickType(night?'night':'day');spawnZombie(x,z,type,false);near++}
  for(const z of zombies){if(z.gone||z.dead||z.horde)continue;const d=dist(z,player);if(d>130||(!night&&z.night&&d>40&&z.state!=='chase'))removeZombie(z)}}
 
 /* ================= PLAYER ================= */
@@ -966,10 +980,10 @@ function updateLight(){const f=dayFactor(dayT),sky=skyAt(dayT);scene.background=
  const cp=campC();fireLight.position.set(cp.x+1.1,2,cp.z+1.1);fireLight.intensity=.4+(1-f)*1.4+Math.sin(elapsed*13)*.08;
  muzzle.intensity=Math.max(0,muzzle.intensity-.4)}
 function advanceTime(dt){const prev=dayT;dayT+=dt*rateAt(dayT);
- if(prev<.55&&dayT>=.55){const[r]=riskCalc();hordeTonight=R()<r;msg('Dusk is falling. Get back behind your walls.','#ffd0a0');banner('Night is coming');for(const n of npcs)if(n.scav&&n.away){n.away=false;n.h.g.visible=true;n.scav.phase='back';n.x=n.scav.x;n.z=n.scav.z;if(R()<.08){npcDie(n);msg(`${n.name} never came back from scavenging...`,'#ff9a8a')}}}
+ if(prev<.55&&dayT>=.55){const[r]=riskCalc();hordeTonight=R()<r||isBossNight(day);bossSpawned=false;if(isBossNight(day)){banner('Boss night: something huge is coming');msg(`Boss night! The Tank${bossWeek()>1?` (week ${bossWeek()})`:''} arrives with tonight's horde. Prepare your walls and turrets.`,'#ff9a8a')}msg('Dusk is falling. Get back behind your walls.','#ffd0a0');banner('Night is coming');for(const n of npcs)if(n.scav&&n.away){n.away=false;n.h.g.visible=true;n.scav.phase='back';n.x=n.scav.x;n.z=n.scav.z;if(R()<.08){npcDie(n);msg(`${n.name} never came back from scavenging...`,'#ff9a8a')}}}
  if(prev<.62&&dayT>=.62){noisePts=0;if(hordeTonight)hordeAt=elapsed+12+R()*55;turretWarned=false}
  if(hordeAt>0&&elapsed>=hordeAt){hordeAt=-1;spawnHorde('roll')}
- if(prev<.93&&dayT>=.93){msg('Dawn is breaking.','#ffe39a');for(const z of zombies)if(z.horde){z.horde=false;z.night=true;if(z.state==='horde')z.state='wander'}noisePts=0}
+ if(prev<.93&&dayT>=.93){msg('Dawn is breaking.','#ffe39a');for(const z of zombies)if(z.horde&&!z.boss){z.horde=false;z.night=true;if(z.state==='horde')z.state='wander'}noisePts=0}
  if(dayT>=1){dayT-=1;day++;newDay()}}
 function newDay(){banner(`Day ${day}`);const rec=recruited();
  for(const n of rec){const st=n.st||{},parts=[];if(st.wood)parts.push(`+${st.wood} wood`);if(st.stone)parts.push(`+${st.stone} stone`);if(st.food)parts.push(`+${st.food} food`);if(st.scrap)parts.push(`+${st.scrap} scrap`);if(st.cloth)parts.push(`+${st.cloth} cloth`);if(st.repairs)parts.push(`${st.repairs} repairs`);if(st.built)parts.push(`built ${st.built}`);if(st.kills)parts.push(`${st.kills} kills`);if(st.trips)parts.push('scavenging trip');if(parts.length)msg(`${n.name} (${n.job}): ${parts.join(', ')}`,'#b8f0a0');n.st={}}const need=rec.length;if((res.food||0)>=need){res.food-=need;if(need)msg(`Your survivors ate ${need} food.`)}else{res.food=0;const n=pick(rec);if(n){n.dead=true;scene.remove(n.h.g);msg(`${n.name} left camp. There wasn't enough food.`,'#ff9a8a')}}
@@ -1044,7 +1058,8 @@ function updateHUD(){const P=player;MUS.want=musicMood();
  $('hpb').style.width=clamp(P.hp,0,100)+'%';{const b=res.bandage||0,m=res.medkit||0,q=$('qheal');q.textContent=`H · Heal (${b}${m?` + ${m} kit`:''})`;q.title=`Heal: ${b} bandage${b===1?'':'s'}, ${m} medkit${m===1?'':'s'} (H)`;q.disabled=!(b||m);q.classList.toggle('need',P.hp<45&&(b||m)>0);const e=$('qeat');e.textContent=`F · Eat (${res.food||0})`;e.disabled=!res.food;e.classList.toggle('need',P.hunger<30&&res.food>0)}$('hpt').textContent=`Health ${Math.ceil(P.hp)}`;$('hgb').style.width=P.hunger+'%';$('stb').style.width=clamp(P.stam/(100*(1+perk('stam')))*100,0,100)+'%';
  const arm=(ITEMS[state.eq.head?.id]?.arm||0)+(ITEMS[state.eq.body?.id]?.arm||0);$('armt').textContent=`Armor ${Math.round(arm*100)}% · Kills ${kills} · Survivors ${recruited().length}/${capacity()}`;
  const g=tut<3?null:GOALS.find(g=>!g[0]());$('goal').innerHTML=tut<3?`<b>Tutorial:</b> ${TUT_STEPS[tut]()}`:g?`<b>Goal:</b> ${g[1]}`:'';$('goal').classList.toggle('hide',tut>=3&&!g);
- const[r,near]=riskCalc();riskCache=r;$('risk').textContent=dayT<.55?Math.round(r*100)+'%':(hordeTonight?'Incoming':'Rolled');$('risk').style.color=dayT>=.55&&hordeTonight?'#c9442f':'';$('nearz').textContent=near;
+ const[r,near]=riskCalc();riskCache=r;$('risk').textContent=isBossNight(day)?'BOSS':dayT<.55?Math.round(r*100)+'%':(hordeTonight?'Incoming':'Rolled');$('risk').style.color=isBossNight(day)?'#c9442f':'';
+ {const b=zombies.find(z=>z.boss&&!z.dead&&!z.gone);$('bossbar').classList.toggle('hide',!b);if(b){$('bossname').textContent=`The Tank · Week ${bossWeek()||1}`;$('bossb').style.width=clamp(b.hp/b.maxHp*100,0,100)+'%'}}$('risk').style.color=dayT>=.55&&hordeTonight?'#c9442f':'';$('nearz').textContent=near;
  $('nzb').style.width=clamp(noisePts,0,100)+'%';$('nzt').textContent=isNight()?Math.round(noisePts)+'/100':'quiet by day';
  const w=curWeapon();if(w){const d=ITEMS[w.id];$('wname').textContent=d.n;$('wammo').textContent=player.reload>0?'Reloading…':`${w.mag}/${d.mag} · ${res[d.ammo]||0} spare${w.sup?' · silent':''}`}else{$('wname').textContent=ITEMS[state.eq.melee?.id||'fists'].n;$('wammo').textContent=state.eq.gun?`Q: draw ${ITEMS[state.eq.gun.id].n}`:'No gun'}
  $('res').innerHTML=['wood','stone','scrap','cloth','food','p9','bandage','medkit'].map(k=>`<span><i style="background:${STACK[k][1]}"></i>${STACK[k][0]} <b>${res[k]||0}</b></span>`).join('');
@@ -1186,7 +1201,7 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/
   const pr=$('prompt');if(focus){pr.classList.remove('hide');$('ptxt').textContent=`[Space] ${focus.hold?'Hold to ':''}${focus.label}`;$('pbar').classList.toggle('hide',!focus.hold||holdT<=0);$('pbi').style.width=(holdT/(focus.time||1)*100)+'%'}else pr.classList.add('hide');
   ffTimer-=dt;if(ffDirty||ffTimer<=0){computeFF();ffTimer=2;ffPT=0}ffPT-=dt;if(ffPT<=0){ffPT=.4;if(inFF(player))computeFFP()}
   hordeCooldown-=dt;popT-=dt;if(popT<=0){popT=2.5;popManage()}
-  updateFx(dt);
+  updateFx(dt);updateRings(dt);
   hudT-=dt;if(hudT<=0){hudT=.15;updateHUD()}
   bannerT-=dt;if(bannerT<=0)$('banner').style.opacity=0;
   $('vign').style.opacity=player.hitT>0?1:player.hp<30?.5:0;
@@ -1206,7 +1221,7 @@ function boot(hot){
  if(hot&&hot.save){lastSave=hot.save}
  $('bnew').disabled=false;$('loading').textContent='';showStart();requestAnimationFrame(frame);
  window.claude?.hot?.snapshot?.(()=>({save:running&&!isNight()?serialize():lastSave}));
- window.__dead={get state(){return{day,dayT,zombies:zombies.length,structs:structs.length,npcs:npcs.length,res,player,eq:state?.eq,look:updateLook}},newGame,addStruct,spawnHorde,spawnZombie,dropLoot,aim,get mus(){return{mode:MUS.mode,want:MUS.want,step:MUS.step,on:MUS.on,t:AC&&AC.currentTime}},buildings,newNPC,dbg:()=>({ffP,ff,ffo,FS,inP:inFF(player),ffNext,lineBlockedZ,sAt,blk:block,dijk,G}),get kills(){return kills},setT:t=>{dayT=t}};
+ window.__dead={get state(){return{day,dayT,zombies:zombies.length,structs:structs.length,npcs:npcs.length,res,player,eq:state?.eq,look:updateLook}},newGame,addStruct,spawnHorde,spawnZombie,dropLoot,aim,spawnBoss,setDay:d=>{day=d},get mus(){return{mode:MUS.mode,want:MUS.want,step:MUS.step,on:MUS.on,t:AC&&AC.currentTime}},buildings,newNPC,dbg:()=>({ffP,ff,ffo,FS,inP:inFF(player),ffNext,lineBlockedZ,sAt,blk:block,dijk,G}),get kills(){return kills},setT:t=>{dayT=t}};
 }
 try{if(!window.THREE)throw new Error('3D engine failed to load');const go=()=>{const h=window.claude?.hot;if(h&&h.ready)h.ready(d=>boot(d||{}));else boot(h?.data??{})};const fl=document.fonts?Promise.all(['700 30px Nunito','600 26px Nunito','600 20px Fredoka'].map(f=>document.fonts.load(f))):Promise.resolve();Promise.race([fl,new Promise(r=>setTimeout(r,2500))]).then(go,go)}
 catch(err){$('loading').textContent='Could not start the game: '+err.message}
