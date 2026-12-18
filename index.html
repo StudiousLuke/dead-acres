@@ -226,6 +226,10 @@ const ITEMS={
  smg:{n:'SMG',k:'gun',dmg:17,cd:.09,mag:30,ammo:'p9',noise:32,np:4,rng:24,spread:.07,pel:1,auto:1,rl:1.5},
  shotgun:{n:'Pump Shotgun',k:'gun',dmg:13,cd:.85,mag:6,ammo:'p9',noise:40,np:16,rng:14,spread:.2,pel:7,rl:1.8},
  rifle:{n:'Hunting Rifle',k:'gun',dmg:95,cd:1.1,mag:5,ammo:'p9',noise:46,np:18,rng:42,spread:.004,pel:1,pierce:2,rl:1.7},
+ pickaxe:{n:'Pickaxe',k:'melee',dmg:22,cd:.7,rng:2.2,arc:1.2,col:0x8a8f95,desc:'Mines iron ore and breaks rocks twice as fast'},
+ patchwork:{n:'Patchwork Hoodie',k:'outfit',col:0x7a6a8a,stealth:.08,desc:'Zombies spot you 8% later'},
+ wraps:{n:'Cloth Foot Wraps',k:'feet',col:0xd8c8a8,speed:.04,desc:'+4% move speed'},
+ padded:{n:'Padded Vest',k:'body',arm:.08,col:0x8a7050},
  suppressor:{n:'Suppressor',k:'attach',col:0x2a2a30,desc:'Rare. Fits any gun or turret and makes its shots silent to zombies'},
  cap:{n:'Baseball Cap',k:'head',arm:.03,col:0x2f6fd0,hat:'cap'},
  beanie:{n:'Beanie',k:'head',arm:.03,stealth:.05,col:0x8a3a3a,hat:'beanie',desc:'Warm and dark: zombies spot you 5% later'},
@@ -245,16 +249,16 @@ const ITEMS={
  sneakers:{n:'Running Shoes',k:'feet',col:0xf4f4f4,speed:.08,desc:'+8% move speed'},
  boots:{n:'Work Boots',k:'feet',col:0x6a4426,stam:.4,desc:'+40% stamina'},
 };
-const STACK={wood:['Wood','#a8743f'],stone:['Stone','#9aa0a6'],scrap:['Scrap','#7d8a96'],cloth:['Cloth','#d9c7f2'],food:['Food','#e0563b'],p9:['Ammo','#e8c44a'],bandage:['Bandage','#f5f5f5'],medkit:['Medkit','#ff8a8a']};
+const STACK={wood:['Wood','#a8743f'],stone:['Stone','#9aa0a6'],scrap:['Scrap','#7d8a96'],cloth:['Cloth','#d9c7f2'],food:['Food','#e0563b'],p9:['Ammo','#e8c44a'],bandage:['Bandage','#f5f5f5'],medkit:['Medkit','#ff8a8a'],iron:['Iron','#c0703a']};
 const SLOTS=[['melee','Melee'],['gun','Gun'],['head','Head'],['body','Body'],['outfit','Outfit'],['feet','Feet']];
 const LOOT={
- house:[['food',1,3,30],['cloth',1,3,25],['p9',4,10,10],['bandage',1,2,12],['scrap',1,3,10],['knife',0,0,6],['bat',0,0,5],['hoodie',0,0,4],['plaid',0,0,3],['track',0,0,3],['sneakers',0,0,4],['bikehelm',0,0,3],['cap',0,0,5],['beanie',0,0,4],['footballhelm',0,0,2],['pistol',0,0,3],['leather',0,0,3]],
- farmhouse:[['food',2,4,30],['cloth',1,3,15],['p9',4,8,12],['p9',3,6,7],['shotgun',0,0,5],['rifle_g',0,0,3],['pitchfork',0,0,6],['overalls',0,0,6],['boots',0,0,6],['axe',0,0,3],['cowboy',0,0,5],['cap',0,0,3],['armyhelm',0,0,1],['wood',2,5,12]],
- barn:[['wood',3,8,25],['scrap',2,4,15],['food',2,5,15],['p9',3,6,6],['pitchfork',0,0,8],['axe',0,0,6],['hardhat',0,0,4],['boots',0,0,5],['overalls',0,0,5],['cowboy',0,0,4]],
- shop:[['food',2,5,25],['cloth',2,4,20],['p9',6,12,8],['bandage',1,2,10],['hoodie',0,0,6],['track',0,0,6],['sneakers',0,0,6],['camo',0,0,4],['knife',0,0,6],['bat',0,0,6],['cap',0,0,5],['beanie',0,0,5],['footballhelm',0,0,3]],
- apartment:[['food',1,3,25],['cloth',1,3,20],['p9',4,10,12],['bandage',1,2,10],['medkit',1,1,4],['scrap',1,3,10],['pistol',0,0,5],['smg',0,0,2],['knife',0,0,6],['machete',0,0,4],['leather',0,0,5],['hoodie',0,0,5],['suppressor',0,0,1]],
+ house:[['iron',1,1,3],['food',1,3,30],['cloth',1,3,25],['p9',4,10,10],['bandage',1,2,12],['scrap',1,3,10],['knife',0,0,6],['bat',0,0,5],['hoodie',0,0,4],['plaid',0,0,3],['track',0,0,3],['sneakers',0,0,4],['bikehelm',0,0,3],['cap',0,0,5],['beanie',0,0,4],['footballhelm',0,0,2],['pistol',0,0,3],['leather',0,0,3]],
+ farmhouse:[['iron',1,2,10],['food',2,4,30],['cloth',1,3,15],['p9',4,8,12],['p9',3,6,7],['shotgun',0,0,5],['rifle_g',0,0,3],['pitchfork',0,0,6],['overalls',0,0,6],['boots',0,0,6],['axe',0,0,3],['cowboy',0,0,5],['cap',0,0,3],['armyhelm',0,0,1],['wood',2,5,12]],
+ barn:[['iron',1,3,15],['wood',3,8,25],['scrap',2,4,15],['food',2,5,15],['p9',3,6,6],['pitchfork',0,0,8],['axe',0,0,6],['hardhat',0,0,4],['boots',0,0,5],['overalls',0,0,5],['cowboy',0,0,4]],
+ shop:[['iron',1,1,2],['food',2,5,25],['cloth',2,4,20],['p9',6,12,8],['bandage',1,2,10],['hoodie',0,0,6],['track',0,0,6],['sneakers',0,0,6],['camo',0,0,4],['knife',0,0,6],['bat',0,0,6],['cap',0,0,5],['beanie',0,0,5],['footballhelm',0,0,3]],
+ apartment:[['iron',1,1,2],['food',1,3,25],['cloth',1,3,20],['p9',4,10,12],['bandage',1,2,10],['medkit',1,1,4],['scrap',1,3,10],['pistol',0,0,5],['smg',0,0,2],['knife',0,0,6],['machete',0,0,4],['leather',0,0,5],['hoodie',0,0,5],['suppressor',0,0,1]],
  police:[['p9',10,24,25],['p9',6,12,18],['p9',5,10,8],['medkit',1,1,6],['pistol',0,0,15],['smg',0,0,10],['shotgun',0,0,10],['vest',0,0,15],['riothelm',0,0,12],['armyhelm',0,0,5],['suppressor',0,0,3]],
- hardware:[['wood',4,10,20],['scrap',4,8,25],['stone',3,6,10],['axe',0,0,12],['machete',0,0,10],['hardhat',0,0,12],['boots',0,0,10],['overalls',0,0,6],['suppressor',0,0,1]],
+ hardware:[['iron',1,3,9],['wood',4,10,20],['scrap',4,8,25],['stone',3,6,10],['axe',0,0,12],['machete',0,0,10],['hardhat',0,0,12],['boots',0,0,10],['overalls',0,0,6],['suppressor',0,0,1]],
  ground:[['wood',1,2,22],['stone',1,2,14],['scrap',1,2,18],['cloth',1,2,16],['food',1,2,20],['p9',2,4,7],['p9',1,2,3],['bandage',1,1,4]],
  clinic:[['bandage',2,4,35],['medkit',1,2,25],['cloth',2,4,15],['food',1,2,10]],
 };
@@ -271,11 +275,17 @@ const BD={
  farm:{n:'Farm Plot',cost:{wood:3,food:2},hp:60,solid:0,zs:0,h:.4,desc:'Grows food'},
  shelter:{n:'Shelter',cost:{wood:10,cloth:3},hp:200,solid:1,zs:1,h:2.2,desc:'+2 beds'},
  torch:{n:'Torch',cost:{wood:2,cloth:1},hp:40,solid:0,zs:0,h:2,desc:'Light, but draws eyes'},
- upgrade:{n:'Upgrade Walls',cost:{},hp:1,solid:0,zs:0,drag:1,h:3,desc:'Click or drag along wood or stone walls to reinforce each one a level (up to 3)'},
+ upgrade:{n:'Upgrade Walls',cost:{},hp:1,solid:0,zs:0,drag:1,h:3,desc:'Click or drag along walls to reinforce them a level: wood up to 3, stone up to 4 (level 4 uses iron)'},
  camp:{n:'Camp',hp:700,solid:1,zs:1,h:2},
 };
 const BORDER=['wall','stonewall','gate','spikes','tower','platform','turret','workbench','farm','shelter','torch','upgrade'];
 const RECIPES=[
+ {n:'Pickaxe',item:'pickaxe',cost:{wood:4,scrap:4,stone:2},wb:1},
+ {n:'Baseball Bat',item:'bat',cost:{wood:5},wb:1},
+ {n:'Beanie',item:'beanie',cost:{cloth:3},wb:1},
+ {n:'Cloth Foot Wraps',item:'wraps',cost:{cloth:3},wb:1},
+ {n:'Patchwork Hoodie',item:'patchwork',cost:{cloth:5},wb:1},
+ {n:'Padded Vest',item:'padded',cost:{cloth:6,scrap:2},wb:1},
  {n:'Bandage',out:{bandage:1},cost:{cloth:2}},
  {n:'Medkit',out:{medkit:1},cost:{bandage:2,scrap:1},wb:1},
  {n:'Ammo ×12',out:{p9:12},cost:{scrap:3},wb:1},
@@ -393,11 +403,16 @@ function genWorld(){
  for(let k=0;k<80;k++){const b=pick(buildings,r);if(b.type==='silo')continue;const x=cellOf(b.door.x)+rint(-3,3,r),z=cellOf(b.door.z)+rint(0,2,r);if(!inG(x,z)||block[idx(x,z)])continue;
   const it=r()<.05?rollLoot(b.type,1,r)[0]:rollLoot('ground',1,r)[0];if(STACK[it[0]]&&it[1]>2)it[1]=rint(1,2,r);lootDefs.push({x:cc(x)+(r()-.5),z:cc(z)+(r()-.5),it})}
  for(const b of buildings)b.lootN=['police','hardware','clinic'].includes(b.type)?3:2;
+ // iron ore clusters in the forest belt at the edge of the map
+ const ri=rng(SEED+77);let clusters=0;for(let k=0;k<400&&clusters<16;k++){const side=Math.floor(ri()*4),along=8+ri()*(G-16),depth=7+ri()*13;const x=Math.round(side===0?depth:side===1?G-1-depth:along),z=Math.round(side===2?depth:side===3?G-1-depth:along);
+  if(!inG(x,z)||block[idx(x,z)]||resv[idx(x,z)]||ground[idx(x,z)]>GT.FOREST)continue;let made=0;
+  for(let j=0;j<12&&made<rint(3,5,ri);j++){const X=x+rint(-3,3,ri),Z=z+rint(-3,3,ri),i=idx(X,Z);if(!inG(X,Z)||block[i]||resv[i]||ground[i]>GT.FOREST)continue;nodes.push({t:'iron',c:i,x:cc(X),z:cc(Z),amt:3,amt0:3,s:.9+ri()*.4,rot:ri()*6});nodeAt[i]=nodes.length-1;block[i]=1;made++}
+  if(made)clusters++}
 }
 
 /* ================= STATIC MESHES ================= */
 const GCOL={[GT.GRASS]:[0x5c9a3b,0x5a9739],[GT.FOREST]:[0x47823a,0x457f38],[GT.ASPH]:[0x5c606a,0x585c66],[GT.DIRT]:[0xb08556,0xad8253],[GT.FIELD]:[0x86532d,0x7c4b28],[GT.WATER]:[0x3f8fd8,0x3c89d2],[GT.WALK]:[0xbdb6a6,0xb5ae9e],[GT.LOT]:[0xa39d90,0x9c968a]};
-let treeIM={},rockIM,bushIM,berryIM,wreckIM,cropIM,markerIM,mapImg;
+let treeIM={},ironIM,rockIM,bushIM,berryIM,wreckIM,cropIM,markerIM,mapImg;
 const tmpC=new THREE.Color();
 function buildStatic(){
  // ground
@@ -438,6 +453,7 @@ function buildStatic(){
  treeIM.oak=mk(oakG,new THREE.MeshLambertMaterial(),trees.filter(t=>t.kind==='oak').length);
  treeIM.pine=mk(pineG,new THREE.MeshLambertMaterial({vertexColors:true}),trees.filter(t=>t.kind==='pine').length);
  let ti=0,oi=0,pi=0;for(const t of trees){t.ti=ti++;if(t.kind==='oak')t.fi=oi++;else t.fi=pi++}
+ {const im=new Merger();im.geo(0,.5,0,1,.8,1,new THREE.DodecahedronGeometry(1,0),0x55524e);for(const[a,b,c]of[[.5,.7,.2],[-.3,.9,.45],[.1,1.1,-.5],[-.55,.5,-.2],[.35,.4,-.55]])im.box(.22,.16,.22,a,b,c,0xc0703a);const irons=nodes.filter(n=>n.t==='iron');ironIM=mk(im.build(),new THREE.MeshLambertMaterial({vertexColors:true}),irons.length);irons.forEach((n,i)=>n.ii=i)}
  const rocks=nodes.filter(n=>n.t==='rock');rockIM=mk(new THREE.DodecahedronGeometry(.95,0).translate(0,.45,0),new THREE.MeshLambertMaterial(),rocks.length);rocks.forEach((n,i)=>n.ii=i);
  const bushes=nodes.filter(n=>n.t==='bush');bushIM=mk(new THREE.IcosahedronGeometry(.8,0).translate(0,.6,0),new THREE.MeshLambertMaterial(),bushes.length);
  const bmg=new Merger();for(const[a,b,c]of[[.5,.9,.3],[-.4,1,.35],[.1,1.25,-.4],[-.2,.7,.6],[.45,.6,-.3]])bmg.box(.2,.2,.2,a,b,c,0xd7263d);berryIM=mk(bmg.build(),new THREE.MeshLambertMaterial({vertexColors:true}),bushes.length);bushes.forEach((n,i)=>n.ii=i);
@@ -448,7 +464,7 @@ function buildStatic(){
  markerIM=mk(new THREE.OctahedronGeometry(.32,0),new THREE.MeshBasicMaterial({color:0xffd23f}),buildings.length);markerIM.castShadow=false;
  // minimap base image
  mapImg=document.createElement('canvas');mapImg.width=G;mapImg.height=G;const mx=mapImg.getContext('2d'),id=mx.createImageData(G,G);
- for(let i=0;i<G*G;i++){tmpC.setHex(GCOL[ground[i]][0]);let r2=tmpC.r,g2=tmpC.g,b2=tmpC.b;if(block[i]&&ground[i]!==GT.WATER&&nodeAt[i]<0){r2=.45;g2=.3;b2=.2}else if(nodeAt[i]>=0&&nodes[nodeAt[i]].t==='tree'){r2*=.7;g2*=.8;b2*=.7}id.data[i*4]=r2*255;id.data[i*4+1]=g2*255;id.data[i*4+2]=b2*255;id.data[i*4+3]=255}
+ for(let i=0;i<G*G;i++){tmpC.setHex(GCOL[ground[i]][0]);let r2=tmpC.r,g2=tmpC.g,b2=tmpC.b;if(block[i]&&ground[i]!==GT.WATER&&nodeAt[i]<0){r2=.45;g2=.3;b2=.2}else if(nodeAt[i]>=0&&nodes[nodeAt[i]].t==='tree'){r2*=.7;g2*=.8;b2*=.7}else if(nodeAt[i]>=0&&nodes[nodeAt[i]].t==='iron'){r2=.85;g2=.45;b2=.2}id.data[i*4]=r2*255;id.data[i*4+1]=g2*255;id.data[i*4+2]=b2*255;id.data[i*4+3]=255}
  for(const b of buildings){const c=b.type==='police'?[70,100,170]:b.type==='hardware'?[210,140,60]:b.type==='clinic'?[240,240,240]:b.type==='barn'?[184,52,44]:[120,85,60];for(let z=b.cz;z<b.cz+b.d;z++)for(let x=b.cx;x<b.cx+b.w;x++){const i=idx(x,z)*4;id.data[i]=c[0];id.data[i+1]=c[1];id.data[i+2]=c[2]}}
  mx.putImageData(id,0,0);
 }
@@ -459,6 +475,7 @@ function nodeVisual(n){
  else if(n.t==='rock'){dummy.position.set(n.x,0,n.z);dummy.rotation.set(0,n.rot,0);dummy.scale.set(on?n.s*1.1:0,on?n.s*.8:0,on?n.s:0);dummy.updateMatrix();rockIM.setMatrixAt(n.ii,dummy.matrix);rockIM.setColorAt(n.ii,tmpC.setHex(hash2(n.c,5,5)>.5?0x9aa0a6:0x8a9096));rockIM.instanceMatrix.needsUpdate=true;rockIM.instanceColor.needsUpdate=true}
  else if(n.t==='bush'){dummy.position.set(n.x,0,n.z);dummy.rotation.set(0,0,0);dummy.scale.setScalar(n.s);dummy.updateMatrix();bushIM.setMatrixAt(n.ii,dummy.matrix);bushIM.setColorAt(n.ii,tmpC.setHex(0x3f8f3a));bushIM.instanceMatrix.needsUpdate=true;bushIM.instanceColor.needsUpdate=true;if(!on)dummy.scale.set(0,0,0);dummy.updateMatrix();berryIM.setMatrixAt(n.ii,dummy.matrix);berryIM.instanceMatrix.needsUpdate=true}
  else if(n.t==='wreck'){dummy.position.set(n.x,0,n.z);dummy.rotation.set(0,n.rot,on?0:.08);dummy.scale.setScalar(1);dummy.updateMatrix();wreckIM.setMatrixAt(n.ii,dummy.matrix);wreckIM.setColorAt(n.ii,tmpC.setHex(on?n.col:0x6b5040));wreckIM.instanceMatrix.needsUpdate=true;wreckIM.instanceColor.needsUpdate=true}
+ else if(n.t==='iron'){dummy.position.set(n.x,0,n.z);dummy.rotation.set(0,n.rot,0);dummy.scale.setScalar(on?n.s:0);dummy.updateMatrix();ironIM.setMatrixAt(n.ii,dummy.matrix);ironIM.instanceMatrix.needsUpdate=true}
  else if(n.t==='crop'){dummy.position.set(n.x,0,n.z);dummy.rotation.set(0,hash2(n.c,1,1)*3,0);dummy.scale.set(on?1:0,on?1:0,on?1:0);dummy.updateMatrix();cropIM.setMatrixAt(n.ii,dummy.matrix);cropIM.instanceMatrix.needsUpdate=true}
 }
 function markerVisual(b){dummy.position.set(b.door.x,2.3,b.door.z);dummy.rotation.set(0,0,0);dummy.scale.setScalar(b.searched||!b.search?0:1);dummy.updateMatrix();markerIM.setMatrixAt(b.id,dummy.matrix);markerIM.instanceMatrix.needsUpdate=true}
@@ -502,8 +519,8 @@ function gearSum(eq,k){let v=0;for(const s of['head','body','outfit','feet']){co
 function weaponMesh(id,sup){
  const g=new THREE.Group();if(!id||id==='fists')return g;const d=ITEMS[id];
  if(d.k==='gun'){const long=id==='shotgun'||id==='rifle';part(.12,long?1.1:.6,.16,id==='rifle'||id==='shotgun'?0x5a3d22:0x2b2b30,0,-(long?.45:.22),.05,g);part(.1,long?.8:.3,.1,0x222226,0,-(long?.7:.42),.12,g);if(id==='smg')part(.1,.3,.12,0x222226,0,-.2,-.12,g);if(sup)part(.11,.4,.11,0x15151a,0,-(long?1.2:.62),.12,g)}
- else{const L={knife:.5,bat:1.1,machete:.9,axe:1.1,pitchfork:1.6}[id];part(.09,.09,L,id==='bat'?0xc89a5f:0x6a4a2a,0,0,L/2-.1,g);
-  if(id==='knife'||id==='machete')part(.05,.16,L*.65,d.col,0,0,L*.62,g);if(id==='axe')part(.06,.4,.3,0xd23a2a,0,.12,L-.1,g);if(id==='pitchfork')for(const x of[-.12,0,.12])part(.04,.04,.35,0xb8c2ca,x,0,L+.1,g);if(id==='bat')part(.16,.16,.5,0xc89a5f,0,0,L-.2,g)}
+ else{const L={knife:.5,bat:1.1,machete:.9,axe:1.1,pitchfork:1.6,pickaxe:1}[id];part(.09,.09,L,id==='bat'?0xc89a5f:0x6a4a2a,0,0,L/2-.1,g);
+  if(id==='knife'||id==='machete')part(.05,.16,L*.65,d.col,0,0,L*.62,g);if(id==='axe')part(.06,.4,.3,0xd23a2a,0,.12,L-.1,g);if(id==='pitchfork')for(const x of[-.12,0,.12])part(.04,.04,.35,0xb8c2ca,x,0,L+.1,g);if(id==='bat')part(.16,.16,.5,0xc89a5f,0,0,L-.2,g);if(id==='pickaxe'){part(.7,.1,.1,0x8a8f95,0,0,L-.12,g);part(.12,.12,.08,0x6a6f75,-.36,0,L-.12,g);part(.12,.12,.08,0x6a6f75,.36,0,L-.12,g)}}
  return g}
 
 /* ================= STATE ================= */
@@ -619,20 +636,21 @@ function refreshWall(s){if(!s||s.dead||!WALLISH[s.t])return;const g=s.mesh;while
  const P=(w,h,d,c,x,y,z)=>part(w,h,d,c,x,y,z,g,true),boxes=[];
  if(s.t==='gate'){const ax=con.e||con.w||!(con.n||con.s);if(ax){boxes.push([-1,1,-.5,.5]);P(.32,2.6,.8,0x6e4220,-.84,1.3,0);P(.32,2.6,.8,0x6e4220,.84,1.3,0);g.userData.door=P(1.36,1.9,.34,0xc9894a,0,1.05,0)}
   else{boxes.push([-.5,.5,-1,1]);P(.8,2.6,.32,0x6e4220,0,1.3,-.84);P(.8,2.6,.32,0x6e4220,0,1.3,.84);g.userData.door=P(.34,1.9,1.36,0xc9894a,0,1.05,0)}}
- else{const lv=s.lv||1,wood=s.t==='wall',h=wallH(s),col=wood?[0x9a6434,0x8c5a30,0x7c4f2a][lv-1]:[0x9aa0a6,0x878d95,0x747b84][lv-1],cap=wood?(lv>=2?0x5a6066:0x7a4a24):(lv>=3?0x4a4f56:0x7d838a);
+ else{const lv=s.lv||1,wood=s.t==='wall',h=wallH(s),col=wood?[0x9a6434,0x8c5a30,0x7c4f2a][lv-1]:[0x9aa0a6,0x878d95,0x747b84,0x6d737b][lv-1],cap=wood?(lv>=2?0x5a6066:0x7a4a24):(lv>=3?0x4a4f56:0x7d838a);
   boxes.push([-.5,.5,-.5,.5]);if(con.e)boxes.push([.5,1,-.5,.5]);if(con.w)boxes.push([-1,-.5,-.5,.5]);if(con.n)boxes.push([-.5,.5,-1,-.5]);if(con.s)boxes.push([-.5,.5,.5,1]);
   boxes.forEach(([a,b,c,d],i)=>{const w=b-a,dd=d-c,mx=(a+b)/2,mz=(c+d)/2,hh=i===0?h+.18:h;P(w,hh,dd,col,mx,hh/2,mz);P(w+.08,.16,dd+.08,cap,mx,hh+.04,mz);
    if(i>0){const along=Math.abs(w)>Math.abs(dd);if(wood)P(along?w:dd+.02,.1,along?dd+.02:w,0x6e4220,mx,h*.55,mz);else P(along?w*.6:dd+.02,.3,along?dd+.02:w*.6,0x858b91,mx,h*.4,mz)}
    if(lv>=2){for(const y of[.28,.72])P(w+.05,.1,dd+.05,wood?0x5a6066:0x5f656c,mx,hh*y,mz)}
+   if(lv>=4){P(w+.07,hh*.55,dd+.07,0x5c6168,mx,hh*.5,mz);for(const y of[.3,.7])P(w+.09,.06,dd+.09,0xc0703a,mx,hh*y,mz)}
    if(lv>=3){if(wood){if(i===0)for(const[ox,oz]of[[-.25,-.25],[.25,-.25],[-.25,.25],[.25,.25]]){const m=new THREE.Mesh(coneG,mat(0xc8c0b0));m.scale.set(.09,.5,.09);m.position.set(mx+ox,hh+.35,mz+oz);g.add(m)}else{const m=new THREE.Mesh(coneG,mat(0xc8c0b0));m.scale.set(.09,.45,.09);m.position.set(mx,hh+.3,mz);g.add(m)}}
     else if(i===0){for(const[ox,oz]of[[-.3,-.3],[.3,-.3],[-.3,.3],[.3,.3]])P(.28,.3,.28,0x6a7078,mx+ox,hh+.25,mz+oz)}else P(Math.min(w,.3),.3,Math.min(dd,.3),0x6a7078,mx,hh+.25,mz)}})}
  g.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}});
  const wx=g.position.x,wz=g.position.z;s.boxes=boxes.map(([a,b,c,d])=>[wx+a,wx+b,wz+c,wz+d]);s.lastHp=-1}
-const WUP={wall:[null,{cost:{wood:4,scrap:2},hp:300},{cost:{wood:6,scrap:4},hp:460}],stonewall:[null,{cost:{stone:6,scrap:2},hp:680},{cost:{stone:10,scrap:6},hp:1000}]};
+const WUP={wall:[null,{cost:{wood:4,scrap:2},hp:300},{cost:{wood:6,scrap:4},hp:460}],stonewall:[null,{cost:{stone:6,scrap:2},hp:680},{cost:{stone:10,scrap:6},hp:1000},{cost:{stone:8,iron:6},hp:1500}]};
 function wallH(s){const lv=s.lv||1;return BD[s.t].h+(lv-1)*(s.t==='wall'?.25:.3)}
 function mountY(b){return WALLISH[b.t]?wallH(b)+.14:MOUNT[b.t]}
 function setWallLv(s,l){s.lv=l;s.max=l>1?WUP[s.t][l-1].hp:BD[s.t].hp;refreshWall(s);if(s.top)s.top.mesh.position.y=mountY(s)}
-function wallUpCost(s){const l=s.lv||1;return WUP[s.t]&&l<3?WUP[s.t][l].cost:null}
+function wallUpCost(s){const l=s.lv||1;return WUP[s.t]&&l<WUP[s.t].length?WUP[s.t][l].cost:null}
 function upgradeWall(s,quiet){const c=wallUpCost(s);if(!c)return false;if(!has(c)){if(!quiet||!dragWarn)msg(`Reinforcing this wall needs ${costStr(c)}.`,'#ffd0a0');dragWarn=true;return false}pay(c);const gain=WUP[s.t][s.lv||1].hp-s.max;setWallLv(s,(s.lv||1)+1);s.hp=Math.min(s.max,s.hp+gain+s.max*.25);sfx('build',.6);burst(s.mesh.position.x,1.5,s.mesh.position.z,0x9a9a9a,5,3);ffDirty=true;if(isNight())makeNoise(s.mesh.position.x,s.mesh.position.z,14,4);return true}
 function refreshAround(cx,cz){for(const[dx,dz]of[[0,0],[1,0],[-1,0],[0,1],[0,-1]]){const n=nbS(cx+dx,cz+dz);if(n)refreshWall(n)}}
 function mountBase(t,cx,cz){if(t!=='turret'||!inG(cx,cz))return null;const b=sAt[idx(cx,cz)];return b&&MOUNT[b.t]&&!b.top?b:null}
@@ -941,28 +959,30 @@ function findFocus(){const P=player;let best=null,bd=1e9;const cand=(key,d,label
  const pcx=cellOf(P.x),pcz=cellOf(P.z),gat=1+perk('gather');
  for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++){const x=pcx+dx,z=pcz+dz;if(!inG(x,z))continue;const c=idx(x,z);const ni=nodeAt[c];
   if(ni>=0){const n=nodes[ni];if(n.amt>0){const d=Math.hypot(n.x-P.x,n.z-P.z)-.6;if(d<2.2){const axe=state.eq.melee?.id==='axe'?2:1;
-   const L={tree:['Chop tree',1.4/axe],rock:['Break rock',1.7],wreck:['Strip wreck for scrap',1.9],bush:['Pick berries',.7],crop:['Harvest crops',.7]}[n.t];cand('r'+ni,d,L[0],true,()=>gather(n),L[1]/gat)}}}
+   const pick=state.eq.melee?.id==='pickaxe'?2:1;if(n.t==='iron'&&!owned('pickaxe')){cand('r'+ni,d,'Iron ore: you need a pickaxe (craft one at a workbench)',false,()=>msg('You need a pickaxe to mine iron. Craft one at a workbench.','#ffd0a0'));continue}
+   const L={iron:['Mine iron ore',2.4/pick],tree:['Chop tree',1.4/axe],rock:['Break rock',1.7/pick],wreck:['Strip wreck for scrap',1.9],bush:['Pick berries',.7],crop:['Harvest crops',.7]}[n.t];cand('r'+ni,d,L[0],true,()=>gather(n),L[1]/gat)}}}
   const s=sAt[c];if(s){const d=Math.hypot(s.mesh.position.x-P.x,s.mesh.position.z-P.z)-(s.t==='camp'?1.2:.4);if(d<2.4){
-   if(WUP[s.t]&&(s.lv||1)<3)cand('w'+s.id,d+.3,`Reinforce ${BD[s.t].n.toLowerCase()} to level ${(s.lv||1)+1} (${costStr(wallUpCost(s))})`,false,()=>upgradeWall(s));
+   if(WUP[s.t]&&(s.lv||1)<WUP[s.t].length)cand('w'+s.id,d+.3,`Reinforce ${BD[s.t].n.toLowerCase()} to level ${(s.lv||1)+1} (${costStr(wallUpCost(s))})`,false,()=>upgradeWall(s));
    else if(s.t==='farm'&&s.grow>=1)cand('s'+s.id,d,'Harvest farm plot',false,()=>{s.grow=0;addRes('food',5);sfx('pick');msg('Harvested 5 food.','#b8f0a0')});
    else if(s.t==='workbench')cand('s'+s.id,d,'Use workbench',false,()=>openPanel('craft'));
    else if(s.t==='camp')cand('s'+s.id,d,'Manage survivors',false,()=>openPanel('surv'))}}}
  for(const s of structs){if(s.t!=='turret'||(s.lv||1)>=4)continue;const d=Math.hypot(s.mesh.position.x-P.x,s.mesh.position.z-P.z)-.4;if(d<2.4){const l=s.lv||1;cand('up'+s.id,d+.01,`Upgrade turret to level ${l+1} (${costStr(TUP[l])})`,false,()=>upgradeTurret(s))}}
  if(supIdx()>=0)for(const s of structs){if(s.t!=='turret'||s.sup)continue;const d=Math.hypot(s.mesh.position.x-P.x,s.mesh.position.z-P.z)-.4;if(d<2.4)cand('sup'+s.id,d,'Attach suppressor to turret',false,()=>{state.bag.splice(supIdx(),1);supTurret(s);msg('Turret suppressed. It fires silently now.','#b8f0e8');sfx('click')})}
  return best}
-function gather(n){const g={tree:['wood',3,6,.13,0x7a4b2a],rock:['stone',2,8,.13,0x9aa0a6],wreck:['scrap',2,11,.12,0x8a8f95],bush:['food',2,2,.1,0xd7263d],crop:['food',2,2,.1,0xe8c33a]}[n.t];
+function gather(n){const g={iron:['iron',2,10,.14,0xc0703a],tree:['wood',3,6,.13,0x7a4b2a],rock:['stone',2,8,.13,0x9aa0a6],wreck:['scrap',2,11,.12,0x8a8f95],bush:['food',2,2,.1,0xd7263d],crop:['food',2,2,.1,0xe8c33a]}[n.t];
  if(n.t==='tree')tutChop=true;const q=g[1]+(n.t==='rock'&&R()<.4?1:0);addRes(g[0],q);const extra=n.t==='wreck'&&R()<.35?(addRes('cloth',1),', cloth ×1'):'';msg(`+${q} ${g[0]}${extra}`);n.amt--;burst(n.x,1,n.z,g[4],7,4);sfx(n.t==='tree'||n.t==='wreck'?'chop':'pick');makeNoise(n.x,n.z,g[2],g[3]*10);nodeVisual(n);
- if(n.amt<=0&&(n.t==='tree'||n.t==='rock')){block[n.c]=0;ffDirty=true}}
+ if(n.amt<=0&&(n.t==='tree'||n.t==='rock'||n.t==='iron')){block[n.c]=0;ffDirty=true}}
 function owned(id){return state.bag.some(i=>i.id===id)||Object.values(state.eq).some(i=>i&&i.id===id)}
 function searchB(b){b.searched=true;searchedCount++;markerVisual(b);const loot=rollLoot(b.type,b.lootN-(R()<.35?1:0)).map(e=>ITEMS[e[0]]&&owned(e[0])&&R()<.75?rollLoot('ground',1)[0]:e).map(e=>STACK[e[0]]&&e[1]>1&&R()<.5?[e[0],Math.max(1,Math.ceil(e[1]*.6))]:e);giveLoot(loot,BLABEL[b.type]);makeNoise(b.door.x,b.door.z,8,3)}
 function dropLoot(x,z,it){const m=lootMesh(it[0]);m.position.set(x,0,z);scene.add(m);groundLoot.push({x,z,it,m,dyn:true})}
-const LCAT={wood:[0xa8743f,'Wood'],stone:[0x9aa0a6,'Stone'],scrap:[0x7d8a96,'Scrap'],cloth:[0xc9a8f0,'Cloth'],food:[0xe0563b,'Food'],p9:[0xf2c94c,'Ammo'],shell:[0xf2c94c,'Ammo'],rifle:[0xf2c94c,'Ammo'],bandage:[0xffffff,'Medical'],medkit:[0xffffff,'Medical'],melee:[0xff7a3c,'Weapon'],attach:[0x3fd1c4,'Attachment'],gun:[0xff7a3c,'Weapon'],head:[0x4fa3ff,'Armor'],body:[0x4fa3ff,'Armor'],outfit:[0xd36bff,'Clothing'],feet:[0xd36bff,'Clothing']};
+const LCAT={wood:[0xa8743f,'Wood'],stone:[0x9aa0a6,'Stone'],scrap:[0x7d8a96,'Scrap'],cloth:[0xc9a8f0,'Cloth'],food:[0xe0563b,'Food'],p9:[0xf2c94c,'Ammo'],shell:[0xf2c94c,'Ammo'],rifle:[0xf2c94c,'Ammo'],bandage:[0xffffff,'Medical'],medkit:[0xffffff,'Medical'],iron:[0xc0703a,'Iron'],melee:[0xff7a3c,'Weapon'],attach:[0x3fd1c4,'Attachment'],gun:[0xff7a3c,'Weapon'],head:[0x4fa3ff,'Armor'],body:[0x4fa3ff,'Armor'],outfit:[0xd36bff,'Clothing'],feet:[0xd36bff,'Clothing']};
 const ringG=new THREE.RingGeometry(.55,.75,24),sphG=new THREE.SphereGeometry(1,10,8),dodG=new THREE.DodecahedronGeometry(1,0),torG=new THREE.TorusGeometry(.18,.06,6,10);
 function lootMesh(id){const root=new THREE.Group(),g=new THREE.Group();root.add(g);g.position.y=.45;const it=ITEMS[id],k=it?it.k:id,cat=LCAT[k]||LCAT[id]||[0xffffff,''];
  const P=(w,h,d,c,x,y,z)=>part(w,h,d,c,x,y,z,g);const M=(geo,c,sx,sy,sz,x,y,z,rx=0,rz=0)=>{const m=new THREE.Mesh(geo,cm(c));m.scale.set(sx,sy,sz);m.position.set(x,y,z);m.rotation.set(rx,0,rz);m.castShadow=true;g.add(m);return m};
  if(id==='wood'){for(const[y,z]of[[0,-.17],[0,.17],[.27,0]]){M(cylG,0x9a6434,.15,.8,.15,0,y,z,0,Math.PI/2);M(cylG,0xe0b37a,.12,.02,.12,.41,y,z,0,Math.PI/2)}}
  else if(id==='stone'){M(dodG,0x9aa0a6,.26,.22,.26,-.15,0,0);M(dodG,0x868c92,.22,.2,.22,.2,0,.08);M(dodG,0xb0b5ba,.18,.16,.18,.02,.22,-.05)}
  else if(id==='scrap'){P(.55,.06,.4,0x8a939c,0,0,0).rotation.z=.2;P(.35,.05,.3,0xa0522d,.1,.12,.05).rotation.y=.6;M(torG,0x6b737a,1,1,1,-.12,.2,0,Math.PI/2);P(.06,.3,.06,0x5a6066,.2,.15,-.12)}
+ else if(id==='iron'){P(.5,.14,.22,0x6a6f75,0,0,-.13);P(.5,.14,.22,0x7a7f85,0,0,.13);P(.5,.14,.22,0xc0703a,0,.15,0)}
  else if(id==='cloth'){P(.55,.1,.4,0xc9a8f0,0,0,0);P(.5,.1,.38,0xf2e6c8,0,.11,0);P(.45,.1,.34,0x7fb0e0,0,.22,0)}
  else if(id==='food'){M(sphG,0xd7263d,.2,.2,.2,-.15,.05,0);P(.04,.1,.04,0x5a3d22,-.15,.27,0);P(.1,.03,.06,0x4caf50,-.1,.28,0);M(cylG,0xc9cdd2,.14,.3,.14,.18,.05,0);M(cylG,0xe0563b,.145,.16,.145,.18,.05,0)}
  else if(id==='p9'||id==='shell'||id==='rifle'){P(.5,.26,.32,0x4f6b3a,0,0,0);P(.52,.05,.34,0x3d5530,0,.14,0);for(let i=0;i<4;i++){const bc=id==='shell'?0xd23a2a:0xd8a93a;M(cylG,bc,.04,id==='rifle'?.3:.18,.04,-.15+i*.1,.25,0);M(cylG,0xb08030,.042,.05,.042,-.15+i*.1,id==='rifle'?.13:.18,0)}}
@@ -1014,7 +1034,7 @@ const pArrow=new THREE.Mesh(new THREE.ConeGeometry(.28,.5,4),new THREE.MeshBasic
 function hoverCell(){return{x:cellOf(aim0.x),z:cellOf(aim0.z)}}
 const aim0=new THREE.Vector3();
 function updateBuild(){if(!buildMode){ghost.visible=false;ringMesh.visible=false;return}const cp=campC();ringMesh.position.set(cp.x,.06,cp.z);ringMesh.visible=true;
- const{x,z}=hoverCell();if(buildSel==='upgrade'){const w=inG(x,z)&&sAt[idx(x,z)],ok=w&&WUP[w.t]&&(w.lv||1)<3;ghost.visible=true;ghost.scale.set(1.3,(w?wallH(w):2)+.3,1.3);ghost.position.set(cc(x),((w?wallH(w):2)+.3)/2,cc(z));gmat.color.setHex(ok?(has(wallUpCost(w))?0xffd23f:0xff9a3c):0xff5a4a);if(mouse.down&&!uiOpen){if(!dragFrom||dragFrom.x!==x||dragFrom.z!==z){if(!dragFrom)dragWarn=false;dragFrom={x,z};tryPlace(x,z,true)}}return}
+ const{x,z}=hoverCell();if(buildSel==='upgrade'){const w=inG(x,z)&&sAt[idx(x,z)],ok=w&&WUP[w.t]&&(w.lv||1)<WUP[w.t].length;ghost.visible=true;ghost.scale.set(1.3,(w?wallH(w):2)+.3,1.3);ghost.position.set(cc(x),((w?wallH(w):2)+.3)/2,cc(z));gmat.color.setHex(ok?(has(wallUpCost(w))?0xffd23f:0xff9a3c):0xff5a4a);if(mouse.down&&!uiOpen){if(!dragFrom||dragFrom.x!==x||dragFrom.z!==z){if(!dragFrom)dragWarn=false;dragFrom={x,z};tryPlace(x,z,true)}}return}
  const h=BD[buildSel].h,mb=mountBase(buildSel,x,z),thin=WALLISH[buildSel];ghost.visible=true;ghost.scale.set(thin?1:2,h,thin?1:2);ghost.position.set(cc(x),(mb?mountY(mb):0)+h/2,cc(z));const ok=canPlace(buildSel,x,z)&&(bpMode||has(BD[buildSel].cost));gmat.color.setHex(!ok?0xff5a4a:bpMode?0x5ab4ff:0x6cff6c);
  if(mouse.down&&!uiOpen){if(!dragFrom){dragFrom={x,z};dragWarn=false;tryPlace(x,z)}else if(BD[buildSel].drag&&(dragFrom.x!==x||dragFrom.z!==z)){let lx=dragFrom.x,lz=dragFrom.z,guard=0;while((lx!==x||lz!==z)&&guard++<200){if(Math.abs(x-lx)>=Math.abs(z-lz))lx+=Math.sign(x-lx);else lz+=Math.sign(z-lz);tryPlace(lx,lz,true)}dragFrom={x,z}}}}
 function tryPlace(x,z,quiet){const d=BD[buildSel];if(buildSel==='upgrade'){const w=inG(x,z)&&sAt[idx(x,z)];if(w&&WUP[w.t])upgradeWall(w,quiet);renderBuildBar();return}if(bpMode){if(canPlace(buildSel,x,z)&&addBlueprint(buildSel,x,z))sfx('click');return}if(!canPlace(buildSel,x,z)){if(!quiet&&d.req&&!structs.some(s=>s.t===d.req))msg(`Build a ${BD[d.req].n} first.`);return}if(!has(d.cost)){if(!dragWarn)msg(`Need ${costStr(d.cost)}.`,'#ffd0a0');dragWarn=true;return}
@@ -1028,7 +1048,7 @@ $('buildbar').addEventListener('click',e=>{const p=e.target.closest('[data-bp]')
 function openPanel(p){closePanels();uiOpen=p;$(p).classList.remove('hide');if(p==='inv')renderInv();if(p==='surv')renderSurv();if(p==='craft')renderCraft();mouse.down=false}
 function closePanels(){for(const p of['inv','surv','craft','tip'])$(p).classList.add('hide');uiOpen=null;canvas.focus()}
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closePanels));
-const SOFT={cap:1,beanie:1,cowboy:1,leather:1};
+const SOFT={cap:1,beanie:1,cowboy:1,leather:1,padded:1};
 function salvage(id){const d=ITEMS[id];if(id==='vest')return{cloth:1,scrap:1};if(d.k==='outfit'||d.k==='feet'||SOFT[id])return{cloth:2};return{scrap:2}}
 function supIdx(){return state.bag.findIndex(i=>i.id==='suppressor')}
 function attachSup(gun){const i=supIdx();if(i<0||!gun||gun.sup)return false;state.bag.splice(i,1);gun.sup=true;sfx('click');msg(`Suppressor attached to the ${ITEMS[gun.id].n}. It's silent now.`,'#b8f0e8');return true}
@@ -1061,7 +1081,7 @@ $('surv').addEventListener('click',e=>{const t=e.target;
 function nearBench(){return structs.some(s=>s.t==='workbench'&&dist(s.mesh.position,player)<4.5)}
 function renderCraft(){const wb=nearBench();$('craftinfo').textContent=wb?'You are at a workbench. Crafting is noisy, so it adds to the noise meter at night.':'Workbench recipes need you to stand next to a workbench.';
  $('craftlist').innerHTML=RECIPES.map((r,i)=>{const ok=has(r.cost)&&(!r.wb||wb);return`<div class="slot"><span class="nm"><b>${r.n}</b><small>${costStr(r.cost)}${r.wb?' · workbench':''}</small></span><button data-r="${i}" ${ok?'':'disabled'}>Make</button></div>`}).join('')}
-$('craft').addEventListener('click',e=>{const i=e.target.dataset.r;if(i===undefined)return;const r=RECIPES[i];if(!has(r.cost))return;pay(r.cost);for(const k in r.out)addRes(k,r.out[k]);sfx('build');msg(`Crafted ${r.n}.`);makeNoise(player.x,player.z,12,r.wb?8:0);renderCraft()});
+$('craft').addEventListener('click',e=>{const i=e.target.dataset.r;if(i===undefined)return;const r=RECIPES[i];if(!has(r.cost))return;pay(r.cost);if(r.item)state.bag.push({id:r.item});for(const k in r.out||{})addRes(k,r.out[k]);sfx('build');msg(`Crafted ${r.n}.`);makeNoise(player.x,player.z,12,r.wb?8:0);renderCraft()});
 
 /* ================= HUD ================= */
 let hudT=0;const GOALS=[[()=>structs.filter(s=>s.t==='wall'||s.t==='stonewall').length>=8,'Press B and build 8 walls around camp'],[()=>searchedCount>=1,'Search a house for loot (gold diamonds)'],[()=>structs.some(s=>s.t==='turret'),'Build an auto turret on a wall or platform'],[()=>recruited().length>=1,'Recruit a survivor (gold ! / green dot)'],[()=>day>=2,'Survive the first night']];
@@ -1074,7 +1094,7 @@ function updateHUD(){const P=player;MUS.want=musicMood();
  {const b=zombies.find(z=>z.boss&&!z.dead&&!z.gone);$('bossbar').classList.toggle('hide',!b);if(b){$('bossname').textContent=`The Tank · Week ${bossWeek()||1}`;$('bossb').style.width=clamp(b.hp/b.maxHp*100,0,100)+'%'}}$('risk').style.color=dayT>=.55&&hordeTonight?'#c9442f':'';$('nearz').textContent=near;
  $('nzb').style.width=clamp(noisePts,0,100)+'%';$('nzt').textContent=isNight()?Math.round(noisePts)+'/100':'quiet by day';
  const w=curWeapon();if(w){const d=ITEMS[w.id];$('wname').textContent=d.n;$('wammo').textContent=player.reload>0?'Reloading…':`${w.mag}/${d.mag} · ${res[d.ammo]||0} spare${w.sup?' · silent':''}`}else{$('wname').textContent=ITEMS[state.eq.melee?.id||'fists'].n;$('wammo').textContent=state.eq.gun?`Q: draw ${ITEMS[state.eq.gun.id].n}`:'No gun'}
- $('res').innerHTML=['wood','stone','scrap','cloth','food','p9','bandage','medkit'].map(k=>`<span><i style="background:${STACK[k][1]}"></i>${STACK[k][0]} <b>${res[k]||0}</b></span>`).join('');
+ $('res').innerHTML=['wood','stone','scrap','iron','cloth','food','p9','bandage','medkit'].map(k=>`<span><i style="background:${STACK[k][1]}"></i>${STACK[k][0]} <b>${res[k]||0}</b></span>`).join('');
  drawDial();drawMap($('mini'),false);if(!$('bigmap').classList.contains('hide'))drawMap($('bigmap'),true)}
 function drawMap(cv,full){const x=cv.getContext('2d'),W=cv.width;x.imageSmoothingEnabled=false;
  let s,ox,oz;if(full){s=W/G;ox=0;oz=0}else{s=3;const span=W/s;ox=clamp(cellOf(player.x)-span/2,0,G-span);oz=clamp(cellOf(player.z)-span/2,0,G-span)}
@@ -1098,7 +1118,7 @@ function clearSave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}lastSave=nu
 
 /* ================= GAME LIFECYCLE ================= */
 function clearDynamic(){for(const b of blueprints.slice())removeBlueprint(b);for(const z of zombies)if(!z.gone)removeZombie(z);zombies=[];for(const n of npcs)scene.remove(n.h.g);npcs=[];for(const s of structs.slice())removeStruct(s);structs=[];for(const L of groundLoot)scene.remove(L.m);groundLoot=[];if(player)scene.remove(player.h.g);for(const c in sAt)sAt[c]=null}
-function resetWorld(){for(const n of nodes){n.amt=n.amt0;if((n.t==='tree'||n.t==='rock'||n.t==='wreck'||n.t==='bush'))block[n.c]=1;nodeVisual(n)}for(const b of buildings){b.searched=false;markerVisual(b)}
+function resetWorld(){for(const n of nodes){n.amt=n.amt0;if((n.t==='tree'||n.t==='rock'||n.t==='wreck'||n.t==='bush'||n.t==='iron'))block[n.c]=1;nodeVisual(n)}for(const b of buildings){b.searched=false;markerVisual(b)}
  lootDefs.forEach((d,i)=>{const m=lootMesh(d.it[0]);m.position.set(d.x,0,d.z);scene.add(m);groundLoot.push({x:d.x,z:d.z,it:d.it,m,i})})}
 function newGame(data){clearDynamic();resetWorld();state={bag:[],eq:{melee:{id:'knife'},gun:{id:'pistol',mag:12},head:null,body:null,outfit:{id:'plaid'},feet:null}};
  history=[];logEl.classList.remove('hide');res={wood:2,stone:0,scrap:3,cloth:2,food:4,p9:12,bandage:1,medkit:0};tut=0;tutNight=false;tutChop=false;day=1;dayT=.08;kills=0;noisePts=0;hordeTonight=false;hordeAt=-1;searchedCount=0;elapsed=0;
@@ -1107,7 +1127,7 @@ function newGame(data){clearDynamic();resetWorld();state={bag:[],eq:{melee:{id:'
   for(const[t,cx,cz]of data.bp||[])addBlueprint(t,cx,cz);
   for(const[t,cx,cz,hp,gr,mt,sp,lv]of data.st){if(t==='camp'){camp.hp=hp;continue}const base=mt?sAt[idx(cx,cz)]:null;if(mt&&!base)continue;const s=addStruct(t,cx,cz,hp,base);s.grow=gr;if(sp)supTurret(s);if(t==='turret'){setTurretLv(s,lv||4);s.hp=Math.min(hp,s.max)}if(WUP[t]&&lv>1){setWallLv(s,lv);s.hp=Math.min(hp,s.max)}}
   for(const n of data.npcs){const m=newNPC(n.x,n.z,n.rec,n);if(n.rec)m.seen=true}
-  for(const[i,a]of data.nd){nodes[i].amt=a;if(a<=0&&(nodes[i].t==='tree'||nodes[i].t==='rock'))block[nodes[i].c]=0;nodeVisual(nodes[i])}
+  for(const[i,a]of data.nd){nodes[i].amt=a;if(a<=0&&(nodes[i].t==='tree'||nodes[i].t==='rock'||nodes[i].t==='iron'))block[nodes[i].c]=0;nodeVisual(nodes[i])}
   for(const id of data.bs){buildings[id].searched=true;markerVisual(buildings[id])}for(const i of data.gl){const L=groundLoot.find(l=>l.i===i);if(L){L.taken=true;scene.remove(L.m)}}
  }else{for(let k=0;k<3;k++)spawnSurvivor(14,130)}
  zoneShown=day>=ZONE_DAYS[1]?2:day>=ZONE_DAYS[0]?1:0;updateLook();computeFF();for(let k=0;k<8;k++)popManage();running=true;gameOver=false;paused=false;
@@ -1234,7 +1254,7 @@ function boot(hot){
  if(hot&&hot.save){lastSave=hot.save}
  $('bnew').disabled=false;$('loading').textContent='';showStart();requestAnimationFrame(frame);
  window.claude?.hot?.snapshot?.(()=>({save:running&&!isNight()?serialize():lastSave}));
- window.__dead={get state(){return{day,dayT,zombies:zombies.length,structs:structs.length,npcs:npcs.length,res,player,eq:state?.eq,look:updateLook}},newGame,addStruct,spawnHorde,spawnZombie,dropLoot,aim,spawnBoss,setDay:d=>{day=d},get mus(){return{mode:MUS.mode,want:MUS.want,step:MUS.step,on:MUS.on,t:AC&&AC.currentTime}},buildings,newNPC,dbg:()=>({ffP,ff,ffo,FS,inP:inFF(player),ffNext,lineBlockedZ,sAt,blk:block,dijk,G}),get kills(){return kills},setT:t=>{dayT=t}};
+ window.__dead={get state(){return{day,dayT,zombies:zombies.length,structs:structs.length,npcs:npcs.length,res,player,eq:state?.eq,look:updateLook}},newGame,addStruct,spawnHorde,spawnZombie,dropLoot,aim,spawnBoss,nodes,setDay:d=>{day=d},get mus(){return{mode:MUS.mode,want:MUS.want,step:MUS.step,on:MUS.on,t:AC&&AC.currentTime}},buildings,newNPC,dbg:()=>({ffP,ff,ffo,FS,inP:inFF(player),ffNext,lineBlockedZ,sAt,blk:block,dijk,G}),get kills(){return kills},setT:t=>{dayT=t}};
 }
 try{if(!window.THREE)throw new Error('3D engine failed to load');const go=()=>{const h=window.claude?.hot;if(h&&h.ready)h.ready(d=>boot(d||{}));else boot(h?.data??{})};const fl=document.fonts?Promise.all(['700 30px Nunito','600 26px Nunito','600 20px Fredoka'].map(f=>document.fonts.load(f))):Promise.resolve();Promise.race([fl,new Promise(r=>setTimeout(r,2500))]).then(go,go)}
 catch(err){$('loading').textContent='Could not start the game: '+err.message}
